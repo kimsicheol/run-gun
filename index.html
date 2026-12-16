@@ -1345,71 +1345,143 @@
   </div>
 
   <!-- ═══ 상점 (좌: 내 무기고 / 우: 상품 스크롤) ═══ -->
-  <!-- ═══ 🗺️ 침투 작전 지도 (로그라이트 런) ═══ -->
+  <!-- ═══ 🗺️ 침투 작전 지도 (모던 택티컬 위성 지도) ═══ -->
   <style>
-    #rgBuild{font-size:clamp(7px,1.15vw,10.5px);color:#8a8158;text-align:center;max-width:min(94vw,760px);line-height:1.9;}
-    #rgBuild .rgset{display:inline-block;margin:0 3px;padding:1px 7px;border:1px solid #4a3f22;border-radius:9px;}
-    #rgBuild .rgset.on{background:rgba(255,255,255,.06);}
+    #rgActBar{display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap;}
+    .rgact{font-size:clamp(8px,1.2vw,11px);font-weight:700;padding:3px 10px;border-radius:999px;
+      background:rgba(15,23,42,.72);border:1px solid rgba(148,163,184,.24);color:#64748b;letter-spacing:.3px;}
+    .rgact.done{border-color:rgba(74,222,128,.55);color:#4ade80;background:rgba(16,42,30,.72);}
+    .rgact.cur{border-color:#38bdf8;color:#f0f9ff;background:linear-gradient(135deg,rgba(14,116,144,.65),rgba(15,23,42,.92));
+      box-shadow:0 0 14px rgba(56,189,248,.32);}
+    .rgact-sep{color:rgba(148,163,184,.38);font-size:9px;}
+    #rgBuild{font-size:clamp(7.5px,1.15vw,10.5px);color:#94a3b8;text-align:center;max-width:min(94vw,760px);line-height:1.85;}
+    #rgBuild .rgset{display:inline-block;margin:0 3px;padding:1.5px 8px;border:1px solid rgba(148,163,184,.28);border-radius:999px;background:rgba(15,23,42,.65);}
+    #rgBuild .rgset.on{background:rgba(30,41,59,.88);box-shadow:0 0 10px rgba(255,255,255,.08);}
     #rgBuild i{font-style:normal;opacity:.75;}
-    #rgBuild .rgrel b{color:#c8a0ff;font-weight:700;}
-    #rgBuild .rgcur{color:#c98a84;}
-    .rgrisk b{color:#ff6a5c;}
-    .rgdailybtn{font:inherit;font-weight:700;color:#e6d4ff;background:rgba(200,160,255,.14);border:1px solid rgba(200,160,255,.6);border-radius:4px;padding:3px 10px;cursor:pointer;margin-top:3px;}
-    .rgdailybtn:hover{background:rgba(200,160,255,.28);}
-    .rgriskbtn{font:inherit;color:#ffd23f;background:rgba(255,210,63,.1);border:1px solid rgba(255,210,63,.5);border-radius:4px;padding:1px 8px;cursor:pointer;}
+    #rgBuild .rgrel b{color:#c084fc;font-weight:700;}
+    #rgBuild .rgcur{color:#fda4af;}
+    .rgrisk b{color:#fb7185;}
+    .rgdailybtn{font:inherit;font-weight:700;color:#f3e8ff;background:rgba(139,92,246,.22);border:1px solid rgba(192,132,252,.65);border-radius:8px;padding:4px 12px;cursor:pointer;margin-top:3px;transition:.15s;}
+    .rgdailybtn:hover{background:rgba(139,92,246,.38);box-shadow:0 0 14px rgba(192,132,252,.35);}
+    .rgriskbtn{font:inherit;color:#fde047;background:rgba(250,204,21,.12);border:1px solid rgba(250,204,21,.5);border-radius:6px;padding:1px 8px;cursor:pointer;}
     .rgriskbtn:disabled{opacity:.25;cursor:default;}
-    #rgBuild .rgcur b{color:#ff6a5c;font-weight:700;}
-    .rgnode.t-deal.avail{border-color:#c8a0ff;}
-    .modecard.rogue:hover{border-color:#ff9a5c;}
-    .modecard.rogue .mc-name{color:#ff9a5c;}
-    #rogueScreen{gap:clamp(5px,1.2vh,11px);}
-    #rgStatus{font-size:clamp(9px,1.5vw,13px);color:#cfc6a8;text-align:center;line-height:1.55;}
-    #rgMap{position:relative;flex:0 0 auto;width:min(94vw,720px);min-height:156px;height:clamp(160px,34vh,250px);
-      border:1px solid rgba(255,255,255,.14);border-radius:12px;background:rgba(10,8,6,.62);}
-    #rgMap svg{position:absolute;inset:0;width:100%;height:100%;}
-    #rgMap line{stroke:#4a3f22;stroke-width:1.4;vector-effect:non-scaling-stroke;}
-    #rgMap line.walk{stroke:#5ad15a;stroke-width:2.4;}
-    #rgMap line.open{stroke:#ffcf3f;stroke-width:2;stroke-dasharray:5 4;}
-    .rgnode{position:absolute;transform:translate(-50%,-50%);font-family:inherit;cursor:pointer;
-      width:clamp(36px,min(8.2vw,10.5vh),60px);height:clamp(36px,min(8.2vw,10.5vh),60px);border-radius:50%;
-      border:2px solid #4a3f22;background:#15110b;color:#8a8158;padding:0;
-      display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;transition:transform .12s,border-color .12s;}
-    .rgnode .rg-ic{font-size:clamp(13px,min(2.8vw,3.6vh),21px);line-height:1;}
-    .rgnode .rg-lb{font-size:clamp(6px,min(1.1vw,1.6vh),9px);line-height:1;white-space:nowrap;}
-    .rgnode.dim{opacity:.58;}
-    .rgnode.dim:hover{opacity:.9;border-color:#9fe8ff;}
-    .rgnode.done{border-color:#5ad15a;color:#5ad15a;opacity:.78;}
-    .rgnode.cur{border-color:#c8a0ff;color:#f3ead2;background:#2f1e3d;opacity:1;
-      box-shadow:0 0 0 3px rgba(200,160,255,.55),0 0 18px rgba(200,160,255,.65);
-      transform:translate(-50%,-50%) scale(1.12);}
-    .rgnode.avail{cursor:pointer;border-color:#ffcf3f;color:#f3ead2;background:#2a2112;}
-    .rgnode.avail.sel{border-color:#fff;background:#5a3a12;box-shadow:0 0 0 3px rgba(255,207,63,.55),0 0 18px rgba(255,154,92,.7);
-      transform:translate(-50%,-50%) scale(1.14);}
-    .rgnode.t-boss{border-radius:14px;}
-    .rgnode.t-elite.avail{border-color:#ff6a5c;}
-    #rgInfo{font-size:clamp(9px,1.5vw,13px);color:#f3ead2;text-align:center;min-height:1.6em;max-width:min(94vw,720px);line-height:1.5;}
-    #rgHint{font-size:clamp(8px,1.1vw,10.5px);color:#8a8158;text-align:center;}
+    #rgBuild .rgcur b{color:#fb7185;font-weight:700;}
+    .modecard.rogue:hover{border-color:#fb923c;}
+    .modecard.rogue .mc-name{color:#fb923c;}
+    #rogueScreen{gap:clamp(4px,1.0vh,9px);}
+    #rgStatus{font-size:clamp(8.5px,1.4vw,12.5px);color:#cbd5e1;text-align:center;line-height:1.5;
+      padding:3px 12px;border-radius:999px;background:rgba(15,23,42,.68);border:1px solid rgba(148,163,184,.2);}
+    #rgMap{position:relative;flex:0 0 auto;width:min(94vw,760px);min-height:164px;height:clamp(168px,36vh,264px);
+      border:1px solid rgba(56,189,248,.35);border-radius:14px;overflow:hidden;
+      background-color:#070d18;background-size:cover;background-position:center;
+      box-shadow:inset 0 0 40px rgba(4,8,18,.82),0 14px 36px rgba(0,0,0,.6);}
+    #rgMap.act-0{border-color:rgba(52,211,153,.42);}
+    #rgMap.act-1{border-color:rgba(56,189,248,.48);}
+    #rgMap.act-2{border-color:rgba(168,85,247,.52);}
+    /* 전술 위성 그리드 & 스캔 오버레이 */
+    #rgMap::before{content:'';position:absolute;inset:0;pointer-events:none;z-index:0;
+      background:
+        linear-gradient(180deg,rgba(6,11,22,.68),rgba(6,11,22,.78)),
+        repeating-linear-gradient(0deg,rgba(56,189,248,.07) 0 1px,transparent 1px 28px),
+        repeating-linear-gradient(90deg,rgba(56,189,248,.07) 0 1px,transparent 1px 44px);}
+    #rgMap::after{content:'';position:absolute;inset:0;pointer-events:none;z-index:0;
+      background:radial-gradient(ellipse at 88% 50%,rgba(244,63,94,.16),transparent 42%),
+        radial-gradient(ellipse at 12% 50%,rgba(56,189,248,.14),transparent 42%);}
+    #rgMap .rg-act-toast{position:absolute;top:7px;left:50%;transform:translateX(-50%);z-index:4;pointer-events:none;
+      font-size:clamp(8px,1.2vw,11px);font-weight:700;letter-spacing:.8px;color:#e0f2fe;
+      padding:3px 12px;border-radius:999px;background:rgba(14,116,144,.82);border:1px solid rgba(125,211,252,.7);
+      box-shadow:0 0 18px rgba(56,189,248,.45);white-space:nowrap;}
+    #rgMap svg{position:absolute;inset:0;width:100%;height:100%;z-index:1;pointer-events:none;}
+    #rgMap path.edge{fill:none;stroke:rgba(148,163,184,.28);stroke-width:1.6;vector-effect:non-scaling-stroke;}
+    #rgMap path.edge.walk{stroke:#4ade80;stroke-width:2.8;filter:drop-shadow(0 0 4px rgba(74,222,128,.75));}
+    #rgMap path.edge.open{stroke:#fde047;stroke-width:2.3;stroke-dasharray:6 4;
+      filter:drop-shadow(0 0 4px rgba(250,204,21,.65));animation:rgFlow 1.1s linear infinite;}
+    @keyframes rgFlow{from{stroke-dashoffset:20;}to{stroke-dashoffset:0;}}
+    .rgnode{position:absolute;z-index:2;transform:translate(-50%,-50%);font-family:inherit;cursor:pointer;
+      width:clamp(40px,min(8.6vw,11.2vh),64px);height:clamp(40px,min(8.6vw,11.2vh),64px);border-radius:14px;
+      border:1.5px solid rgba(148,163,184,.32);
+      background:linear-gradient(160deg,rgba(22,32,52,.92),rgba(9,14,26,.95));
+      color:#94a3b8;padding:0;backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);
+      display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;
+      box-shadow:0 4px 14px rgba(0,0,0,.55);transition:transform .14s,border-color .14s,box-shadow .14s;}
+    .rgnode .rg-ic{font-size:clamp(13px,min(2.6vw,3.4vh),20px);line-height:1;}
+    .rgnode .rg-lb{font-size:clamp(6.5px,min(1.1vw,1.5vh),9.5px);font-weight:700;line-height:1.1;white-space:nowrap;}
+    .rgnode .rg-th{font-size:6.5px;letter-spacing:.3px;color:#7dd3fc;opacity:.82;line-height:1;margin-top:1px;white-space:nowrap;}
+    .rgnode.dim{opacity:.66;}
+    .rgnode.dim:hover{opacity:1;border-color:#38bdf8;box-shadow:0 0 12px rgba(56,189,248,.35);}
+    .rgnode.done{border-color:#4ade80;color:#86efac;background:linear-gradient(160deg,rgba(16,50,36,.92),rgba(8,22,18,.95));opacity:.88;}
+    .rgnode.done::after{content:'✔';position:absolute;top:-5px;right:-5px;width:15px;height:15px;border-radius:50%;
+      background:#22c55e;color:#052e16;font-size:9px;font-weight:900;display:flex;align-items:center;justify-content:center;box-shadow:0 1px 4px rgba(0,0,0,.6);}
+    .rgnode.cur{border-color:#c084fc;color:#f8fafc;background:linear-gradient(160deg,rgba(76,29,149,.92),rgba(24,14,48,.96));opacity:1;
+      box-shadow:0 0 0 3px rgba(192,132,252,.5),0 0 20px rgba(168,85,247,.7);transform:translate(-50%,-50%) scale(1.12);}
+    .rgnode.avail{cursor:pointer;border-color:#38bdf8;color:#f8fafc;
+      background:linear-gradient(160deg,rgba(24,48,78,.94),rgba(10,18,34,.96));
+      box-shadow:0 0 12px rgba(56,189,248,.28),0 4px 14px rgba(0,0,0,.55);}
+    .rgnode.avail.sel{border-color:#fde047;color:#fef9c3;
+      background:linear-gradient(160deg,rgba(120,74,16,.95),rgba(38,24,10,.96));
+      box-shadow:0 0 0 3px rgba(250,204,21,.55),0 0 24px rgba(251,146,60,.75);
+      transform:translate(-50%,-50%) scale(1.15);}
+    .rgnode.t-deal.avail{border-color:#c084fc;}
+    .rgnode.t-elite.avail{border-color:#fb7185;}
+    .rgnode.t-shop.avail{border-color:#34d399;}
+    .rgnode.t-boss{border-radius:16px;width:clamp(46px,min(9.8vw,12.8vh),74px);height:clamp(46px,min(9.8vw,12.8vh),74px);
+      border-color:rgba(244,63,94,.65);background:linear-gradient(160deg,rgba(69,14,24,.94),rgba(18,8,16,.96));}
+    .rgnode.t-boss .rg-bimg{width:70%;height:54%;object-fit:contain;filter:drop-shadow(0 2px 5px rgba(0,0,0,.85));pointer-events:none;}
+    #rgInfo{font-size:clamp(8.5px,1.4vw,12.5px);color:#f1f5f9;text-align:center;min-height:1.5em;max-width:min(94vw,760px);line-height:1.45;}
+    #rgHint{font-size:clamp(7.5px,1.05vw,10px);color:#64748b;text-align:center;}
     #rogueScreen .row{flex-wrap:wrap;justify-content:center;gap:8px;}
+    /* 종료 화면 모던 KPI 카드 */
+    #endCard{width:min(94vw,640px);padding:clamp(12px,2vh,18px) clamp(14px,2.4vw,22px);border-radius:14px;
+      background:linear-gradient(165deg,rgba(15,23,42,.9),rgba(7,11,22,.95));
+      border:1px solid rgba(148,163,184,.26);box-shadow:0 18px 46px rgba(0,0,0,.65),inset 0 1px 0 rgba(255,255,255,.08);
+      display:flex;flex-direction:column;gap:clamp(8px,1.3vh,12px);align-items:center;}
+    .end-kpis{width:100%;display:grid;grid-template-columns:repeat(4,1fr);gap:8px;}
+    .end-kpi{padding:8px 6px;border-radius:10px;background:rgba(10,16,30,.78);border:1px solid rgba(148,163,184,.2);
+      display:flex;flex-direction:column;align-items:center;gap:2px;}
+    .end-kpi .ek-l{font-size:clamp(8px,1.15vw,10.5px);color:#94a3b8;font-weight:600;}
+    .end-kpi .ek-v{font-size:clamp(12px,2vw,18px);color:#f8fafc;font-weight:800;letter-spacing:.3px;}
+    .end-kpi.gold{border-color:rgba(250,204,21,.4);}.end-kpi.gold .ek-v{color:#fde047;}
+    .end-kpi.cyan{border-color:rgba(56,189,248,.38);}.end-kpi.cyan .ek-v{color:#7dd3fc;}
+    .end-xpbar{width:100%;display:flex;flex-direction:column;gap:4px;text-align:left;}
+    .end-xprow{display:flex;justify-content:space-between;font-size:clamp(8.5px,1.2vw,11px);color:#cbd5e1;font-weight:700;}
+    .end-xptrack{width:100%;height:7px;border-radius:999px;background:rgba(15,23,42,.95);border:1px solid rgba(148,163,184,.25);overflow:hidden;}
+    .end-xpfill{height:100%;border-radius:999px;background:linear-gradient(90deg,#38bdf8,#a855f7);}
+    .end-chips{display:flex;flex-wrap:wrap;gap:5px;justify-content:center;width:100%;}
+    .end-chip{font-size:clamp(8px,1.15vw,10.5px);font-weight:700;padding:3px 9px;border-radius:999px;
+      background:rgba(30,41,59,.85);border:1px solid rgba(148,163,184,.3);color:#e2e8f0;}
+    .end-chip.unlock{border-color:rgba(74,222,128,.6);color:#86efac;background:rgba(16,44,30,.82);}
+    .end-chip.warn{border-color:rgba(251,113,133,.6);color:#fda4af;background:rgba(56,14,24,.82);}
+    .end-chip.gold{border-color:rgba(250,204,21,.6);color:#fde047;background:rgba(58,42,12,.82);}
+    .end-trail{font-size:clamp(8px,1.2vw,11px);color:#94a3b8;line-height:1.5;max-width:100%;}
+    @media (max-width:520px){.end-kpis{grid-template-columns:repeat(2,1fr);}}
     @media (max-height:500px){
-      #rogueScreen{gap:4px;padding:6px 2.5%;}
-      #rogueScreen .title.small{font-size:clamp(14px,3.2vw,20px);}
-      #rgStatus,#rgInfo{font-size:clamp(8.5px,1.35vw,11px);line-height:1.35;}
-      #rgBuild{font-size:clamp(7.5px,1.1vw,9.5px);line-height:1.45;}
+      #rogueScreen{gap:3px;padding:5px 2.5%;}
+      #rogueScreen .title.small{font-size:clamp(13px,3vw,18px);}
+      #rgActBar{gap:4px;} .rgact{padding:1px 7px;font-size:7.5px;}
+      #rgStatus,#rgInfo{font-size:clamp(8px,1.3vw,10.5px);line-height:1.3;padding:2px 8px;}
+      #rgBuild{font-size:clamp(7px,1.05vw,9px);line-height:1.4;}
       #rgMap{min-height:122px;height:132px;}
-      .rgnode{width:34px;height:34px;}
-      .rgnode .rg-ic{font-size:13px;}
+      .rgnode{width:34px;height:34px;border-radius:10px;}
+      .rgnode.t-boss{width:38px;height:38px;}
+      .rgnode .rg-ic{font-size:12px;}
       .rgnode .rg-lb{font-size:6.5px;}
-      #rogueScreen .startbtn{padding:6px 12px;font-size:clamp(10px,1.6vw,13px);}
+      .rgnode .rg-th{display:none;}
+      #rogueScreen .startbtn{padding:5px 11px;font-size:clamp(9.5px,1.5vw,12.5px);}
     }
     @media (max-width:540px){
       #rogueScreen{gap:3px;padding:4px 2%;}
       #rogueScreen .title.small{font-size:13px;}
-      #rgStatus,#rgInfo{font-size:8px;line-height:1.25;}
+      #rgActBar{gap:3px;} .rgact{padding:1px 6px;font-size:7px;}
+      #rgStatus,#rgInfo{font-size:8px;line-height:1.25;padding:2px 7px;}
       #rgBuild{font-size:7px;line-height:1.35;}
       #rgMap{width:96vw;min-height:84px;height:90px;}
-      .rgnode{width:24px;height:24px;border-width:1.5px;}
+      .rgnode{width:23px;height:23px;border-width:1.5px;border-radius:7px;}
+      .rgnode.avail.sel,.rgnode.cur{transform:translate(-50%,-50%) scale(1.06);}
+      .rgnode.t-boss{width:26px;height:26px;}
+      .rgnode.done::after{width:10px;height:10px;font-size:6.5px;top:-3px;right:-3px;}
       .rgnode .rg-ic{font-size:10px;}
       .rgnode .rg-lb{font-size:5.5px;}
+      .rgnode .rg-th{display:none;}
       #rogueScreen .startbtn{padding:4px 8px;font-size:9px;}
       #rogueScreen .startbtn .d-sub{font-size:6.5px;margin-top:2px;}
       #rgHint{font-size:6.5px;}
@@ -1417,6 +1489,7 @@
   </style>
   <div id="rogueScreen" class="screen hidden">
     <div class="title small" id="rgTitle">침투 작전</div>
+    <div id="rgActBar"></div>
     <div id="rgStatus"></div>
     <div id="rgMap"></div>
     <div id="rgInfo"></div>
@@ -1430,6 +1503,7 @@
     <div class="row hidden" id="rgRest">
       <button class="startbtn easy" id="rgRest0">❤ 치료</button>
       <button class="startbtn hard" id="rgRest1">💪 단련</button>
+      <button class="startbtn normal" id="rgRest2">🔧 장비 정비</button>
     </div>
     <div class="row hidden" id="rgDeal">
       <button class="startbtn hard" id="rgDeal0"></button>
@@ -1472,14 +1546,17 @@
       필살기는 SP 게이지가 가득 찼을 때 L/C · 잔여 횟수는 게이지 옆 눈금</div>
   </div>
 
-  <!-- ═══ 게임 종료 ═══ -->
+  <!-- ═══ 게임 종료 (모던 택티컬 요약 카드) ═══ -->
   <div id="endScreen" class="screen hidden">
     <div class="title" id="endTitle">MISSION<br>COMPLETE</div>
-    <div class="sub" id="endScore">SCORE 000000</div>
-    <div class="hi" id="endHi">HI-SCORE 000000</div>
-    <div id="endStats"></div>
+    <div id="endCard">
+      <div class="sub hidden" id="endScore">SCORE 000000</div>
+      <div class="hi" id="endHi">HI-SCORE 000000</div>
+      <div id="endStats"></div>
+    </div>
     <div class="row">
       <button class="startbtn normal hidden" id="retryRogueBtn">▶ 다시 침투</button>
+      <button class="startbtn easy" id="endMetaBtn">🛒 훈장 상점</button>
       <button class="startbtn" id="retryBtn">↺ 메인으로</button>
     </div>
   </div>
@@ -3812,7 +3889,8 @@ function syncTagButton() {
   const im = document.getElementById('bTagPt');
   if (im && !solo) im.src = PORTRAIT_SRC[CHARS[q].name] || '';
 }
-function wMax(wp) { return Math.round((WEAPONS[wp].max || 0) * (player ? player.capMul : 1)); }
+function wLvOf(wp) { return (player && player.wLv && player.wLv[wp]) | 0; }
+function wMax(wp) { return Math.round((WEAPONS[wp].max || 0) * (player ? player.capMul : 1) * (1 + 0.25 * wLvOf(wp))); }
 function ammoOf(wp) {
   if (WEAPONS[wp].inf) return Infinity;
   if (player.ammoMap[wp] === undefined) player.ammoMap[wp] = wMax(wp);
@@ -3836,6 +3914,18 @@ function pickupWeapon(wk, ammo) {
   const evo = EVOLUTIONS.find(ev => ev.base === wk && p.inv.indexOf(ev.to) >= 0);
   if (evo) wk = evo.to;
   if (p.inv.indexOf(wk) >= 0) {
+    if (rogue && ammo === undefined) {
+      if (!p.wLv) p.wLv = {};
+      const curLv = p.wLv[wk] | 0;
+      if (curLv < 3) {
+        p.wLv[wk] = curLv + 1;
+        setAmmo(wk, wMax(wk));
+        addFloat(p.x, p.y - 18, '⬆ ' + WEAPONS[wk].name + ' +' + p.wLv[wk] + ' 강화!', '#fde047');
+        toasts.push({ txt: '⬆ ' + WEAPONS[wk].name + ' +' + p.wLv[wk] + ' 강화 (화력 +15% · 탄창 +25%)', life: 160 });
+        S.power();
+        return;
+      }
+    }
     setAmmo(wk, Math.max(ammoOf(wk), ammo !== undefined ? ammo : wMax(wk)));
     addFloat(p.x, p.y - 12, WEAPONS[wk].name + ' 탄약 완충', WCOL[wk] || '#ffcf3f');
     return;
@@ -6505,8 +6595,11 @@ function _buyItemBase(k) {
 // pdmg: 캐릭터 공격배율 + RAGE 상태(2배) 반영
 // ═══════════════════════════════════════════════════════════════
 function pdmg(base) {
+  const wl = 1 + 0.15 * wLvOf(player ? player.weapon : 'gun');
+  const hotCrit = (rogue && rg && rg.hot && rg.hotMod === 'crit' && Math.random() < 0.25) ? 1.5 : 1;
+  const assaultOv = (rogue && rogueSet('assault') >= 2 && player && ((player.assaultShot | 0) % 4 === 3)) ? 1.35 : 1;
   return base * CHARS[player.char].dmgOut * (player.rage > 0 ? 2 : 1) * (drule('glass') ? 2 : 1)
-    * (1 + 0.10 * rperk('dmg')) * (1 + 0.05 * rperk('idmg')) * (rogue ? rogueDmgMul() : 1);   // 🗺 강습 세트·유리 대포
+    * (1 + 0.10 * rperk('dmg')) * (1 + 0.05 * rperk('idmg')) * (rogue ? rogueDmgMul() : 1) * wl * hotCrit * assaultOv;
 }
 
 function ejectShell() {
@@ -6518,6 +6611,7 @@ function playerFire() {
   const p = player, c = CHARS[p.char];
   const aimUp = keys.up && p.onGround && p.fly <= 0 && !p.climbing;
   p.flash = 4;
+  p.assaultShot = ((p.assaultShot | 0) + 1) % 4;
 
   // ── 탱크 ──
   if (p.mode === 'tank') {
@@ -7386,6 +7480,17 @@ function clearDeathTimer() { if (deathEndTimer) { clearTimeout(deathEndTimer); d
 function hurtPlayer(dmg) {
   const p = player;
   if (p.invuln > 0 || p.dead) return;
+  // 철벽 II 에너지 실드: 첫 피격 1회 완전 방어 (노히트 유지)
+  if (p.aegis > 0) {
+    p.aegis--;
+    p.invuln = 48;
+    addShake(3);
+    S.power();
+    addFloat(p.x + p.w / 2, p.y - 18, '🛡 철벽 실드 방어!', '#38bdf8');
+    for (let i = 0; i < 10; i++) particles.push(spark(p.x + p.w / 2, p.y + p.h / 2, '#38bdf8'));
+    return;
+  }
+  if (rogue && rg) rg.sectorHit = true;
   dmg *= diff.dmgTaken * CHARS[p.char].dmgMul * (drule('glass') ? 2 : 1);
   dmg *= Math.pow(0.9, rperk('armor'));   // 전술 장갑 퍼크 (탑승물 피해에도 적용)
   if (rogue) dmg *= rogueTakenMul();      // 🗺 철벽 세트·강화 헬멧·유리 대포
@@ -9876,12 +9981,12 @@ function drawHazards() {
     rrect(hz.x - 6.5, GROUND_Y - 1.4, 13, 2.2, 1); ctx.fillStyle = '#ea580c'; ctx.fill();
     if (ph >= 50 && ph < 95) {
       // 가산 볼류메트릭 용암 기둥 + 핫 코어
-      const hgt2 = 66 * Math.min(1, (ph - 50) / 8);
+      const hgt2 = Math.max(4, 66 * Math.min(1, (ph - 50) / 8));
       ctx.save(); ctx.globalCompositeOperation = 'lighter';
       const og = ctx.createLinearGradient(0, GROUND_Y - hgt2, 0, GROUND_Y);
       og.addColorStop(0, 'rgba(254,240,138,.92)'); og.addColorStop(0.45, 'rgba(249,115,22,.88)'); og.addColorStop(1, 'rgba(220,38,38,.95)');
       rrect(hz.x - 7.5, GROUND_Y - hgt2, 15, hgt2, 5); ctx.fillStyle = og; ctx.fill();
-      rrect(hz.x - 2.6, GROUND_Y - hgt2 + 2, 5.2, hgt2 - 2, 2.6); ctx.fillStyle = '#fffbeb'; ctx.fill();
+      if (hgt2 > 4) { rrect(hz.x - 2.6, GROUND_Y - hgt2 + 2, 5.2, hgt2 - 2, 2.6); ctx.fillStyle = '#fffbeb'; ctx.fill(); }
       const topG = ctx.createRadialGradient(hz.x, GROUND_Y - hgt2, 2, hz.x, GROUND_Y - hgt2, 14);
       topG.addColorStop(0, '#ffffff'); topG.addColorStop(0.45, 'rgba(251,146,60,.8)'); topG.addColorStop(1, 'rgba(239,68,68,0)');
       ctx.fillStyle = topG; ctx.beginPath(); ctx.arc(hz.x, GROUND_Y - hgt2, 14, 0, TAU); ctx.fill();
@@ -11000,6 +11105,27 @@ function drawEnemy(e) {
 // ═══════════════════════════════════════════════════════════════
 function drawBoss() {
   const b = boss, fl = b.hit > 0, cf = b.cfg;
+  // 보스 특수 패턴 네온 텔레그래프 (돌진 궤도 / 기습 부상 지점)
+  if (!SILH && !b.dead) {
+    if (b.state === 'chargePrep') {
+      const pa = 0.22 + 0.18 * Math.sin(tick * 0.45);
+      ctx.save(); ctx.globalCompositeOperation = 'lighter';
+      const cg = ctx.createLinearGradient(cam, 0, b.x, 0);
+      cg.addColorStop(0, 'rgba(244,63,94,' + (pa * 0.4) + ')'); cg.addColorStop(1, 'rgba(244,63,94,' + pa + ')');
+      ctx.fillStyle = cg; ctx.fillRect(cam, GROUND_Y - 46, Math.max(0, b.x - cam), 46);
+      ctx.strokeStyle = 'rgba(253,224,71,' + (pa * 1.8) + ')'; ctx.lineWidth = 1.2;
+      ctx.beginPath(); ctx.moveTo(cam, GROUND_Y - 46); ctx.lineTo(b.x, GROUND_Y - 46); ctx.stroke();
+      ctx.restore();
+    } else if (b.state === 'burrow' && b.emergeX !== undefined) {
+      const pa = 0.35 + 0.25 * Math.sin(tick * 0.55);
+      ctx.save(); ctx.globalCompositeOperation = 'lighter';
+      const eg = ctx.createLinearGradient(0, GROUND_Y - 64, 0, GROUND_Y);
+      eg.addColorStop(0, 'rgba(251,146,60,0)'); eg.addColorStop(1, 'rgba(244,63,94,' + pa + ')');
+      ctx.fillStyle = eg; ctx.fillRect(b.emergeX, GROUND_Y - 64, b.w, 64);
+      ctx.fillStyle = '#fde047'; ctx.fillRect(b.emergeX, GROUND_Y - 2, b.w, 2.2);
+      ctx.restore();
+    }
+  }
   if (b.hidden) {
     ctx.globalAlpha = 0.5 + 0.3 * Math.sin(tick * 0.3);
     px(b.x + b.w / 2 - 24, GROUND_Y - 7, 48, 7, '#d6ab5e');
@@ -13531,6 +13657,18 @@ function drawPlayer() {
   blitSpr(ctx, fr.cv, -SPR_OX, -SPR_OY);
   ctx.restore();
 
+  // 철벽 II 에너지 실드 오라
+  if (p.aegis > 0) {
+    ctx.save(); ctx.globalCompositeOperation = 'lighter';
+    const scx = p.x + p.w / 2, scy = p.y + p.h * 0.5, sr = 18 + Math.sin(tick * 0.16) * 1.4;
+    const ag = ctx.createRadialGradient(scx, scy, sr * 0.55, scx, scy, sr);
+    ag.addColorStop(0, 'rgba(56,189,248,0)'); ag.addColorStop(0.75, 'rgba(56,189,248,.22)'); ag.addColorStop(1, 'rgba(186,230,253,.55)');
+    ctx.fillStyle = ag; ctx.beginPath(); ctx.arc(scx, scy, sr, 0, TAU); ctx.fill();
+    ctx.strokeStyle = 'rgba(125,211,252,.78)'; ctx.lineWidth = 1.1;
+    ctx.beginPath(); ctx.arc(scx, scy, sr, 0, TAU); ctx.stroke();
+    ctx.restore();
+  }
+
   // 총구 화염 (베이크된 총구 좌표 기준)
   if (p.flash > 0 && a.n !== 'climb' && a.n !== 'hurt' && !p.deadAnim) {
     const mx = bx + (fr.mx - SPR_OX) * p.face;
@@ -13906,8 +14044,9 @@ function bakeLifeIcon() {
 // ── 모던 택티컬 HUD 헬퍼 (둥근 유리 패널 · 피격 잔상 · 무기 실루엣 아이콘) ──
 let hudHpTrail = 1, bossHpTrail = 1;
 function rrect(x, y, w, h, r) {
-  r = Math.min(r, w / 2, h / 2);
+  r = Math.max(0, Math.min(r, Math.abs(w) / 2, Math.abs(h) / 2));
   ctx.beginPath();
+  if (r <= 0.05) { ctx.rect(x, y, w, h); return; }
   ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r);
   ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath();
 }
@@ -14044,6 +14183,12 @@ function drawHUD() {
     ctx.textAlign = 'center';
     ctx.fillStyle = sel ? '#f8fafc' : '#94a3b8';
     ctx.fillText(WSHORT[w] || WEAPONS[w].name.slice(0, 5), bx + 13.5, sy0 + 14.3);
+    const wlv = wLvOf(w);
+    if (wlv > 0) {
+      ctx.font = '700 5.5px ' + FONT_U;
+      ctx.fillStyle = '#fde047';
+      ctx.fillText('+' + wlv, bx + 22.5, sy0 + 6.5);
+    }
     ctx.textAlign = 'left';
     // 탄약 바
     rrect(bx + 2.5, sy0 + 16, 22, 2.4, 1);
@@ -14212,7 +14357,7 @@ function drawHUD() {
     ctx.font = '700 8px ' + FONT_U;
     ctx.fillStyle = '#cbd5e1';
     ctx.textAlign = 'center';
-    ctx.fillText(rogue && rg ? (rg.act + 1) + '막 · 구역 ' + Math.min(rogueTotal(), rg.done + 1) + '/' + rogueTotal() : 'STAGE ' + (stageIndex + 1) + '/' + STAGES.length, W / 2, H - 12);
+    ctx.fillText(rogue && rg ? (rg.act + 1) + '막 · 구역 ' + Math.min((rg.act + 1) * ROGUE.cols, rg.done + (rg.phase === 'reward' ? 0 : 1)) + '/' + rogueTotal() : 'STAGE ' + (stageIndex + 1) + '/' + STAGES.length, W / 2, H - 12);
     ctx.textAlign = 'left';
     drawMissionHud();
   }
@@ -16350,6 +16495,8 @@ function rogueGenMap(seed) {
           : c === 2 ? pick([['combat', 4], ['event', 2], ['elite', 2], ['shop', 2], ['rest', 2]])
           : pick([['combat', 3], ['event', 2], ['elite', 1], ['shop', 3], ['rest', 3]]);
         if (t === 'elite') { if (elites >= 2) t = 'combat'; else elites++; }           // 정예는 막당 최대 2
+        // 같은 열 비전투 노드(휴식·보급·밀거래) 중복 방지 → 전략적 선택 다양성 확보
+        if ((t === 'rest' || t === 'shop' || t === 'deal') && col.some(x => x.t === t)) t = 'combat';
         // 최종 보스는 항상 마지막 전장(ORBITAL RUN)
         const th = (t === 'boss' && a === ROGUE.acts - 1) ? pool[pool.length - 1] : pool[ri(pool.length)];
         col.push({ a, c, r, t, th, ev: RG_EVENTS[ri(RG_EVENTS.length)], next: [] });
@@ -16376,6 +16523,16 @@ function rogueGenMap(seed) {
         }
       }
     }
+    // 연속 휴식(휴식→휴식) 방지: 앞 열에 휴식이 연결된 다음 열 휴식은 보급/전투로 전환
+    for (let c = 1; c < ROGUE.cols - 2; c++) {
+      cols[c].forEach(n => {
+        if (n.t !== 'rest') return;
+        n.next.forEach(j => {
+          const nxt = cols[c + 1][j];
+          if (nxt && nxt.t === 'rest') nxt.t = cols[c + 1].some(x => x.t === 'shop') ? 'combat' : 'shop';
+        });
+      });
+    }
     acts.push(cols);
   }
   const R2 = mulberry32((seed ^ 0x5DEECE6) | 0);         // ③ 밀거래 배치용 별도 난수
@@ -16393,7 +16550,7 @@ function rogueGenMap(seed) {
 function rogueNew(seed) {
   return { seed, map: rogueGenMap(seed), act: 0, col: -1, row: 0, done: 0, bosses: 0,
     node: null, phase: 'map', perksLeft: 0, relicLeft: 0, elite: null, elites: null, sel: 0, path: [],
-    relics: [], setSeen: {}, setLife: false, curses: [], hot: false, hotClears: 0, deals: null,
+    relics: [], setSeen: {}, setLife: false, curses: [], hot: false, hotMod: null, hotClears: 0, perfects: 0, sectorHit: false, deals: null,
     blood: false, shopRelic: false, ultBonus: 0, nextFly: false, risk: 0, daily: null, drk: null, trail: [] };
 }
 function rogueSeedRng(salt) {
@@ -16459,12 +16616,12 @@ function rogueSnapshot() {
   if (!p || !rg || rg.daily) return;        // 📅 오늘의 침투는 일반 런 저장 슬롯(save.rogueRun)을 덮지 않는다
   save.rogueRun = {
     seed: rg.seed, diff: diffKey, act: rg.act, col: rg.col, row: rg.row, done: rg.done, bosses: rg.bosses,
-    path: rg.path.slice(), relics: rg.relics.slice(), curses: rg.curses.slice(), hotClears: rg.hotClears | 0,
+    path: rg.path.slice(), relics: rg.relics.slice(), curses: rg.curses.slice(), hotClears: rg.hotClears | 0, perfects: rg.perfects | 0,
     ultBonus: rg.ultBonus | 0, nextFly: !!rg.nextFly,
     risk: rg.risk | 0, daily: rg.daily || null, drk: rg.drk || null, trail: rg.trail.slice(), setSeen: Object.assign({}, rg.setSeen), setLife: !!rg.setLife,
     char: p.char, partner: p.partner, main: selChar, score: score,
     hp: p.hp, lives: p.lives, maxHp: p.maxHp, money: p.money, nades: p.nades,
-    inv: p.inv.slice(), weapon: p.weapon,
+    inv: p.inv.slice(), weapon: p.weapon, wLv: Object.assign({}, p.wLv || {}),
     perks: Object.assign({}, p.perks), rperks: Object.assign({}, p.rperks), ultMods: Object.assign({}, p.ultMods || {}),
     capMul: p.capMul, hpRegen: p.hpRegen, spdBonus: p.spdBonus,
     ultGainMul: p.ultGainMul, critBonus: p.critBonus, regenMul: p.regenMul, odShown: odShown,
@@ -16493,6 +16650,7 @@ function resumeRogue() {
   p.inv = Array.isArray(r.inv) ? r.inv.filter(w => WEAPONS[w]) : ['gun'];
   if (p.inv.indexOf('gun') < 0) p.inv.unshift('gun');
   p.weapon = (WEAPONS[r.weapon] && p.inv.indexOf(r.weapon) >= 0) ? r.weapon : 'gun';
+  p.wLv = (r.wLv && typeof r.wLv === 'object') ? Object.assign({}, r.wLv) : {};
   p.perks = Object.assign({}, r.perks);
   p.rperks = Object.assign({}, r.rperks);
   if (r.ultMods && typeof r.ultMods === 'object') p.ultMods = Object.assign({}, r.ultMods);
@@ -16510,6 +16668,7 @@ function resumeRogue() {
   rg.setLife = !!r.setLife;
   rg.curses = Array.isArray(r.curses) ? r.curses.filter(k => RG_CURSES.some(x => x.k === k)) : [];
   rg.hotClears = r.hotClears | 0;
+  rg.perfects = r.perfects | 0;
   rg.ultBonus = clamp(r.ultBonus | 0, 0, 3);
   rg.nextFly = !!r.nextFly;
   rg.risk = clamp(r.risk | 0, 0, RG_RISK.length);
@@ -16630,15 +16789,31 @@ function rogueOnKill(e) {
     addFloat(e.x + e.w / 2, e.y - 6, '+2', '#ff6a8a');
   }
 }
-// 구역(전투) 시작 직후 — 유물·세트의 구역 단위 효과
+const RG_HOT_MODS = [
+  { k: 'barrel', icon: '💥', name: '화약고', desc: '폭발 배럴 증가' },
+  { k: 'crit',   icon: '⚡', name: '정밀 타격', desc: '치명타 확률 대폭 상승' },
+  { k: 'rush',   icon: '🔥', name: '과열 전선', desc: '전투 템포 가속' },
+];
+// 구역(전투) 시작 직후 — 유물·세트 II·고위험 변조·노히트 추적 초기화
 function rogueSectorStartFx() {
   const p = player;
+  if (rg) rg.sectorHit = false;
+  p.aegis = rogueSet('guard') >= 2 ? 1 : 0;             // 🛡 철벽 II: 구역마다 1회 피해 무효 에너지 실드
   if (rogueCurse('bleed')) p.hp = Math.max(1, p.hp - 8);
   if (rogueRelic('cell')) p.ultUses = Math.min(9, p.ultUses + 1);
   if (rogueRelic('belt')) p.nades = Math.min(9, p.nades + 3);
-  if (rogueSet('tactic') >= 2) { p.ultUses = Math.min(9, p.ultUses + 1); p.ult = Math.max(p.ult, 50); }
+  if (rogueSet('tactic') >= 2) { p.ultUses = Math.min(9, p.ultUses + 1); p.ult = Math.max(p.ult, 50); p.ultGainMul = Math.max(p.ultGainMul || 1, 1.3); }
   if (rg && (rg.ultBonus | 0) > 0) p.ultUses = Math.min(9, p.ultUses + (rg.ultBonus | 0));
   if (rg && rg.nextFly) { p.fly = 540; rg.nextFly = false; }
+  if (rg && rg.hot) {
+    const hm = RG_HOT_MODS[Math.abs((rg.seed | 0) + (rg.done | 0) * 7) % RG_HOT_MODS.length];
+    rg.hotMod = hm.k;
+    if (hm.k === 'barrel') {
+      for (let bx = 260; bx < stage.len - 220; bx += 290) {
+        crates.push({ x: bx, y: GROUND_Y - 14, w: 14, h: 14, hp: 12, barrel: true, dead: false });
+      }
+    }
+  } else if (rg) rg.hotMod = null;
 }
 // 유물 3택 — 퍼크 카드 화면을 그대로 쓴다. 남은 유물이 없으면 false.
 function rogueOpenRelic() {
@@ -16698,7 +16873,10 @@ function rogueBuildHtml() {
       + (nextNeed ? ' <i>(' + nextNeed + '종: ' + d.fx[lv] + ')</i>' : '') + '</span>';
   }
   if (p) {
-    const weps = p.inv.map(w => '<b style="color:' + (WCOL[w] || '#f3ead2') + ';">' + WEAPONS[w].name + '</b>').join(' · ');
+    const weps = p.inv.map(w => {
+      const lv = wLvOf(w);
+      return '<b style="color:' + (WCOL[w] || '#f3ead2') + ';">' + WEAPONS[w].name + (lv > 0 ? '+' + lv : '') + '</b>';
+    }).join(' · ');
     const perkList = ARENA_PERKS.concat(ROGUE_PERKS).filter(pk => rperk(pk.k) > 0)
       .map(pk => pk.icon + pk.name + (rperk(pk.k) > 1 ? '×' + rperk(pk.k) : ''));
     h += '<br><span class="rgrel">장비 ' + weps + ' &nbsp;·&nbsp; 💣 ' + p.nades + '/9'
@@ -16741,7 +16919,7 @@ function rogueUnlockInfo(u) { return u.feat ? u : (RG_RELICS.find(r => r.k === u
 function rogueNextUnlock() { const xp = rogueXp(); return RG_UNLOCKS.find(u => u.xp > xp) || null; }
 function rogueRestHeal() { return (rogueHas('f_rest') ? 0.5 : ROGUE.restHeal) - (rogueRisk(4) ? 0.1 : 0); }
 function rogueRestMax() { return rogueHas('f_rest') ? 15 : ROGUE.restMaxHp; }
-function rogueXpGain(win) { return Math.round((rg.done * ROGUE.xpNode + rg.bosses * ROGUE.xpBoss + (rg.hotClears | 0) * ROGUE.xpHot + (win ? ROGUE.xpWin : 0)) * rogueRiskBonus(rg.risk)); }
+function rogueXpGain(win) { return Math.round((rg.done * ROGUE.xpNode + rg.bosses * ROGUE.xpBoss + (rg.hotClears | 0) * ROGUE.xpHot + (rg.perfects | 0) * 15 + (win ? ROGUE.xpWin : 0)) * rogueRiskBonus(rg.risk)); }
 function rogueNextHtml() {
   const n = rogueNextUnlock();
   if (!n) return '<span style="color:#5ad15a;">해금 전부 완료 ✔</span>';
@@ -17002,10 +17180,19 @@ function rogueEnter(n, hot) {
 function rogueRest(k) {
   const p = player;
   if (k === 0) {
-    if (Math.ceil(p.hp) >= p.maxHp) return;               // 풀체력 상태에서 오클릭으로 휴식 낭비 방지
+    if (Math.ceil(p.hp) >= p.maxHp) return;
     p.hp = Math.min(p.maxHp, p.hp + Math.ceil(p.maxHp * rogueRestHeal()));
-  } else {
+  } else if (k === 1) {
     p.maxHp += rogueRestMax(); p.hp += rogueRestMax();
+  } else {
+    // 3번째 선택지: 장비 정비 (현재 무기 +1 강화 또는 탄약 완충 + 수류탄 +2 + SP +35%)
+    if (!p.wLv) p.wLv = {};
+    const curW = p.weapon || 'gun';
+    if ((p.wLv[curW] | 0) < 3) p.wLv[curW] = (p.wLv[curW] | 0) + 1;
+    p.inv.forEach(w => { if (!WEAPONS[w].inf) setAmmo(w, wMax(w)); });
+    p.nades = Math.min(9, p.nades + 2);
+    p.ult = Math.min(100, p.ult + 35);
+    if (p.ult >= 100) p.ultReady = true;
   }
   S.power();
   rg.done++;
@@ -17087,6 +17274,23 @@ function rogueSectorClear() {
   p.money += pay;
   const heal = rogueClearHeal();                         // 응급 처치 퍼크 + 구급 키트 유물
   if (heal > 0) { p.hp = Math.min(p.maxHp, p.hp + heal); addFloat(p.x + p.w / 2, p.y - 20, '+' + heal + ' HP', '#ff6a8a'); }
+  // ✨ 노히트 돌파 보너스 (+$60 · XP+15)
+  if (!rg.sectorHit) {
+    rg.perfects = (rg.perfects | 0) + 1;
+    p.money += 60;
+    addFloat(p.x + p.w / 2, p.y - 56, '✨ 노히트 돌파! +$60', '#7dd3fc');
+  }
+  // 정예·막 보스 격파 시 전술 무기 보급/강화 보너스 (기본 총만 쓰다 끝나는 런 방지)
+  if (n.t === 'elite' || n.t === 'boss') {
+    const poolW = WEAPON_POOL.filter(w => p.inv.indexOf(w) < 0);
+    if (p.inv.length < 4 && poolW.length) {
+      const rw = poolW[Math.floor(Math.random() * poolW.length)];
+      pickupWeapon(rw);
+    } else {
+      const targetW = p.inv.find(w => w !== 'gun' && wLvOf(w) < 3) || p.weapon || 'gun';
+      pickupWeapon(targetW);
+    }
+  }
   S.fanfare();
   flashScreen = Math.max(flashScreen, 5);
   addFloat(p.x + p.w / 2, p.y - 44, n.t === 'boss' ? '거점 격파!' : '구역 돌파!', '#5ad15a');
@@ -17137,19 +17341,45 @@ function rogueSettle(win) {
   elRogue.classList.add('hidden');
 }
 function rogueEndHtml(win) {
-  return '<span style="color:#ff9a5c;">🗺️ 침투 작전 ' + (win ? '돌파 성공' : '작전 실패') + '</span>'
-    + ' · 도달 ' + rg.done + '/' + rogueTotal() + ' 구역 · 거점 보스 ' + rg.bosses + '/' + ROGUE.acts + ' · ' + diff.label
-    + ((rg.risk | 0) > 0 ? ' · <span style="color:#ff6a5c;">⚠ 위험 ' + rg.risk + '</span>' : '')
-    + (rg.riskUp ? '<br><span style="color:#ff6a5c;">🔓 위험 등급 ' + rg.riskUp + ' 해금 — ' + RG_RISK[rg.riskUp - 1].icon + ' ' + RG_RISK[rg.riskUp - 1].desc + ' (보상 +' + Math.round(ROGUE.riskBonus * rg.riskUp * 100) + '%)</span>' : '')
-    + (rg.newBest ? ' <span style="color:#ffd23f;">🏆 최고 기록!</span>' : '')
-    + rogueDailyEndHtml()
-    + rogueXpHtml()
-    + rogueShareHtml();
+  const xpNow = rogueXp(), nx = rogueNextUnlock();
+  const prevXp = (() => {
+    let p2 = 0;
+    for (const u of RG_UNLOCKS) { if (u.xp <= xpNow) p2 = u.xp; else break; }
+    return p2;
+  })();
+  const pct = nx ? clamp((xpNow - prevXp) / Math.max(1, nx.xp - prevXp) * 100, 4, 100) : 100;
+  const nxInfo = nx ? rogueUnlockInfo(nx) : null;
+  let h = '<div class="end-xpbar"><div class="end-xprow"><span>침투 XP <b style="color:#7dd3fc;">+' + (rg.xpGain | 0) + '</b></span><span>'
+    + (nxInfo ? '다음: ' + nxInfo.icon + ' ' + nxInfo.name + ' (' + (nx.xp - xpNow) + ' XP)' : '🏆 전종 해금 완료')
+    + '</span></div><div class="end-xptrack"><div class="end-xpfill" style="width:' + pct.toFixed(1) + '%;"></div></div></div>';
+  const chips = [];
+  if (rg.newBest) chips.push('<span class="end-chip gold">🏆 최고 도달 갱신</span>');
+  if ((rg.risk | 0) > 0) chips.push('<span class="end-chip warn">⚠ 위험 ' + rg.risk + '</span>');
+  if (rg.riskUp) chips.push('<span class="end-chip warn" title="' + RG_RISK[rg.riskUp - 1].desc + '">🔓 위험 ' + rg.riskUp + ' 해금</span>');
+  if (rg.perfects > 0) chips.push('<span class="end-chip gold">✨ 노히트 ' + rg.perfects + '회</span>');
+  if (rg.daily) {
+    const r = DAILY_RULES.find(x => x.k === rg.drk);
+    chips.push('<span class="end-chip" style="border-color:rgba(192,132,252,.6);color:#e9d5ff;">📅 ' + (r ? r.icon + ' ' + r.name : '오늘의 침투') + (rg.dailyNew ? ' 🏆' : '') + '</span>');
+  }
+  (rg.newUnlocks || []).forEach(u => {
+    const info = rogueUnlockInfo(u);
+    chips.push('<span class="end-chip unlock" title="' + info.name + ' — ' + info.desc + '">🔓 ' + info.icon + ' ' + info.name + '</span>');
+  });
+  if (chips.length) h += '<div class="end-chips">' + chips.join('') + '</div>';
+  const trailRow = rg.trail.map(t => RG_ICON[t.replace('!', '')] + (t.indexOf('!') >= 0 ? '⚠' : '')).join(' ');
+  const relRow = rg.relics.map(k => { const r = RG_RELICS.find(x => x.k === k); return r ? '<span title="' + r.name + ' — ' + r.desc + '">' + r.icon + '</span>' : ''; }).join(' ');
+  h += '<div class="end-trail">' + (trailRow ? trailRow : '') + (relRow ? ' &nbsp;|&nbsp; 유물 ' + relRow : '')
+    + ' &nbsp;<button class="rgdailybtn" id="rgShare" style="margin:0;padding:2px 9px;font-size:clamp(8px,1.1vw,10px);">📋 결과 복사</button>'
+    + '<pre id="rgShareTxt" style="display:none;text-align:left;user-select:text;font-size:10px;line-height:1.5;margin:6px auto 0;max-width:340px;white-space:pre-wrap;">'
+    + rogueShareText().replace(/&/g, '&amp;').replace(/</g, '&lt;') + '</pre></div>';
+  return h;
 }
 function rogueBannerText() {
   const n = rg.node;
-  if (!n) return '🗺️ 침투 작전';                          // 구역에 들어가기 전에 런을 포기한 경우
-  return '🗺️ 침투 ' + (rg.done + 1) + '/' + rogueTotal() + ' · ' + RG_ICON[n.t] + ' ' + RG_NAME[n.t] + (rg.hot ? ' ⚠ 고위험' : '')
+  if (!n) return '🗺️ 침투 작전';
+  const hm = rg.hot && rg.hotMod ? RG_HOT_MODS.find(x => x.k === rg.hotMod) : null;
+  return '🗺️ 침투 ' + (rg.done + 1) + '/' + rogueTotal() + ' · ' + RG_ICON[n.t] + ' ' + RG_NAME[n.t]
+    + (rg.hot ? ' ⚠ 고위험' + (hm ? '(' + hm.icon + hm.name + ')' : '') : '')
     + (n.t === 'event' ? ' — ' + SURV_EVENTS[n.ev].name : n.t === 'elite' ? ' — 끝에서 정예를 처치하라' : n.t === 'boss' ? ' — 거점 보스를 격파하라' : ' — 구역 끝까지 돌파하라');
 }
 function rogueHud() {
@@ -17185,26 +17415,42 @@ function openRogueMap(noSave) {
 }
 function rogueRenderMap(inSub) {
   const p = player, cols = rg.map[rg.act], avail = inSub ? [] : rogueAvail();
+  const ACT_META = [
+    { name: '정글·사막', bg: 0, sub: '전초 기지 돌파' },
+    { name: '설원·요새', bg: 3, sub: '혹한·요새 지대 침투' },
+    { name: '항모·궤도', bg: 6, sub: '최종 공중·궤도 요격' },
+  ];
+  const TH_SHORT = ['JUNGLE', 'DESERT', 'SNOW', 'FORTRESS', 'VOLCANO', 'CARRIER', 'ORBITAL'];
+  const am = ACT_META[rg.act] || ACT_META[0];
   document.getElementById('rgTitle').textContent = '침투 작전 · ' + (rg.act + 1) + '막 / ' + ROGUE.acts + '막';
+  const actBar = document.getElementById('rgActBar');
+  if (actBar) {
+    actBar.innerHTML = ACT_META.map((m, i) => {
+      const cls = i < rg.act ? 'done' : i === rg.act ? 'cur' : '';
+      return '<span class="rgact ' + cls + '">' + (i < rg.act ? '✔ ' : '') + (i + 1) + '막 · ' + m.name + '</span>';
+    }).join('<span class="rgact-sep">━━</span>');
+  }
   const partnerTxt = p.partner >= 0 ? ' ⇄ ' + CHARS[p.partner].name : '';
   document.getElementById('rgStatus').innerHTML =
-    '<span style="color:#ff6a5c;">❤ ' + Math.ceil(p.hp) + '/' + p.maxHp + '</span>'
-    + ' &nbsp;·&nbsp; <span style="color:#ffd23f;">$' + p.money + '</span>'
-    + ' &nbsp;·&nbsp; <span style="color:#9fe8ff;">부활 ' + Math.max(0, p.lives - 1) + '</span>'
+    '<span style="color:#fb7185;">❤ ' + Math.ceil(p.hp) + '/' + p.maxHp + '</span>'
+    + ' &nbsp;·&nbsp; <span style="color:#fde047;">$' + p.money + '</span>'
+    + ' &nbsp;·&nbsp; <span style="color:#7dd3fc;">부활 ' + Math.max(0, p.lives - 1) + '</span>'
     + ' &nbsp;·&nbsp; 구역 ' + rg.done + '/' + rogueTotal()
     + ' &nbsp;·&nbsp; ' + CHARS[p.char].name + partnerTxt + ' · ' + diff.label
-    + ((rg.risk | 0) > 0 ? ' &nbsp;·&nbsp; <span style="color:#ff6a5c;">⚠ 위험 ' + rg.risk + '</span>' : '')
-    + (rg.daily && dailyRule ? '<br><span style="color:#c8a0ff;">📅 오늘의 침투 · ' + dailyRule.icon + ' ' + dailyRule.name + ' — ' + rogueDailyRuleDesc(dailyRule) + '</span>' : '');
-  const X = c => 8 + c * 21;
-  const Y = (r, n) => n === 1 ? 50 : n === 2 ? (r === 0 ? 30 : 70) : (r === 0 ? 20 : r === 1 ? 50 : 80);
+    + ((rg.risk | 0) > 0 ? ' &nbsp;·&nbsp; <span style="color:#fb7185;">⚠ 위험 ' + rg.risk + '</span>' : '')
+    + (rg.daily && dailyRule ? '<br><span style="color:#c084fc;">📅 오늘의 침투 · ' + dailyRule.icon + ' ' + dailyRule.name + ' — ' + rogueDailyRuleDesc(dailyRule) + '</span>' : '');
+  const X = c => 9 + c * 20.5;
+  const Y = (r, n) => n === 1 ? 50 : n === 2 ? (r === 0 ? 30 : 70) : (r === 0 ? 19 : r === 1 ? 50 : 81);
   let svg = '', html = '';
   cols.forEach((col, c) => col.forEach(n => {
     if (c >= ROGUE.cols - 1) return;
+    const x1 = X(c), y1 = Y(n.r, col.length);
     n.next.forEach(j => {
+      const x2 = X(c + 1), y2 = Y(j, cols[c + 1].length), mx = (x1 + x2) / 2;
       const walked = c < rg.col ? (rg.path[c] === n.r && rg.path[c + 1] === j) : false;
       const open = !inSub && c === rg.col && n.r === rg.row;
-      svg += '<line x1="' + X(c) + '" y1="' + Y(n.r, col.length) + '" x2="' + X(c + 1) + '" y2="' + Y(j, cols[c + 1].length)
-        + '" class="' + (walked ? 'walk' : open ? 'open' : '') + '"/>';
+      svg += '<path d="M ' + x1 + ' ' + y1 + ' C ' + mx + ' ' + y1 + ', ' + mx + ' ' + y2 + ', ' + x2 + ' ' + y2
+        + '" class="edge' + (walked ? ' walk' : open ? ' open' : '') + '"/>';
     });
   }));
   cols.forEach((col, c) => col.forEach(n => {
@@ -17213,11 +17459,24 @@ function rogueRenderMap(inSub) {
     const cls = isCur ? 'cur'
       : ai >= 0 ? ('avail' + (ai === rg.sel ? ' sel' : ''))
       : (c <= rg.col && rg.path[c] === n.r) ? 'done' : 'dim';
+    const showTh = n.t === 'combat' || n.t === 'elite' || n.t === 'event' || n.t === 'boss';
+    let inner = '<span class="rg-ic">' + RG_ICON[n.t] + '</span><span class="rg-lb">' + RG_NAME[n.t] + '</span>';
+    if (n.t === 'boss') {
+      const bcfg = BOSSCFG[n.th], bsrc = bcfg && typeof BOSS_SRC !== 'undefined' && BOSS_SRC[bcfg.shape];
+      inner = (bsrc ? '<img class="rg-bimg" src="' + bsrc + '" alt="">' : '<span class="rg-ic">👑</span>')
+        + '<span class="rg-lb">👑 보스</span>';
+    }
+    if (showTh) inner += '<span class="rg-th">' + (TH_SHORT[n.th] || '') + '</span>';
     html += '<button class="rgnode ' + cls + ' t-' + n.t + '" data-ai="' + ai + '" data-c="' + c + '" data-r="' + n.r + '" style="left:' + X(c) + '%;top:' + Y(n.r, col.length) + '%;">'
-      + '<span class="rg-ic">' + RG_ICON[n.t] + '</span><span class="rg-lb">' + RG_NAME[n.t] + '</span></button>';
+      + inner + '</button>';
   }));
   const box = document.getElementById('rgMap');
-  box.innerHTML = '<svg viewBox="0 0 100 100" preserveAspectRatio="none">' + svg + '</svg>' + html;
+  box.className = 'act-' + rg.act;
+  if (typeof STAGE_BG_SRC !== 'undefined' && STAGE_BG_SRC[am.bg]) {
+    box.style.backgroundImage = 'url("' + STAGE_BG_SRC[am.bg] + '")';
+  }
+  const actToast = (rg.col < 0 && rg.act > 0) ? '<div class="rg-act-toast">⚡ ACT ' + (rg.act + 1) + ' 진입 — ' + am.sub + '</div>' : '';
+  box.innerHTML = actToast + '<svg viewBox="0 0 100 100" preserveAspectRatio="none">' + svg + '</svg>' + html;
   const sel = avail[rg.sel];
   const infoEl = document.getElementById('rgInfo');
   const setSelInfo = () => { infoEl.innerHTML = sel ? rogueNodeDesc(sel) : ''; };
@@ -17255,6 +17514,7 @@ function rogueRenderRest() {
   const p = player;
   const healAmt = Math.min(Math.ceil(p.maxHp * rogueRestHeal()), Math.max(0, p.maxHp - Math.ceil(p.hp)));
   const fullHp = healAmt <= 0;
+  const curW = p.weapon || 'gun', curLv = wLvOf(curW);
   document.getElementById('rgInfo').innerHTML = '⛺ 휴식 — 하나를 고른다 (현재 ❤ ' + Math.ceil(p.hp) + '/' + p.maxHp + ')';
   document.getElementById('rgBtns').classList.add('hidden');
   document.getElementById('rgRest').classList.remove('hidden');
@@ -17263,7 +17523,9 @@ function rogueRenderRest() {
   b0.style.opacity = fullHp ? '.4' : '';
   b0.innerHTML = '❤ 치료<span class="d-sub">' + (fullHp ? '체력이 이미 가득함' : '체력 +' + healAmt + ' 회복') + '</span>';
   document.getElementById('rgRest1').innerHTML = '💪 단련<span class="d-sub">최대 체력 +' + rogueRestMax() + ' (이번 런)</span>';
-  document.getElementById('rgHint').textContent = fullHp ? '2 단련 (체력이 가득해 치료 불가)' : '1 치료 · 2 단련';
+  document.getElementById('rgRest2').innerHTML = '🔧 장비 정비<span class="d-sub">'
+    + (curLv < 3 ? WEAPONS[curW].name + ' +' + (curLv + 1) + ' 강화 · ' : '탄약 완충 · ') + '폭탄 +2 · SP +35%</span>';
+  document.getElementById('rgHint').textContent = fullHp ? '2 단련 · 3 장비 정비 (체력이 가득해 치료 불가)' : '1 치료 · 2 단련 · 3 장비 정비';
 }
 function rogueGo(hot) {
   if (state !== 'rmap' || !rg || rogueResting() || rogueDealing()) return;
@@ -17284,6 +17546,7 @@ document.getElementById('rgHot').addEventListener('click', () => rogueGo(true));
 document.getElementById('rgDealNo').addEventListener('click', () => { if (state === 'rmap' && rogueDealing()) rogueDeal(-1); });
 document.getElementById('rgRest0').addEventListener('click', () => { if (state === 'rmap' && rogueResting()) rogueRest(0); });
 document.getElementById('rgRest1').addEventListener('click', () => { if (state === 'rmap' && rogueResting()) rogueRest(1); });
+document.getElementById('rgRest2').addEventListener('click', () => { if (state === 'rmap' && rogueResting()) rogueRest(2); });
 // 런 포기: 실수 방지를 위해 두 번 눌러야 한다
 document.getElementById('rgQuit').addEventListener('click', e => {
   const b = e.currentTarget;
@@ -17299,7 +17562,7 @@ addEventListener('keydown', e => {
     e.preventDefault(); return;
   }
   if (rogueResting()) {
-    if (e.key === '1') rogueRest(0); else if (e.key === '2') rogueRest(1); else return;
+    if (e.key === '1') rogueRest(0); else if (e.key === '2') rogueRest(1); else if (e.key === '3') rogueRest(2); else return;
     e.preventDefault(); return;
   }
   const n = rogueAvail().length;
@@ -17370,6 +17633,11 @@ document.getElementById('retryRogueBtn').addEventListener('click', () => {
   S.init(); S.pickup();
   if (rg && rg.daily) startRogueDaily();
   else startRogue(diffKey || 'normal');
+});
+document.getElementById('endMetaBtn').addEventListener('click', () => {
+  S.init(); S.pickup();
+  quitToMenu();
+  openMeta();
 });
 document.getElementById('modeRogue').addEventListener('click', e => {
   S.init(); S.pickup();
@@ -17455,6 +17723,7 @@ function resumeRun() {
   p.inv = Array.isArray(r.inv) ? r.inv.filter(w => WEAPONS[w]) : ['gun'];
   if (p.inv.indexOf('gun') < 0) p.inv.unshift('gun');
   p.weapon = (WEAPONS[r.weapon] && p.inv.indexOf(r.weapon) >= 0) ? r.weapon : 'gun';
+  p.wLv = (r.wLv && typeof r.wLv === 'object') ? Object.assign({}, r.wLv) : {};
   p.perks = Object.assign({}, r.perks);
   p.rperks = Object.assign({}, r.rperks);
   p.capMul = r.capMul || 1;
@@ -17537,20 +17806,30 @@ function endGame(win) {
     retryRg.classList.toggle('hidden', !rogue);
     retryRg.textContent = (rogue && rg && rg.daily) ? '📅 오늘의 침투 재도전' : '▶ 다시 침투';
   }
-  const survLine = survival
-    ? '<span style="color:' + (daily ? '#c8a0ff' : '#9fe8ff') + ';">' + (daily ? '📅 일일 도전 ' : '🌊 서바이벌 ')
-      + (win ? '🚁 탈출 성공' : '☠ 탈출 실패')
-      + ' · ' + Math.floor(survT / 3600) + ':' + String(Math.floor(survT / 60) % 60).padStart(2, '0')
-      + ' 생존 · PHASE ' + survWave + '/' + SURV_PHASES + ' · 🎬 작전 ' + survEvtStats.ok + '/' + (survEvtStats.ok + survEvtStats.fail) + '</span>'
-      + (daily && dailyRule ? '<br><span style="color:#c8a0ff;">오늘의 규칙: ' + dailyRule.icon + ' ' + dailyRule.name + '</span>' : '')
-      + (newBest ? ' <span style="color:#ffd23f;">🏆 NEW BEST SCORE!</span>' : '')
-      + (dailyFirst ? ' <span style="color:#ffd23f;">오늘 첫 도전 — 보상 2배!</span>' : '')
-      + (dailyModTxt ? '<br><span style="color:#9fe8ff;">🧩 ' + dailyModTxt + ' (대원 선택에서 장착)</span>' : '')
-    : rogue ? rogueEndHtml(win) : '도달 ' + STAGES[stageIndex].name + ' · ' + diff.label + (lastRank ? ' · 최종 RANK ' + lastRank : '') + storyEndHtml(win);
-  elEndStats.innerHTML =
-    'KILLS ' + run.kills + ' · MAX COMBO x' + run.maxCombo + ' · POW ' + run.pow + ' · $' + (player ? player.money : 0) + '<br>' +
-    survLine + '<br>' +
-    '<span style="color:#ffd23f;">🎖 훈장 +' + medalEarn + '</span> <span style="color:#8a8158;">(보유 ' + save.medals + ' — 메인 화면 [🛒 훈장 상점]에서 사용)</span>';
+  const k2Label = survival ? '생존 시간' : rogue ? '도달 구역' : '도달 전장';
+  const k2Val = survival
+    ? Math.floor(survT / 3600) + ':' + String(Math.floor(survT / 60) % 60).padStart(2, '0')
+    : rogue ? (rg.done + '/' + rogueTotal() + ' <small style="font-size:.65em;color:#94a3b8;">보스 ' + rg.bosses + '/' + ROGUE.acts + '</small>')
+    : STAGES[stageIndex].name;
+  const kpiHtml = '<div class="end-kpis">'
+    + '<div class="end-kpi gold"><span class="ek-l">SCORE</span><span class="ek-v">' + String(score).padStart(6, '0') + '</span></div>'
+    + '<div class="end-kpi cyan"><span class="ek-l">' + k2Label + '</span><span class="ek-v">' + k2Val + '</span></div>'
+    + '<div class="end-kpi"><span class="ek-l">처치 · 최대 콤보</span><span class="ek-v">' + run.kills + ' · x' + run.maxCombo + '</span></div>'
+    + '<div class="end-kpi gold"><span class="ek-l">획득 훈장 (훈장 상점)</span><span class="ek-v">+' + medalEarn + ' <small style="font-size:.6em;color:#94a3b8;">보유 ' + save.medals + '</small></span></div>'
+    + '</div>';
+  const extraHtml = survival
+    ? '<div class="end-chips">'
+      + '<span class="end-chip">' + (daily ? '📅 일일 도전' : '🌊 서바이벌') + ' · PHASE ' + survWave + '/' + SURV_PHASES + '</span>'
+      + '<span class="end-chip">🎬 작전 ' + survEvtStats.ok + '/' + (survEvtStats.ok + survEvtStats.fail) + '</span>'
+      + (daily && dailyRule ? '<span class="end-chip" style="border-color:rgba(192,132,252,.6);color:#e9d5ff;">' + dailyRule.icon + ' ' + dailyRule.name + '</span>' : '')
+      + (newBest ? '<span class="end-chip gold">🏆 NEW BEST</span>' : '')
+      + (dailyFirst ? '<span class="end-chip gold">보상 2배</span>' : '')
+      + (dailyModTxt ? '<span class="end-chip unlock">🧩 ' + dailyModTxt + '</span>' : '')
+      + '</div>'
+    : rogue ? rogueEndHtml(win)
+    : '<div class="end-chips"><span class="end-chip">' + diff.label + (lastRank ? ' · RANK ' + lastRank : '') + '</span>'
+      + '<span class="end-chip">POW ' + run.pow + '</span></div>' + (storyEndHtml(win) ? '<div class="end-trail">' + storyEndHtml(win).replace(/^<br>/, '') + '</div>' : '');
+  elEndStats.innerHTML = kpiHtml + extraHtml;
   elEnd.classList.remove('hidden');
   refreshMenuInfo();
   buildStageRow();
