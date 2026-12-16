@@ -122,26 +122,25 @@
     font-size:clamp(12px,2vw,16px);
     padding:6px 8px;cursor:pointer;
   }
-  /* 인게임 플레이 중: 우상단 SCORE 숫자를 가리지 않도록 상단 중앙 ⏸ 옆으로 이동 */
+  /* 인게임 플레이 중: 중앙 타이머·목표 HUD(39~61%)와 우측 점수(81~98%) 사이 여백에 배치 */
   #muteBtn.in-play{
-    right:auto;left:calc(50% + 34px);
-    font-size:clamp(10px,1.4vw,12.5px);padding:4px 8px;opacity:.82;
+    right:auto;left:calc(63.5% + 36px);top:7px;
+    font-size:clamp(9.5px,1.3vw,12px);padding:4px 8px;opacity:.82;
   }
   #muteBtn.in-play:hover{opacity:1;}
-  /* 일시정지 버튼은 상단 중앙 — 좌상단은 체력바·잔기 HUD가 쓰는 자리라 겹친다 */
+  /* 일시정지 버튼: 중앙 HUD를 가리지 않도록 63.5% 지점 배치 */
   #pauseBtn{
-    right:auto;left:50%;transform:translateX(-50%);
+    right:auto;left:63.5%;top:7px;transform:none;
     border-color:rgba(159,232,255,.5);color:#9fe8ff;
-    font-size:clamp(15px,2.5vw,20.3px);line-height:1;
+    font-size:clamp(14px,2.2vw,18px);line-height:1;padding:4px 8px;
   }
-  #pauseBtn:active{transform:translateX(-50%) scale(.92);}
+  #pauseBtn:active{transform:scale(.92);}
   /* 터치 기기: 손가락으로 누를 수 있는 크기(44px 권장)로 키운다.
-     탭에는 ESC 키가 없어서 이 버튼이 유일한 일시정지 수단이다.
-     SOUND 버튼은 건드리지 않는다 — 키우면 우측 점수 HUD를 더 가린다. */
+     탭에는 ESC 키가 없어서 이 버튼이 유일한 일시정지 수단이다. */
   body:not(.no-touch) #pauseBtn{
     min-width:44px;min-height:44px;padding:8px 12px;
     display:flex;align-items:center;justify-content:center;
-    background:rgba(20,16,8,.82);
+    background:rgba(10,16,28,.85);
     font-size:clamp(19.5px,3.5vw,29px);
   }
 
@@ -239,36 +238,91 @@
     margin-right:clamp(64px,9vw,110px);   /* SOUND 버튼과 겹침 방지 */
   }
 
-  /* ── 계급표 — 티어별 진급 사다리 + XP 내역 ─────────────── */
-  #rankCols{display:flex;gap:14px;flex-wrap:wrap;justify-content:center;align-items:flex-start;max-width:96%;}
+  /* ── 계급표 — 티어별 진급 사다리(내부 스크롤) + XP 내역 ── */
+  #rankScreen{gap:clamp(6px,1.2vh,12px);padding:1.6% 3%;}
+  #rankCols{display:flex;gap:14px;flex-wrap:wrap;justify-content:center;align-items:stretch;max-width:96%;width:min(96%,820px);}
   #rankLadder,#rankXpBox{
-    background:rgba(20,16,8,.5);border:2px solid #4a3f22;
-    padding:10px 14px;text-align:left;min-width:clamp(220px,30vw,340px);
+    background:rgba(12,18,32,.78);border:1px solid rgba(148,163,184,.26);border-radius:12px;
+    padding:12px 15px;text-align:left;flex:1;min-width:clamp(250px,34vw,360px);
   }
+  #rankLadder{max-height:clamp(260px,56vh,420px);overflow-y:auto;scrollbar-width:thin;scrollbar-color:rgba(148,163,184,.35) transparent;}
   .rt-head{
     display:flex;align-items:center;gap:8px;
-    font-size:clamp(12px,1.9vw,16px);line-height:1.6;
+    font-size:clamp(11px,1.6vw,14px);line-height:1.5;
     margin-top:9px;padding-top:7px;border-top:1px dashed rgba(255,255,255,.12);
   }
   .rt-head.first{margin-top:0;padding-top:0;border-top:none;}
-  .rt-head canvas,.rk-row canvas{image-rendering:pixelated;width:28px;flex:0 0 28px;}
-  .rt-range{color:#8a8158;font-size:clamp(9px,1.5vw,11.6px);margin-left:auto;}
+  .rt-head canvas,.rk-row canvas{image-rendering:auto;width:32px;height:16px;flex:0 0 32px;}
+  #reIns{image-rendering:auto !important;}
+  .rt-range{color:#94a3b8;font-size:clamp(9px,1.2vw,11px);margin-left:auto;}
   .rk-row{
-    display:flex;align-items:center;gap:8px;
-    font-size:clamp(10.5px,1.7vw,13.1px);line-height:2.1;padding:1px 4px 1px 8px;
+    display:flex;align-items:center;gap:8px;border-radius:6px;
+    font-size:clamp(10px,1.4vw,12.5px);line-height:1.95;padding:2px 6px 2px 8px;
   }
-  .rk-cur{background:rgba(255,207,63,.10);outline:1px solid rgba(255,207,63,.45);}
-  .rk-dim{opacity:.5;}
-  .rk-st{margin-left:auto;color:#8a8158;font-size:clamp(9px,1.5vw,11.6px);}
-  .rk-bar{width:56px;height:5px;background:#07060a;border:1px solid #4a3f22;margin-left:auto;}
-  .rk-bar i{display:block;height:100%;}
-  #rankXpBox .xp-h{font-size:clamp(12px,1.9vw,16px);color:#9fe8ff;line-height:2;}
+  .rk-cur{background:rgba(250,204,21,.12);outline:1px solid rgba(250,204,21,.55);}
+  .rk-dim{opacity:.52;}
+  .rk-st{margin-left:auto;color:#94a3b8;font-size:clamp(9px,1.2vw,11px);}
+  .rk-bar{width:58px;height:6px;border-radius:999px;overflow:hidden;background:rgba(15,23,42,.95);border:1px solid rgba(148,163,184,.3);margin-left:auto;}
+  .rk-bar i{display:block;height:100%;border-radius:999px;}
+  #rankXpBox .xp-h{font-size:clamp(12px,1.7vw,15px);color:#7dd3fc;line-height:1.8;margin-bottom:4px;}
   #rankXpBox .xp-row{
-    display:flex;justify-content:space-between;gap:16px;
-    font-size:clamp(10.5px,1.7vw,13.1px);line-height:2.2;color:#cdbf95;
+    display:flex;justify-content:space-between;gap:14px;
+    font-size:clamp(10px,1.35vw,12px);line-height:2.05;color:#cbd5e1;
   }
-  #rankXpBox .xp-row b{color:#ffd23f;}
-  #rankXpBox .xp-sum{border-top:1px dashed rgba(255,255,255,.12);margin-top:5px;padding-top:5px;}
+  #rankXpBox .xp-row b{color:#fde047;}
+  #rankXpBox .xp-sum{border-top:1px dashed rgba(255,255,255,.14);margin-top:6px;padding-top:6px;font-weight:700;color:#f8fafc;}
+
+  /* ── 훈장 상점 모던 카드 & 업적 모달 ──────────────────────── */
+  #metaItems{width:min(94%,820px);}
+  #metaItems .shopgrid{grid-template-columns:repeat(4,1fr);gap:10px;}
+  @media(max-width:640px){#metaItems .shopgrid{grid-template-columns:repeat(2,1fr);}}
+  .meta-card{
+    display:flex;flex-direction:column;align-items:center;gap:5px;padding:12px 10px 10px;
+    border-radius:12px;background:linear-gradient(180deg,rgba(18,26,44,.88),rgba(9,14,26,.95));
+    border:1px solid rgba(148,163,184,.28);color:#f8fafc;cursor:pointer;position:relative;
+    transition:transform .14s ease,border-color .14s ease,box-shadow .14s ease;text-align:center;
+  }
+  .meta-card:hover:not(.no){transform:translateY(-3px);border-color:rgba(250,204,21,.68);box-shadow:0 10px 24px rgba(0,0,0,.48),0 0 16px rgba(250,204,21,.16);}
+  .meta-card.no{opacity:.48;cursor:not-allowed;}
+  .meta-card.maxed{border-color:rgba(74,222,128,.62);opacity:1;cursor:default;}
+  .meta-ico{
+    width:40px;height:40px;border-radius:10px;display:flex;align-items:center;justify-content:center;
+    background:rgba(15,23,42,.92);border:1px solid rgba(148,163,184,.28);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.1);
+  }
+  .meta-ico svg{width:24px;height:24px;}
+  .meta-nm{font-family:var(--f-ui);font-weight:700;font-size:clamp(11px,1.45vw,13.5px);color:#f8fafc;}
+  .meta-lv{font-size:.82em;margin-left:4px;color:#7dd3fc;}
+  .meta-desc{font-size:clamp(9px,1.15vw,10.5px);color:#94a3b8;line-height:1.35;}
+  .meta-stat{font-size:clamp(8.5px,1.1vw,10px);color:#86efac;font-weight:600;padding:1px 7px;border-radius:999px;background:rgba(22,101,52,.28);border:1px solid rgba(74,222,128,.3);}
+  .meta-cost{font-family:var(--f-ui);font-weight:700;font-size:clamp(10.5px,1.35vw,12.5px);color:#fde047;margin-top:2px;}
+  .meta-bar{width:100%;height:4px;border-radius:999px;background:rgba(15,23,42,.95);overflow:hidden;}
+  .meta-bar i{display:block;height:100%;background:linear-gradient(90deg,#38bdf8,#4ade80);}
+  #achModal{
+    position:absolute;inset:0;z-index:30;background:rgba(4,8,18,.84);backdrop-filter:blur(6px);
+    display:flex;align-items:center;justify-content:center;padding:16px;
+  }
+  #achModal.hidden,.kguide.hidden{display:none !important;}
+  .ach-box{
+    width:min(94%,740px);max-height:82%;display:flex;flex-direction:column;gap:10px;
+    padding:16px 18px;border-radius:14px;
+    background:linear-gradient(180deg,rgba(15,23,42,.96),rgba(7,11,22,.98));
+    border:1px solid rgba(250,204,21,.4);box-shadow:0 20px 50px rgba(0,0,0,.7);
+  }
+  .ach-head{display:flex;align-items:center;justify-content:space-between;font-family:var(--f-ui);font-weight:700;font-size:clamp(14px,2vw,18px);color:#fde047;}
+  .ach-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;overflow-y:auto;padding-right:4px;}
+  @media(max-width:580px){.ach-grid{grid-template-columns:1fr;}}
+  .ach-item{
+    display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 11px;border-radius:10px;
+    background:rgba(15,23,42,.72);border:1px solid rgba(148,163,184,.2);text-align:left;
+  }
+  .ach-item.on{border-color:rgba(250,204,21,.55);background:rgba(45,34,10,.45);}
+  .ach-item .an{font-family:var(--f-ui);font-weight:700;font-size:clamp(10.5px,1.3vw,12.5px);color:#f8fafc;}
+  .ach-item.on .an{color:#fde047;}
+  .ach-item .ad{font-size:clamp(9px,1.15vw,10.5px);color:#94a3b8;}
+  .ach-item .ar{font-family:var(--f-ui);font-weight:700;font-size:clamp(10px,1.25vw,11.5px);color:#fbbf24;white-space:nowrap;}
+  .ach-trigger{cursor:pointer;text-decoration:underline;text-decoration-color:rgba(250,204,21,.45);text-underline-offset:3px;}
+  .ach-trigger:hover{color:#fef08a;}
 
   /* ── 본문: 좌 히어로 패널 / 우 타이틀 + 모드 ─────────────── */
   .lobby-main{
@@ -626,19 +680,18 @@
     padding:5px 3px;display:flex;flex-direction:column;align-items:center;gap:2px;
     transition:.08s;
   }
-  /* 잠긴 대원 카드: 어둡게 + 자물쇠/가격 오버레이 */
-  .card.lock{position:relative;opacity:.92;}
-  .card.lock canvas,.card.lock .nm,.card.lock .rl,.card.lock .ul,.card.lock .tr{
-    filter:grayscale(.9) brightness(.45);
-  }
+  /* 잠긴 대원 카드: 초상화만 어둡게 + 잠금 배지, 하단 역할·특성은 선명하게 유지 */
+  .card.lock{position:relative;opacity:.95;}
+  .card.lock canvas{filter:grayscale(.85) brightness(.45);}
+  .card.lock .nm,.card.lock .rl,.card.lock .ul,.card.lock .tr{filter:none;opacity:.82;}
   .card.lock .lk{
-    position:absolute;inset:0;
-    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
-    font-size:clamp(10.5px,1.7vw,14.5px);color:#ffd23f;line-height:1.6;
-    background:rgba(6,7,10,.35);
+    position:absolute;top:6px;left:4px;right:4px;height:52%;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+    font-size:clamp(10px,1.5vw,13px);color:#fde047;line-height:1.35;
+    background:rgba(6,10,20,.58);border-radius:6px;backdrop-filter:blur(2px);
   }
-  .card.lock .lkbuy{font-size:clamp(5px,.9vw,7px);color:#8a8158;}
-  .card.lock:hover .lkbuy{color:#ffcf3f;}
+  .card.lock .lkbuy{font-size:clamp(7.5px,1vw,9px);color:#cbd5e1;}
+  .card.lock:hover .lkbuy{color:#fde047;}
   .card.sel{
     border-color:#ffcf3f;background:rgba(255,207,63,.13);
     transform:translateY(-3px);box-shadow:0 4px 0 #000;
@@ -667,13 +720,17 @@
   .card .tb.p{background:#c8a0ff;}
   .card.partner{border-color:#c8a0ff;background:rgba(200,160,255,.1);}
 
-  /* ── 필살기 시연 프리뷰 (대원 선택 화면) ─────────────────── */
-  #ultDemo{display:flex;flex-direction:column;align-items:center;gap:4px;}
+  /* ── 필살기 시연 프리뷰 (대원 선택 화면 — 모던 HD 훈련장) ─── */
+  #charScreen{gap:clamp(4px,.85vh,8px);padding:1.4% 3%;}
+  #charScreen .hi{line-height:1.35;font-size:clamp(11px,1.6vw,14px);}
+  #teamRow{margin:0 0 2px;}
+  #ultDemo{display:flex;flex-direction:column;align-items:center;gap:3px;}
   #ultDemoCv{
-    width:clamp(240px,38vw,400px);image-rendering:pixelated;
-    border:2px solid #4a3f22;background:#0c1208;
+    width:clamp(240px,31vw,336px);image-rendering:auto;
+    border:1px solid rgba(56,189,248,.38);border-radius:10px;background:#070d18;
+    box-shadow:0 8px 24px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.08);
   }
-  #ultDemoCap{font-size:clamp(9px,1.6vw,13.1px);color:#9b8f63;line-height:1.9;text-align:center;}
+  #ultDemoCap{font-size:clamp(9.5px,1.35vw,12px);color:#cbd5e1;line-height:1.45;text-align:center;}
 
   /* ── 스테이지 선택 ────────────────────────────────────── */
   .stagebtn{
@@ -858,86 +915,184 @@
   .modbtn.on{border-color:#9fe8ff;color:#9fe8ff;background:rgba(159,232,255,.12);}
   .modbtn.locked{opacity:.38;cursor:not-allowed;}
 
-  /* ── 작전 지도 — 픽셀 지형 위에 거점이 행군 경로로 이어진 월드맵 ── */
+  /* ── 작전 지도 — HD 위성 전술 월드맵 + 거점 썸네일 노드 ── */
   #opMap{
-    position:relative;width:min(94%,880px);aspect-ratio:16/5;
-    border:1px solid #6e5518;background:#0c0a06;
-    box-shadow:0 0 0 2px rgba(0,0,0,.5),0 8px 22px rgba(0,0,0,.5),inset 0 0 30px rgba(0,0,0,.4);
+    position:relative;width:min(95%,920px);height:clamp(168px,30vh,224px);
+    border:1px solid rgba(56,189,248,.38);border-radius:14px;overflow:hidden;
+    background:#070d18 center/cover no-repeat;
+    box-shadow:inset 0 0 42px rgba(4,8,18,.82),0 12px 32px rgba(0,0,0,.55);
+  }
+  #opMap::before{
+    content:'';position:absolute;inset:0;pointer-events:none;z-index:0;
+    background:
+      linear-gradient(180deg,rgba(6,11,22,.64),rgba(6,11,22,.78)),
+      repeating-linear-gradient(0deg,rgba(56,189,248,.06) 0 1px,transparent 1px 28px),
+      repeating-linear-gradient(90deg,rgba(56,189,248,.06) 0 1px,transparent 1px 44px);
   }
   #opMapCv{
-    position:absolute;inset:0;width:100%;height:100%;
-    image-rendering:pixelated;image-rendering:crisp-edges;
+    position:absolute;inset:0;width:100%;height:100%;z-index:1;
+    image-rendering:auto;pointer-events:none;
   }
-  #stageRow{position:absolute;inset:0;}
-  /* 서바이벌: 지도 대신 전장 카드 나열 */
-  #opMap.flat{aspect-ratio:auto;border:none;background:none;box-shadow:none;}
+  #stageRow{position:absolute;inset:0;z-index:2;}
+  /* 서바이벌: 지도 대신 HD 전장 카드 나열 */
+  #opMap.flat{height:auto;border:none;border-radius:0;background:none;box-shadow:none;overflow:visible;}
+  #opMap.flat::before{display:none;}
   #opMap.flat #opMapCv{display:none;}
-  #opMap.flat #stageRow{position:static;display:flex;gap:10px;flex-wrap:wrap;justify-content:center;}
+  #opMap.flat #stageRow{position:static;display:flex;gap:12px;flex-wrap:wrap;justify-content:center;}
   .opnode{
-    font-family:inherit;cursor:pointer;position:absolute;
+    font-family:var(--f-ui);cursor:pointer;position:absolute;
     transform:translate(-50%,-50%);
-    width:clamp(66px,10.5vw,100px);padding:7px 3px 6px;
-    background:rgba(10,9,5,.84);border:2px solid #4a3f22;color:var(--dim);
-    font-size:clamp(10.5px,1.7vw,13.1px);line-height:1.7;transition:.08s;
-    display:flex;flex-direction:column;gap:2px;align-items:center;
-    box-shadow:0 4px 10px rgba(0,0,0,.5);
+    width:clamp(84px,11.6vw,114px);height:clamp(68px,11.5vh,84px);
+    padding:5px 6px 6px;border-radius:10px;overflow:hidden;
+    background:#0b1220 center/cover no-repeat;
+    border:1.5px solid rgba(148,163,184,.32);color:#e2e8f0;
+    font-size:clamp(8.5px,1.15vw,11px);font-weight:700;line-height:1.25;
+    transition:transform .16s ease,border-color .16s ease,box-shadow .16s ease,filter .16s ease;
+    display:flex;flex-direction:column;justify-content:space-between;align-items:stretch;text-align:left;
+    box-shadow:0 6px 18px rgba(0,0,0,.55);
   }
-  .opnode .icn{font-size:clamp(22.5px,3.8vw,31.9px);line-height:1.15;filter:drop-shadow(1px 2px 0 #000);}
-  .opnode .rec{font-size:clamp(5px,.95vw,7px);color:var(--faint);line-height:1.6;}
-  .opnode:hover{transform:translate(-50%,-54%);z-index:3;}
-  .opnode.done{border-color:#9bb24a;color:#cdd8a0;}
-  .opnode.done .rec{color:#9bb24a;}
-  .opnode.done:hover{border-color:#ffcf3f;}
+  .opnode::before{
+    content:'';position:absolute;inset:0;z-index:0;pointer-events:none;
+    background:linear-gradient(180deg,rgba(6,10,18,.32) 0%,rgba(6,10,18,.52) 48%,rgba(5,9,18,.92) 100%);
+  }
+  .opnode > *{position:relative;z-index:1;}
+  .opnode .op-top{display:flex;align-items:center;justify-content:space-between;gap:3px;}
+  .opnode .op-num{
+    font-size:clamp(7.5px,.95vw,9.5px);font-weight:800;letter-spacing:.6px;
+    padding:1px 5px;border-radius:4px;background:rgba(7,12,24,.78);
+    border:1px solid rgba(148,163,184,.35);color:#cbd5e1;
+  }
+  .opnode .op-boss{
+    width:22px;height:22px;object-fit:contain;border-radius:4px;
+    background:rgba(7,12,24,.68);padding:1px;border:1px solid rgba(255,255,255,.16);
+    filter:drop-shadow(0 1px 3px rgba(0,0,0,.85));
+  }
+  .opnode .op-lockic{
+    width:18px;height:18px;display:inline-flex;align-items:center;justify-content:center;
+    border-radius:4px;background:rgba(15,23,42,.82);color:#64748b;font-size:10px;
+  }
+  .opnode .op-bot{display:flex;flex-direction:column;gap:1px;}
+  .opnode .op-name{
+    font-size:clamp(8px,1.05vw,10.5px);font-weight:800;color:#f8fafc;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 1px 3px rgba(0,0,0,.95);
+  }
+  .opnode .rec{font-size:clamp(7px,.9vw,8.5px);color:#94a3b8;line-height:1.2;font-weight:600;}
+  .opnode:hover{transform:translate(-50%,-56%) scale(1.04);z-index:4;border-color:#7dd3fc;}
+  .opnode.done{border-color:rgba(74,222,128,.58);}
+  .opnode.done .op-num{border-color:rgba(74,222,128,.6);color:#86efac;}
+  .opnode.done .rec{color:#4ade80;}
+  .opnode.done:hover{border-color:#facc15;}
   .opnode.sel{
-    border-color:var(--gold);background:rgba(46,37,16,.95);color:var(--gold);z-index:2;
-    box-shadow:0 0 14px rgba(255,210,63,.35),0 4px 10px rgba(0,0,0,.5);
+    border-color:#facc15;z-index:3;transform:translate(-50%,-54%) scale(1.05);
+    box-shadow:0 0 0 2px rgba(250,204,21,.28),0 0 22px rgba(250,204,21,.42),0 8px 20px rgba(0,0,0,.6);
   }
-  .opnode.cur{border-color:#ff6a3c;color:#ff8a5c;cursor:default;animation:curBlink 1.2s infinite;}
-  .opnode.cur .rec{color:#ff8a5c;}
-  @keyframes curBlink{0%,100%{box-shadow:0 0 0 0 rgba(255,106,60,0);}50%{box-shadow:0 0 12px 3px rgba(255,106,60,.45);}}
-  .opnode.lock{opacity:.5;cursor:not-allowed;background:rgba(6,7,10,.86);}
-  .opnode.field{position:static;transform:none;width:clamp(96px,16vw,140px);padding:10px 4px 9px;}
-  .opnode.field:hover{transform:translateY(-3px);}
-  .opnode.field.sel:hover{transform:translateY(-3px);}
+  .opnode.sel .op-num{background:rgba(250,204,21,.92);color:#111827;border-color:#fef08a;}
+  .opnode.sel .op-name{color:#fef08a;}
+  .opnode.cur{border-color:#fb923c;cursor:default;animation:curBlink 1.4s ease-in-out infinite;}
+  .opnode.cur .op-num{background:rgba(249,115,22,.88);color:#fff;border-color:#fdba74;}
+  .opnode.cur .rec{color:#fdba74;}
+  @keyframes curBlink{0%,100%{box-shadow:0 0 0 0 rgba(251,146,60,0),0 6px 16px rgba(0,0,0,.55);}50%{box-shadow:0 0 18px 3px rgba(251,146,60,.52),0 6px 16px rgba(0,0,0,.55);}}
+  .opnode.lock{cursor:not-allowed;filter:saturate(.18) brightness(.56);border-color:rgba(71,85,105,.38);}
+  .opnode.lock:hover{transform:translate(-50%,-50%);border-color:rgba(71,85,105,.45);}
+  .opnode.field{
+    position:static;transform:none;width:clamp(144px,20vw,196px);height:clamp(94px,15vh,114px);
+    padding:8px 10px;border-radius:12px;
+  }
+  .opnode.field::before{
+    background:linear-gradient(180deg,rgba(6,10,20,.26) 0%,rgba(6,10,20,.56) 52%,rgba(6,10,20,.92) 100%);
+  }
+  .opnode.field.rand-card{
+    background:
+      radial-gradient(circle at 80% 25%,rgba(168,85,247,.32),transparent 52%),
+      radial-gradient(circle at 20% 75%,rgba(56,189,248,.28),transparent 52%),
+      linear-gradient(135deg,#0f172a 0%,#1e1b4b 52%,#0c192c 100%);
+  }
+  .opnode.field .op-tag{
+    font-size:clamp(7.5px,.95vw,9.5px);font-weight:700;padding:2px 7px;border-radius:999px;
+    background:rgba(15,23,42,.82);border:1px solid rgba(56,189,248,.42);color:#7dd3fc;
+  }
+  .opnode.field.rand-card .op-tag{border-color:rgba(250,204,21,.6);color:#fde047;background:rgba(45,32,8,.78);}
+  .opnode.field .op-name{font-size:clamp(11px,1.5vw,14px);letter-spacing:.4px;}
+  .opnode.field .rec{font-size:clamp(8.5px,1.1vw,10.5px);color:#cbd5e1;margin-top:2px;}
+  .opnode.field:hover{transform:translateY(-4px) scale(1.02);}
+  .opnode.field.sel{transform:translateY(-3px) scale(1.02);}
+  .opnode.field.sel:hover{transform:translateY(-4px) scale(1.02);}
 
-  /* ── 출격 브리핑 카드 ─────────────────────────────────────── */
-  #deployRecord .brief{margin:0 0 6px;padding:5px 9px;border:1px solid #3a5a6a;border-left:3px solid #9fe8ff;background:rgba(8,18,24,.6);line-height:1.6;}
-  #deployRecord .brief-h{color:#ffd23f;}
-  #deployRecord .brief-goal{color:#9fe8ff;margin-left:10px;}
-  #deployRecord .brief-b{color:#cdbf95;font-size:.92em;}
+  /* ── 출격 브리핑 카드 (모던 택티컬 글래스) ──────────────── */
+  #deployScreen{gap:clamp(5px,1.1vh,10px);padding:1.6% 3%;}
   #deployRecord{
-    width:min(94%,880px);
-    background:linear-gradient(180deg,rgba(46,37,16,.55),rgba(18,15,8,.78));
-    border:1px solid #6e5518;border-left:4px solid var(--gold);
-    padding:9px 13px;font-size:clamp(10.5px,1.7vw,14.5px);color:var(--cream);
-    line-height:2;text-align:left;
+    width:min(95%,920px);border-radius:12px;
+    background:linear-gradient(180deg,rgba(15,23,42,.82),rgba(8,13,26,.92));
+    border:1px solid rgba(148,163,184,.26);border-left:3.5px solid #facc15;
+    padding:9px 14px;font-size:clamp(10px,1.35vw,12.5px);color:#e2e8f0;
+    line-height:1.55;text-align:left;box-shadow:0 8px 24px rgba(0,0,0,.42);
   }
+  #deployRecord .brief-top{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:3px;}
+  #deployRecord .brief-h{color:#fde047;font-weight:700;font-family:var(--f-ui);font-size:clamp(11px,1.5vw,14px);}
+  #deployRecord .brief-goal{
+    display:inline-block;margin-left:8px;padding:1px 8px;border-radius:999px;
+    background:rgba(56,189,248,.14);border:1px solid rgba(56,189,248,.38);color:#7dd3fc;
+    font-size:clamp(9.5px,1.2vw,11.5px);font-weight:600;
+  }
+  #deployRecord .brief-meta{font-size:clamp(9.5px,1.2vw,11.5px);color:#94a3b8;font-family:var(--f-ui);font-weight:700;}
+  #deployRecord .brief-b{color:#cbd5e1;font-size:clamp(9.5px,1.25vw,11.5px);line-height:1.45;}
 
   #deployRecord.rg-rec{
-    padding:5px 11px;font-size:clamp(9.5px,1.35vw,12px);line-height:1.52;
+    padding:0;background:none;border:none;box-shadow:none;
   }
-  #deployScreen.rg-dep{gap:6px;padding:1.8% 3%;}
-  #deployScreen.rg-dep .kguide{padding:7px 11px 6px;}
-  #deployScreen.rg-dep .kg-col{line-height:1.85;}
+  .rg-dep-grid{display:grid;grid-template-columns:1.35fr 1fr;gap:10px;width:100%;}
+  @media(max-width:680px){.rg-dep-grid{grid-template-columns:1fr;}}
+  .rg-dep-card{
+    border-radius:12px;padding:11px 14px;
+    background:linear-gradient(180deg,rgba(15,23,42,.86),rgba(8,13,26,.94));
+    border:1px solid rgba(148,163,184,.26);box-shadow:0 8px 24px rgba(0,0,0,.42);
+    display:flex;flex-direction:column;gap:6px;justify-content:space-between;
+  }
+  .rg-dep-card.daily{
+    border-color:rgba(192,132,252,.42);
+    background:linear-gradient(160deg,rgba(46,16,101,.52),rgba(12,18,34,.92));
+  }
+  .rg-dep-h{display:flex;align-items:center;justify-content:space-between;gap:8px;font-family:var(--f-ui);font-weight:700;font-size:clamp(11px,1.5vw,13.5px);color:#f8fafc;}
+  .rg-dep-pills{display:flex;gap:5px;flex-wrap:wrap;}
+  .rg-dep-pill{font-size:clamp(8.5px,1.1vw,10.5px);padding:2px 8px;border-radius:999px;background:rgba(30,41,59,.85);border:1px solid rgba(148,163,184,.24);color:#cbd5e1;}
+  .rg-dep-pill.warn{border-color:rgba(251,113,133,.45);color:#fda4af;background:rgba(76,15,32,.48);}
+  .rg-dep-xpbar{height:6px;border-radius:999px;background:rgba(15,23,42,.95);border:1px solid rgba(148,163,184,.22);overflow:hidden;margin-top:2px;}
+  .rg-dep-xpbar i{display:block;height:100%;background:linear-gradient(90deg,#38bdf8,#a855f7);border-radius:999px;}
+  #deployScreen.rg-dep{gap:8px;padding:1.8% 3%;}
+
   /* ── 난이도 버튼 부제 ─────────────────────────────────────── */
   .startbtn .d-sub{
-    display:block;font-size:clamp(8.5px,1.15vw,11px);
-    margin-top:4px;opacity:.92;letter-spacing:0;line-height:1.35;font-weight:600;
+    display:block;font-size:clamp(8.5px,1.1vw,10.5px);
+    margin-top:3px;opacity:.9;letter-spacing:0;line-height:1.3;font-weight:600;
   }
-  .startbtn.hard .d-sub{color:#ffe6e2;text-shadow:0 1px 2px rgba(0,0,0,.65);}
+  .startbtn.hard .d-sub{color:#ffe4e6;text-shadow:0 1px 2px rgba(0,0,0,.55);}
 
-  /* ── 조작 가이드 3열 패널 ─────────────────────────────────── */
-  .kguide{
-    display:flex;gap:clamp(10px,2.2vw,26px);justify-content:center;flex-wrap:wrap;
-    width:min(94%,880px);
-    background:rgba(10,9,5,.62);border:1px solid #3a3220;padding:11px 13px 9px;
+  /* ── 조작 가이드 접이식 바 + 3열 패널 ──────────────────────── */
+  .kg-bar{
+    width:min(95%,920px);display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;
+    padding:5px 12px;border-radius:10px;
+    background:rgba(12,18,32,.66);border:1px solid rgba(148,163,184,.2);
+    font-size:clamp(8.5px,1.15vw,11px);color:#94a3b8;
   }
-  .kg-col{flex:1;min-width:170px;text-align:left;font-size:clamp(9px,1.5vw,11.6px);color:var(--dim);line-height:2.2;}
-  .kg-h{color:var(--cyan);font-size:clamp(10.5px,1.7vw,13.1px);margin-bottom:5px;letter-spacing:0.3px;}
-  .kg-col b{color:var(--cream);font-weight:normal;}
+  .kg-quick{display:flex;gap:8px;flex-wrap:wrap;align-items:center;}
+  .kg-toggle{
+    font-family:var(--f-ui);font-weight:700;font-size:clamp(9px,1.2vw,11.5px);
+    padding:3px 10px;border-radius:999px;cursor:pointer;
+    background:rgba(56,189,248,.12);border:1px solid rgba(56,189,248,.42);color:#7dd3fc;
+    transition:.14s;
+  }
+  .kg-toggle:hover{background:rgba(56,189,248,.24);color:#e0f2fe;}
+  .kguide{
+    display:flex;gap:clamp(10px,2.2vw,24px);justify-content:center;flex-wrap:wrap;
+    width:min(95%,920px);border-radius:10px;
+    background:rgba(10,16,28,.82);border:1px solid rgba(148,163,184,.24);padding:10px 14px 8px;
+  }
+  .kg-col{flex:1;min-width:170px;text-align:left;font-size:clamp(9px,1.3vw,11px);color:#cbd5e1;line-height:2;}
+  .kg-h{color:#7dd3fc;font-size:clamp(10px,1.4vw,12px);font-weight:700;margin-bottom:4px;letter-spacing:0.3px;}
+  .kg-col b{color:#f8fafc;font-weight:600;}
   .kg-k{
-    display:inline-block;background:#241d0e;border:1px solid #4a3f22;
-    padding:1px 4px;margin-right:3px;color:var(--gold);
+    display:inline-block;background:rgba(30,41,59,.92);border:1px solid rgba(148,163,184,.36);border-radius:4px;
+    padding:0 5px;margin-right:4px;color:#fde047;font-family:var(--f-ui);font-weight:700;font-size:.92em;
   }
 
   /* ═══ MODERN UI v2 — 도트 게임 세계 + 최신 타이포·유리 패널 ═══════════════
@@ -969,21 +1124,27 @@
   .step,.hi,.mc-key,#reLv,#medalBadge,.startbtn,.stagebtn,.optbtn,.md-btn,.muteb,.card .nm,.ht-head,
   .shopit .pr,.armtitle,#endStats,.gear-chip,.rt-head,.xp-h{font-family:var(--f-ui);font-weight:700;letter-spacing:.4px;}
   .sub,.mc-desc,.hint,#menuInfo,.hero-role,.md-vl,.ht-hint,#ultDemoCap{font-weight:500;line-height:1.55;}
-  /* 버튼 — 사선으로 모서리를 자른 전술 HUD 버튼 */
+  /* 버튼 — 모던 택티컬 라운드 글래스·그라데이션 버튼 */
   .startbtn{
-    padding:.72em 1.5em;box-shadow:none;border:none;
-    clip-path:polygon(12px 0,100% 0,100% calc(100% - 12px),calc(100% - 12px) 100%,0 100%,0 12px);
-    background:linear-gradient(180deg,#ffe78e,#f5b324 55%,#d9861a);color:#1a1004;
-    transition:filter .15s,transform .08s;
+    padding:.66em 1.4em;border-radius:10px;clip-path:none;
+    border:1px solid rgba(255,255,255,.26);
+    box-shadow:0 6px 18px rgba(0,0,0,.42),inset 0 1px 0 rgba(255,255,255,.35);
+    background:linear-gradient(180deg,#fde047,#f59e0b 65%,#d97706);color:#111827;
+    transition:transform .14s ease,filter .14s ease,box-shadow .14s ease,border-color .14s ease;
   }
-  .startbtn:hover{filter:brightness(1.12) drop-shadow(0 0 10px rgba(255,190,60,.5));}
-  .startbtn:active{transform:translateY(1px);box-shadow:none;}
-  .startbtn.kids{background:linear-gradient(180deg,#9ff5e0,#4cd4b4);}
-  .startbtn.easy{background:linear-gradient(180deg,#9aee8a,#48b848);}
-  .startbtn.normal{background:linear-gradient(180deg,#ffe78e,#f5b324 55%,#d9861a);}
-  .startbtn.hard{background:linear-gradient(180deg,#ff8a6a,#d8321e);color:#fff;}
-  .startbtn.ghost{background:linear-gradient(180deg,rgba(48,42,30,.9),rgba(16,14,10,.95));color:#eadcb6;border:none;}
-  .startbtn.ghost:hover{color:#fff;}
+  .startbtn:hover{transform:translateY(-2px);filter:brightness(1.08);box-shadow:0 10px 24px rgba(0,0,0,.48),0 0 18px rgba(250,204,21,.34),inset 0 1px 0 rgba(255,255,255,.45);}
+  .startbtn:active{transform:translateY(0);box-shadow:0 3px 10px rgba(0,0,0,.4);}
+  .startbtn.kids{background:linear-gradient(180deg,#67e8f9,#2dd4bf 70%,#0d9488);color:#042f2e;border-color:rgba(165,243,252,.55);}
+  .startbtn.easy{background:linear-gradient(180deg,#86efac,#22c55e 70%,#15803d);color:#052e16;border-color:rgba(187,247,208,.55);}
+  .startbtn.normal{background:linear-gradient(180deg,#fde047,#f59e0b 65%,#d97706);color:#1c1917;border-color:rgba(254,240,138,.6);}
+  .startbtn.hard{background:linear-gradient(180deg,#fb7185,#e11d48 68%,#9f1239);color:#fff;border-color:rgba(253,164,175,.55);}
+  .startbtn.hard:hover{box-shadow:0 10px 24px rgba(0,0,0,.5),0 0 20px rgba(244,63,94,.42),inset 0 1px 0 rgba(255,255,255,.35);}
+  .startbtn.ghost{
+    background:linear-gradient(180deg,rgba(30,41,59,.88),rgba(15,23,42,.94));
+    color:#e2e8f0;border:1px solid rgba(148,163,184,.34);
+    box-shadow:0 4px 14px rgba(0,0,0,.38),inset 0 1px 0 rgba(255,255,255,.1);
+  }
+  .startbtn.ghost:hover{color:#fff;border-color:rgba(125,211,252,.6);box-shadow:0 8px 18px rgba(0,0,0,.45),0 0 14px rgba(56,189,248,.22);}
   /* 유리 패널 */
   #heroPanel,.card,.stagebtn,.optbtn,.md-card,.md-btn,#rankLadder,#rankXpBox,.armory,.armslot,.shopit,.gear-chip,.ht-slot,#medalBadge,#ultDemoCv{border-radius:8px;}
   #heroPanel{
@@ -1276,6 +1437,12 @@
         <div id="menuInfo"></div>
       </div>
     </div>
+    <div id="achModal" class="hidden" role="dialog">
+      <div class="ach-box">
+        <div class="ach-head"><span id="achModalTitle">🏅 업적 목록</span><button class="startbtn ghost" id="achModalClose" style="padding:4px 12px;font-size:12px;">닫기</button></div>
+        <div class="ach-grid" id="achModalGrid"></div>
+      </div>
+    </div>
   </div>
 
   <!-- ═══ 메인 메뉴 2/3 — 대원 선택 ═══ -->
@@ -1305,7 +1472,7 @@
     <div class="step" id="deploySummary"></div>
     <div class="sub" style="color:#9fe8ff;" id="stageLabel">출격 스테이지</div>
     <div id="opMap">
-      <canvas id="opMapCv" width="480" height="150"></canvas>
+      <canvas id="opMapCv" width="960" height="260"></canvas>
       <div id="stageRow"></div>
     </div>
     <div id="deployRecord"></div>
@@ -1317,7 +1484,18 @@
       <button class="startbtn normal" data-d="normal">NORMAL<span class="d-sub">목숨 3 · 표준 작전</span></button>
       <button class="startbtn hard" data-d="hard">HARD<span class="d-sub">목숨 2 · 정예 적</span></button>
     </div>
-    <div class="kguide">
+    <div class="kg-bar">
+      <div class="kg-quick">
+        <span><span class="kg-k">←→</span>이동</span>
+        <span><span class="kg-k">SPACE</span>점프</span>
+        <span><span class="kg-k">J/Z</span>사격·홀드 차지</span>
+        <span><span class="kg-k">K/X</span>폭탄</span>
+        <span><span class="kg-k">L/C</span>필살기</span>
+        <span><span class="kg-k">I</span>교대</span>
+      </div>
+      <button type="button" class="kg-toggle" id="kgToggle">⌨ 전체 조작법 · 팁 ▾</button>
+    </div>
+    <div class="kguide hidden" id="kguideBox">
       <div class="kg-col">
         <div class="kg-h">🏃 이동</div>
         <span class="kg-k">← →</span>이동<br>
@@ -1337,11 +1515,12 @@
         <span class="kg-k">P·Q/E</span>무기 전환<br>
         <span class="kg-k">F/R</span><b>바닥 무기와 교체</b> (슬롯 가득)<br>
         <span class="kg-k">B</span><span id="kgShop"><b>보급 상점</b> (언제든)</span><br>
-        <span class="kg-k">↓+점프</span>탈것 하차<br>
-        <span class="kg-k">ESC</span>일시정지 · <span class="kg-k">N</span>음소거
+        <span class="kg-k">↓+점프</span>탈것 하차 · <span class="kg-k">ESC</span>일시정지
+      </div>
+      <div style="flex-basis:100%;font-size:clamp(8.5px,1.15vw,10.5px);color:#94a3b8;border-top:1px solid rgba(148,163,184,.16);padding-top:5px;text-align:center;">
+        군견처럼 낮은 적은 <b style="color:#fde047;">↓로 엎드려야</b> 총알이 닿는다 · <b style="color:#fb923c;">돌진 적에게 들이받히면 잠시 기절</b> — 예고 마커를 보고 피해라
       </div>
     </div>
-    <div class="hint">군견처럼 낮은 적은 <b style="color:#ffcf3f;">↓로 엎드려야</b> 총알이 닿는다 · <b style="color:#ff8a5c;">돌진 적에게 들이받히면 잠시 기절</b> — 예고 마커를 보고 피해라</div>
   </div>
 
   <!-- ═══ 상점 (좌: 내 무기고 / 우: 상품 스크롤) ═══ -->
@@ -4689,9 +4868,9 @@ function drawMissionHud() {
   const col = m.done ? '#5ad15a' : m.failed ? '#9b8f63' : '#ffd23f';
   ctx.font = '700 8.6px ' + FONT_U; ctx.textAlign = 'center';
   const tw = ctx.measureText(txt).width + 18;
-  glassPanel(W / 2 - tw / 2, 44, tw, 14.5, 4.5, col, 'rgba(8,14,26,.82)');
+  glassPanel(W / 2 - tw / 2, 8, tw, 15, 4.5, col, 'rgba(8,14,26,.84)');
   ctx.fillStyle = (cdOn && m.cd < 1800 && tick % 20 < 10) ? '#ffffff' : col;
-  ctx.fillText(txt, W / 2, 54);
+  ctx.fillText(txt, W / 2, 18.2);
   const pbx = 60, pbw = W - 120, pby = H - 9;
   const mk = (x, col2) => px(pbx + 1 + Math.round((pbw - 2) * clamp(x / stage.len, 0, 1)), pby - 1, 2, 7, col2);
   m.zones.forEach(z => { if (!z.done) mk(z.x, '#9fe8ff'); });
@@ -6075,11 +6254,12 @@ function drawSurvEventHud() {
   else if (ev.k === 'rescue') st = ' ' + ev.got + '/2';
   else if (ev.k === 'bounty' && ev.target) st = ' HP ' + Math.max(0, Math.round(ev.target.hp / ev.target.maxhp * 100)) + '%';
   const txt = d.icon + ' ' + d.name + st + '  ⏱' + Math.ceil(ev.t / 60);
-  ctx.font = '700 9.5px ' + FONT_U;
+  ctx.font = '700 9px ' + FONT_U;
   const tw = ctx.measureText(txt).width + 18;
-  glassPanel(W / 2 - tw / 2, 44, tw, 15, 4.5, d.col, 'rgba(8,14,26,.84)');
+  const ey = survival ? (survMod ? 56 : 41) : 10;
+  glassPanel(W / 2 - tw / 2, ey, tw, 14.5, 4.5, d.col, 'rgba(8,14,26,.86)');
   ctx.fillStyle = (ev.t < 300 && tick % 20 < 10) ? '#ffffff' : d.col;
-  ctx.fillText(txt, W / 2, 54.5);
+  ctx.fillText(txt, W / 2, ey + 10.2);
   ctx.font = '700 8.7px ' + FONT_U;
 }
 
@@ -14409,9 +14589,9 @@ function drawHUD() {
   // ── 보스 등장 연출 ─────────────────────────────────────────
   if (bossIntro > 0 && boss) drawBossIntro();
 
-  // ── 스테이지 배너 (시네마틱 글래스 리본) ─────────────────────
+  // ── 스테이지 배너 (시네마틱 글래스 리본 — survBanner와 겹침 방지) ──
   if (rogue) { drawSurvEventHud(); rogueHud(); }
-  if (stageBanner > 0) {
+  if (stageBanner > 0 && !(survival && survBanner > 0)) {
     const a = clamp(stageBanner / 40, 0, 1);
     ctx.save();
     ctx.globalAlpha = a;
@@ -14442,10 +14622,14 @@ function drawHUD() {
     ctx.textAlign = 'left';
   }
 
-  // ── 업적·알림 토스트 (모던 글래스 알림 필) ───────────────────
+  // ── 업적·알림 토스트 (동적 슬롯 — 중앙 HUD와 겹침 제로) ───────
+  const toastBaseY = (boss && !boss.dead) ? 106
+    : survival ? (survEvent ? (survMod ? 83 : 68) : (survMod ? 66 : 51))
+    : (rogue && survEvent) ? 38
+    : mission ? 37 : 26;
   toasts.forEach((t, i) => {
     const a = clamp(t.life / 40, 0, 1);
-    const ty = (boss && !boss.dead ? 104 : 62) + i * 18;
+    const ty = toastBaseY + i * 18;
     ctx.save();
     ctx.globalAlpha = a;
     ctx.font = '700 8.5px ' + FONT_U;
@@ -14650,8 +14834,12 @@ function drawArenaHUD() {
     rrect(W / 2 - 34, 29, 68, 4, 2); ctx.fillStyle = 'rgba(15,23,42,.9)'; ctx.fill();
     rrect(W / 2 - 33, 29.8, Math.max(2, 66 * clamp(done / need, 0, 1)), 2.4, 1.2); ctx.fillStyle = '#fde047'; ctx.fill();
     if (survMod) {
+      const mTxt = '⚠ ' + survMod.name + ' — ' + survMod.desc;
+      ctx.font = '700 7.6px ' + FONT_U;
+      const mw = Math.min(W - 40, ctx.measureText(mTxt).width + 16);
+      glassPanel(W / 2 - mw / 2, 40, mw, 13, 4, survMod.col, 'rgba(8,14,26,.82)');
       ctx.fillStyle = survMod.col;
-      ctx.fillText('⚠ ' + survMod.name + ' — ' + survMod.desc, W / 2, 45);
+      ctx.fillText(mTxt, W / 2, 49.2);
     }
     drawSurvEventHud();
     if (daily && dailyRule) {
@@ -14660,33 +14848,45 @@ function drawArenaHUD() {
       ctx.fillText('📅 ' + dailyRule.icon + ' ' + dailyRule.name + ' — ' + dailyRule.desc, W / 2, H - 5.5);
     }
     ctx.textAlign = 'left';
-    // 페이즈 승급 / 최후의 러시 배너
+    // 페이즈 승급 / 최후의 러시 배너 (글래스 리본)
     if (survBanner > 0) {
       survBanner--;
       const isRush = survT >= SURV_RUSH;
       const bTitle = isRush ? '☠ FINAL RUSH' : 'PHASE ' + survWave;
       const a4 = clamp(survBanner / 24, 0, 1);
+      ctx.save();
       ctx.globalAlpha = a4;
+      const rg3 = ctx.createLinearGradient(W * 0.14, 0, W * 0.86, 0);
+      rg3.addColorStop(0, 'rgba(8,12,24,0)');
+      rg3.addColorStop(0.2, 'rgba(12,8,18,.78)');
+      rg3.addColorStop(0.8, 'rgba(12,8,18,.78)');
+      rg3.addColorStop(1, 'rgba(8,12,24,0)');
+      const bh3 = (!isRush && (survWave === 3 || survWave === 5)) ? 54 : 44;
+      ctx.fillStyle = rg3; ctx.fillRect(W * 0.14, H / 2 - 40, W * 0.72, bh3);
+      const ac3 = isRush ? 'rgba(244,63,94,.75)' : 'rgba(251,146,60,.7)';
+      const lg3 = ctx.createLinearGradient(W * 0.2, 0, W * 0.8, 0);
+      lg3.addColorStop(0, 'rgba(0,0,0,0)'); lg3.addColorStop(0.5, ac3); lg3.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = lg3; ctx.fillRect(W * 0.2, H / 2 - 40, W * 0.6, 1.2); ctx.fillRect(W * 0.2, H / 2 - 40 + bh3 - 1.2, W * 0.6, 1.2);
       ctx.textAlign = 'center';
       ctx.font = '17.5px ' + FONT_D;
-      ctx.fillStyle = '#07060a'; ctx.fillText(bTitle, W / 2 + 2, H / 2 - 24);
-      ctx.fillStyle = isRush ? '#ff3c3c' : '#ff6a3c'; ctx.fillText(bTitle, W / 2, H / 2 - 26);
-      ctx.font = '700 8.7px ' + FONT_U;
+      ctx.fillStyle = 'rgba(0,0,0,.75)'; ctx.fillText(bTitle, W / 2 + 1.5, H / 2 - 19);
+      ctx.fillStyle = isRush ? '#fb7185' : '#fb923c'; ctx.fillText(bTitle, W / 2, H / 2 - 20.5);
+      ctx.font = '700 8.6px ' + FONT_U;
       if (isRush) {
-        ctx.fillStyle = '#ffd23f';
-        ctx.fillText('마지막 30초 — 전군이 몰려온다, 탈출 지점을 사수하라!', W / 2, H / 2 - 10);
+        ctx.fillStyle = '#fde047';
+        ctx.fillText('마지막 30초 — 전군이 몰려온다, 탈출 지점을 사수하라!', W / 2, H / 2 - 5);
       } else if (survMod) {
         ctx.fillStyle = survMod.col;
-        ctx.fillText('⚠ ' + survMod.name + ' — ' + survMod.desc, W / 2, H / 2 - 10);
+        ctx.fillText('⚠ ' + survMod.name + ' — ' + survMod.desc, W / 2, H / 2 - 5);
       } else {
-        ctx.fillStyle = '#cdbf95';
-        ctx.fillText('적이 더 거세진다 — 보급 회복 낙하!', W / 2, H / 2 - 10);
+        ctx.fillStyle = '#e2e8f0';
+        ctx.fillText('적이 더 거세진다 — 보급 회복 낙하!', W / 2, H / 2 - 5);
       }
       if (!isRush && (survWave === 3 || survWave === 5)) {
-        ctx.fillStyle = '#ff5a3c';
-        ctx.fillText('!! 미니보스 접근 — 격파 시 무기 + SP 완충 + 🎖 !!', W / 2, H / 2 + 2);
+        ctx.fillStyle = '#fca5a5';
+        ctx.fillText('!! 미니보스 접근 — 격파 시 무기 + SP 완충 + 🎖 !!', W / 2, H / 2 + 7);
       }
-      ctx.globalAlpha = 1;
+      ctx.restore();
       ctx.textAlign = 'left';
     }
   }
@@ -15171,26 +15371,42 @@ function ultDemoSet(ci) {
     + '<br><span style="color:#9fe8ff;">특성 · ' + c.traitName + '</span>';
 }
 
-// 배경 — 게임 팔레트의 정글 노을 (모드 카드 씬과 같은 룩)
+// 배경 — HD 정글 전장 배경 + 전술 홀로그램 훈련장 바닥
+let udBgHD = false;
 function udBakeBg() {
-  udBg = mkCanvas(UD.W, UD.H);
+  udBg = mkCanvas(UD.W * SPR_S, UD.H * SPR_S);
   const c = udBg.getContext('2d');
-  ['#2a1430', '#67243a', '#a83e2e', '#d86b2a'].forEach((col, i) => {
-    c.fillStyle = col; c.fillRect(0, i * 16, UD.W, 17);
-  });
-  c.fillStyle = '#ffd76a'; c.beginPath(); c.arc(206, 24, 10, 0, 7); c.fill();
-  c.fillStyle = '#3a1e28';
-  for (let x = 0; x < UD.W; x += 4) c.fillRect(x, 58 + Math.round(Math.sin(x * .07) * 4), 4, UD.H);
-  c.fillStyle = '#140c12';
-  [[24, 66], [96, 60], [172, 68], [244, 63]].forEach(([x, y]) => {
-    c.fillRect(x - 1, y, 3, UD.GY - y);
-    for (let k = 0; k < 5; k++) {
-      const a = k / 4 * Math.PI;
-      c.fillRect(x - Math.round(Math.cos(a) * 8) - (Math.cos(a) > 0 ? 0 : 8), y - 4 - Math.round(Math.sin(a) * 5), 8, 2);
-    }
-  });
-  c.fillStyle = '#0d1608'; c.fillRect(0, UD.GY, UD.W, UD.H - UD.GY);
-  c.fillStyle = '#1c2e12'; c.fillRect(0, UD.GY, UD.W, 3);
+  c.imageSmoothingEnabled = true;
+  c.imageSmoothingQuality = 'high';
+  const BW = udBg.width, BH = udBg.height, GY = UD.GY * SPR_S;
+  const g = c.createLinearGradient(0, 0, 0, BH);
+  g.addColorStop(0, '#07111e'); g.addColorStop(0.65, '#0c1b2e'); g.addColorStop(1, '#060c16');
+  c.fillStyle = g; c.fillRect(0, 0, BW, BH);
+  const bgImg = typeof STAGE_BG_IMG !== 'undefined' && STAGE_BG_IMG[0];
+  if (bgImg && bgImg.complete && bgImg.naturalWidth > 0) {
+    udBgHD = true;
+    c.save();
+    c.globalAlpha = 0.68;
+    const sc = Math.max(BW / bgImg.naturalWidth, GY / bgImg.naturalHeight);
+    const dw = bgImg.naturalWidth * sc, dh = bgImg.naturalHeight * sc;
+    c.drawImage(bgImg, (BW - dw) / 2, (GY - dh) / 2, dw, dh);
+    c.restore();
+  }
+  // 전술 비네트 + 미세 레이더 그리드
+  const vg = c.createLinearGradient(0, 0, 0, GY);
+  vg.addColorStop(0, 'rgba(6,11,22,0.58)'); vg.addColorStop(0.55, 'rgba(6,11,22,0.18)'); vg.addColorStop(1, 'rgba(6,11,22,0.62)');
+  c.fillStyle = vg; c.fillRect(0, 0, BW, GY);
+  c.strokeStyle = 'rgba(56,189,248,0.09)'; c.lineWidth = 1;
+  for (let gx = 32; gx < BW; gx += 44) { c.beginPath(); c.moveTo(gx, 0); c.lineTo(gx, GY); c.stroke(); }
+  for (let gy = 26; gy < GY; gy += 32) { c.beginPath(); c.moveTo(0, gy); c.lineTo(BW, gy); c.stroke(); }
+  // 메탈릭 전술 훈련장 바닥 + 네온 경계선
+  const fg = c.createLinearGradient(0, GY, 0, BH);
+  fg.addColorStop(0, '#1e293b'); fg.addColorStop(1, '#090e1a');
+  c.fillStyle = fg; c.fillRect(0, GY, BW, BH - GY);
+  c.fillStyle = 'rgba(56,189,248,0.75)'; c.fillRect(0, GY, BW, 2);
+  c.fillStyle = 'rgba(56,189,248,0.18)'; c.fillRect(0, GY + 2, BW, 5);
+  c.strokeStyle = 'rgba(148,163,184,0.18)'; c.lineWidth = 1;
+  for (let px2 = 18; px2 < BW; px2 += 36) { c.beginPath(); c.moveTo(px2, GY + 2); c.lineTo(px2 - 12, BH); c.stroke(); }
 }
 
 function udTick() {
@@ -15276,11 +15492,13 @@ function udTick() {
 
 function udRender() {
   const d = ud, c = udCtx, C = CHARS[d.char], spec = UDEMO[C.ult];
+  c.imageSmoothingEnabled = true;
+  c.imageSmoothingQuality = 'high';
   c.setTransform(SPR_S, 0, 0, SPR_S, 0, 0);
   c.clearRect(0, 0, UD.W, UD.H);
   if (d.shake > 0)
     c.translate(Math.round(rnd(-d.shake, d.shake)), Math.round(rnd(-d.shake, d.shake)));
-  c.drawImage(udBg, 0, 0);
+  c.drawImage(udBg, 0, 0, udBg.width, udBg.height, 0, 0, UD.W, UD.H);
   // EMP 파동 — 지면을 따라 퍼지는 타원 링
   if (d.ring) {
     const rk = d.ring.t / 26, rr = 8 + 130 * rk;
@@ -15390,20 +15608,33 @@ function udRender() {
     c.fillStyle = 'rgba(159,232,255,' + (0.15 * Math.min(1, d.tintT / 60)).toFixed(3) + ')';
     c.fillRect(-4, -4, UD.W + 8, UD.H + 8);
   }
-  // SP 게이지 — 대기 중 충전되다 발동 순간 비워진다 ("SP가 차면 발동" 교육)
+  // SP 게이지 — 모던 글래스 플라즈마 필 (본게임 HUD와 동일 룩)
   if (spec) {
     const chg = d.t < spec.fireT ? d.t / spec.fireT : 0;
-    c.textAlign = 'left'; c.font = '700 7.3px ' + FONT_U;
-    c.fillStyle = '#cdbf95'; c.fillText('SP', 6, 12);
-    c.fillStyle = '#07060a'; c.fillRect(20, 6, 52, 7);
-    c.fillStyle = chg >= 1 ? '#ffd23f' : '#9bb24a'; c.fillRect(21, 7, 50 * Math.min(1, chg), 5);
+    c.save();
+    c.fillStyle = 'rgba(8,14,26,0.78)';
+    c.strokeStyle = chg >= 1 ? 'rgba(250,204,21,0.85)' : 'rgba(125,211,252,0.45)';
+    c.lineWidth = 0.8;
+    c.beginPath(); c.roundRect(6, 5, 76, 11, 3.5); c.fill(); c.stroke();
+    c.textAlign = 'left'; c.font = '700 6.8px ' + FONT_U;
+    c.fillStyle = '#7dd3fc'; c.fillText('SP', 10, 12.8);
+    c.fillStyle = 'rgba(15,23,42,0.9)';
+    c.beginPath(); c.roundRect(23, 8, 55, 5, 2); c.fill();
+    if (chg > 0) {
+      const sg = c.createLinearGradient(23, 0, 78, 0);
+      if (chg >= 1) { sg.addColorStop(0, '#f59e0b'); sg.addColorStop(1, '#fef08a'); }
+      else { sg.addColorStop(0, '#6366f1'); sg.addColorStop(0.6, '#a855f7'); sg.addColorStop(1, '#38bdf8'); }
+      c.fillStyle = sg;
+      c.beginPath(); c.roundRect(23, 8, Math.max(2, 55 * Math.min(1, chg)), 5, 2); c.fill();
+    }
+    c.restore();
     if (d.t >= spec.len - 46) {
-      c.textAlign = 'center'; c.fillStyle = '#8a8158';
-      c.fillText('REPLAY >', UD.W / 2, UD.H - 8);
+      c.textAlign = 'center'; c.fillStyle = '#94a3b8';
+      c.fillText('REPLAY ▸', UD.W / 2, UD.H - 4.5);
     }
   } else {
     c.textAlign = 'center'; c.font = '700 7.3px ' + FONT_U;
-    c.fillStyle = '#8a8158'; c.fillText('- 시연 준비 중 -', UD.W / 2, UD.H - 8);
+    c.fillStyle = '#94a3b8'; c.fillText('- 시연 준비 중 -', UD.W / 2, UD.H - 4.5);
   }
   // 발동 플래시 + 대형 배너 (인게임 발동 연출과 같은 문법)
   if (d.flash > 0) {
@@ -15425,9 +15656,9 @@ function udRender() {
 function ultDemoLoop() {
   requestAnimationFrame(ultDemoLoop);
   if (!ud || elCharScr.classList.contains('hidden') || !SPRITES[ud.char]) return;
-  if (!udBg) udBakeBg();
+  if (!udBg || (!udBgHD && typeof STAGE_BG_IMG !== 'undefined' && STAGE_BG_IMG[0] && STAGE_BG_IMG[0].complete && STAGE_BG_IMG[0].naturalWidth > 0)) udBakeBg();
   udTick();
-  if (ud) udRender();   // udTick의 루프 리셋 직후에도 안전하게
+  if (ud) udRender();
 }
 ultDemoLoop();
 
@@ -15441,74 +15672,104 @@ const SURV_FIELDS = [
 ];
 
 // 작전 지도 거점 좌표 (% — 노드 배치와 캔버스 경로가 공유)
-const OP_POS = [[8, 63], [22, 30], [36, 66], [50, 28], [64, 64], [78, 30], [91, 56]];
+const OP_POS = [[8, 63], [22, 33], [36, 63], [50, 33], [64, 63], [78, 33], [92, 55]];
 
-// 지도 배경 — 스테이지 순서대로 이어지는 픽셀 지형 밴드 + 행군 점선 경로
+// 지도 배경 — HD 위성 전술 그리드 · 지형 등고선 · 부드러운 베지어 행군 경로
 function paintOpMap() {
   const cv = document.getElementById('opMapCv'), c = cv.getContext('2d');
   const MW = cv.width, MH = cv.height;
-  const zones = [                                    // [상단, 하단] 정글→사막→설원→도시→화산→상공→궤도
-    ['#12200c', '#1c2e12'], ['#3a2c14', '#4c3c20'], ['#243642', '#2e4450'],
-    ['#161430', '#201c40'], ['#2c130e', '#3c1c12'], ['#14283c', '#1c344c'], ['#080a18', '#0e1026'],
-  ];
-  const zw = MW / zones.length;
-  zones.forEach((z, i) => {
-    const g = c.createLinearGradient(0, 0, 0, MH);
-    g.addColorStop(0, z[0]); g.addColorStop(1, z[1]);
-    c.fillStyle = g; c.fillRect(Math.floor(i * zw), 0, Math.ceil(zw) + 1, MH);
-    if (i > 0) {                                     // 경계 디더링
-      c.fillStyle = z[0];
-      for (let y = 0; y < MH; y += 3) if ((y / 3) % 2) c.fillRect(Math.floor(i * zw) - 2, y, 2, 3);
+  c.clearRect(0, 0, MW, MH);
+  // 위성 등고선 & 구역 방위선
+  c.save();
+  c.strokeStyle = 'rgba(56,189,248,0.09)';
+  c.lineWidth = 1;
+  for (let i = 1; i < 7; i++) {
+    const gx = Math.round(MW * i / 7) + 0.5;
+    c.beginPath(); c.moveTo(gx, 10); c.lineTo(gx, MH - 10); c.stroke();
+  }
+  for (let k = 0; k < 3; k++) {
+    c.beginPath();
+    c.strokeStyle = k === 1 ? 'rgba(56,189,248,0.11)' : 'rgba(148,163,184,0.06)';
+    for (let x = 0; x <= MW; x += 24) {
+      const y = MH * (0.28 + k * 0.24) + Math.sin(x * 0.012 + k * 2.1) * 16 + Math.cos(x * 0.028 - k) * 7;
+      if (x === 0) c.moveTo(x, y); else c.lineTo(x, y);
     }
-  });
-  // 구역 상징 실루엣
-  c.fillStyle = '#0a1408';                                             // 정글 수풀
-  for (let x = 4; x < zw - 6; x += 9) { c.fillRect(x, MH - 26, 2, 26); c.fillRect(x - 4, MH - 34, 10, 9); }
-  c.fillStyle = '#2c2210';                                             // 사막 모래언덕
-  c.beginPath(); c.arc(zw * 1.5, MH + 16, 40, 0, 7); c.fill();
-  c.fillStyle = '#3c5260';                                             // 설원 봉우리
-  [[.2, 34], [.55, 46], [.85, 28]].forEach(([k, h]) => {
-    c.beginPath(); c.moveTo(zw * (2 + k) - 16, MH); c.lineTo(zw * (2 + k), MH - h); c.lineTo(zw * (2 + k) + 16, MH); c.fill();
-  });
-  c.fillStyle = '#0c0a20';                                             // 도시 스카이라인
-  for (let x = 6; x < zw - 8; x += 12) c.fillRect(zw * 3 + x, MH - 22 - (x * 7) % 26, 9, 60);
-  c.fillStyle = '#1c0c08';                                             // 화산
-  c.beginPath(); c.moveTo(zw * 4.5 - 26, MH); c.lineTo(zw * 4.5, MH - 44); c.lineTo(zw * 4.5 + 26, MH); c.fill();
-  c.fillStyle = '#ff7a2b'; c.fillRect(zw * 4.5 - 3, MH - 46, 6, 4);    // 분화구
-  c.fillStyle = 'rgba(226,240,255,.25)';                               // 상공 구름
-  [[.25, .3], [.6, .55], [.85, .25]].forEach(([k, ky]) => c.fillRect(zw * (5 + k) - 14, MH * ky, 28, 5));
-  c.fillStyle = '#cfe8ff';                                             // 상공~궤도 별
-  for (let i = 0; i < 26; i++) c.fillRect(zw * 5 + (i * 37) % (zw * 2 - 8), (i * 23) % (MH - 10), 1, 1);
-  c.fillStyle = 'rgba(6,7,10,.30)'; c.fillRect(0, 0, MW, MH);          // 전체 톤 다운 — 노드 대비 확보
-  // 행군 점선 경로 (탈환 구간은 초록)
+    c.stroke();
+  }
+  // 레이더 방위 마커 (좌상단·우하단)
+  c.font = '700 10px ' + FONT_U;
+  c.fillStyle = 'rgba(125,211,252,0.48)';
+  c.fillText('TACTICAL THEATER // SECTOR 01-07', 14, 18);
+  c.textAlign = 'right';
+  c.fillStyle = 'rgba(148,163,184,0.45)';
+  c.fillText('CLEARED ' + Math.min(save.best, STAGES.length) + '/' + STAGES.length, MW - 14, 18);
+  c.textAlign = 'left';
+
+  // 베지어 행군 경로 (탈환 구간: 네온 에메랄드 글로우 / 다음 목표: 오렌지 점선 / 미확보: 슬레이트 점선)
   for (let s2 = 0; s2 < OP_POS.length - 1; s2++) {
     const x1 = OP_POS[s2][0] / 100 * MW, y1 = OP_POS[s2][1] / 100 * MH;
     const x2 = OP_POS[s2 + 1][0] / 100 * MW, y2 = OP_POS[s2 + 1][1] / 100 * MH;
-    c.fillStyle = s2 + 1 <= save.best ? '#9bb24a' : '#6a6046';
-    const steps = Math.max(1, Math.floor(Math.hypot(x2 - x1, y2 - y1) / 7));
-    for (let k = 0; k <= steps; k++) {
-      if (k % 2) continue;
-      c.fillRect(Math.round(x1 + (x2 - x1) * k / steps) - 1, Math.round(y1 + (y2 - y1) * k / steps) - 1, 3, 3);
+    const mx = (x1 + x2) * 0.5;
+    const cleared = s2 + 1 <= save.best;
+    const frontier = s2 === save.best;
+    c.save();
+    c.beginPath();
+    c.moveTo(x1, y1);
+    c.bezierCurveTo(mx, y1, mx, y2, x2, y2);
+    if (cleared) {
+      c.strokeStyle = 'rgba(74,222,128,0.24)';
+      c.lineWidth = 7;
+      c.stroke();
+      c.strokeStyle = '#4ade80';
+      c.lineWidth = 2.4;
+      c.stroke();
+    } else if (frontier) {
+      c.setLineDash([7, 5]);
+      c.strokeStyle = 'rgba(251,146,60,0.85)';
+      c.lineWidth = 2.4;
+      c.stroke();
+    } else {
+      c.setLineDash([5, 6]);
+      c.strokeStyle = 'rgba(148,163,184,0.32)';
+      c.lineWidth = 1.8;
+      c.stroke();
     }
+    c.restore();
+    // 경로 중앙 방향 셰브론
+    const cx = mx, cy = (y1 + y2) * 0.5;
+    c.save();
+    c.translate(cx, cy);
+    c.rotate(Math.atan2(y2 - y1, x2 - x1));
+    c.fillStyle = cleared ? '#86efac' : frontier ? '#fb923c' : 'rgba(148,163,184,0.38)';
+    c.beginPath();
+    c.moveTo(4, 0); c.lineTo(-3, -3.5); c.lineTo(-1.5, 0); c.lineTo(-3, 3.5); c.closePath();
+    c.fill();
+    c.restore();
   }
+  c.restore();
 }
 
 function buildStageRow() {
   elStageRow.innerHTML = '';
   const label = document.getElementById('stageLabel');
   const opMap = document.getElementById('opMap');
-  // ── 서바이벌: 전장 카드 나열 (전부 개방 · 캠페인 해금과 무관) ──
+  // ── 서바이벌: HD 전장 카드 나열 (전부 개방 · 캠페인 해금과 무관) ──
   if (selMode === 'survival') {
     label.textContent = '🌊 출격 전장을 골라라';
     opMap.classList.add('flat');
+    opMap.style.backgroundImage = '';
+    const SURV_TAGS = { '-1': '🎖 훈장 +10%', 0: '표준 전장', 2: '❄ 빙판 미끄럼', 4: '🌋 간헐천 분출' };
     SURV_FIELDS.forEach(f => {
       const b = document.createElement('button');
-      b.className = 'opnode field' + (f.i === selSurvField ? ' sel' : '');
-      const rec = f.i < 0
-        ? (save.survBestS > 0 ? '🏆 최고 ' + save.survBestS : f.desc)
-        : ((save.survBestSBy[f.i] | 0) > 0 ? '🏆 ' + save.survBestSBy[f.i] : f.desc);
-      b.innerHTML = '<span class="icn">' + f.icon + '</span>' + f.name
-        + '<span class="rec">' + rec + '</span>';
+      b.className = 'opnode field' + (f.i < 0 ? ' rand-card' : '') + (f.i === selSurvField ? ' sel' : '');
+      if (f.i >= 0 && typeof STAGE_BG_SRC !== 'undefined' && STAGE_BG_SRC[f.i]) {
+        b.style.backgroundImage = 'url("' + STAGE_BG_SRC[f.i] + '")';
+      }
+      const bestS = f.i < 0 ? (save.survBestS | 0) : (save.survBestSBy[f.i] | 0);
+      const rec = bestS > 0 ? '🏆 최고 ' + bestS.toLocaleString() : f.desc;
+      b.innerHTML = '<div class="op-top"><span class="op-tag">' + (SURV_TAGS[f.i] || f.desc) + '</span>'
+        + (f.i < 0 ? '<span class="op-num">ALL</span>' : '<span class="op-num">0' + (f.i + 1) + '</span>')
+        + '</div><div class="op-bot"><span class="op-name">' + f.name + '</span><span class="rec">' + rec + '</span></div>';
       b.title = f.desc;
       b.addEventListener('click', () => {
         selSurvField = f.i;
@@ -15520,17 +15781,17 @@ function buildStageRow() {
     });
     return;
   }
-  // ── 작전 지도 — 지형 배경 위 지그재그 행군 경로형 월드맵 ────
-  // 새 작전은 무조건 STAGE 1부터. 탈환한(클리어) 거점만 클릭해 "재출격"
-  // 재방문이 가능하고, 다음 목표 거점은 깜빡이며 미확보 거점은 실루엣.
-  label.textContent = '🗺 작전 지도 — 거점을 차례로 탈환하라';
+  // ── 작전 지도 — HD 위성 배경 + 7개 거점 썸네일 카드 ─────────
+  label.textContent = '🗺 작전 전구 — 거점을 차례로 탈환하라';
   opMap.classList.remove('flat');
+  if (!(selStage === 0 || selStage < save.best)) selStage = 0;
+  if (typeof STAGE_BG_SRC !== 'undefined' && STAGE_BG_SRC[selStage]) {
+    opMap.style.backgroundImage = 'url("' + STAGE_BG_SRC[selStage] + '")';
+  }
   paintOpMap();
-  const OP_ICONS = ['🌴', '🏜️', '❄', '🌃', '🌋', '✈️', '🛰️'];
-  if (!(selStage === 0 || selStage < save.best)) selStage = 0;   // 유효하지 않은 재출격 선택은 새 작전으로
   STAGES.forEach((s, i) => {
     const cleared = i < save.best;
-    const isCur = i === save.best && save.best > 0 && i < STAGES.length;   // 다음 목표 거점
+    const isCur = i === save.best && save.best > 0 && i < STAGES.length;
     const selectable = i === 0 || cleared;
     const known = selectable || isCur || (i === 0);
     const b = document.createElement('button');
@@ -15538,11 +15799,19 @@ function buildStageRow() {
       + (!selectable && !isCur ? ' lock' : '') + (selectable && i === selStage ? ' sel' : '');
     b.style.left = OP_POS[i][0] + '%';
     b.style.top = OP_POS[i][1] + '%';
-    const recLine = cleared ? '✔ 탈환' : isCur ? '⚔ 다음 목표'
+    if (typeof STAGE_BG_SRC !== 'undefined' && STAGE_BG_SRC[i]) {
+      b.style.backgroundImage = 'url("' + STAGE_BG_SRC[i] + '")';
+    }
+    const bcfg = BOSSCFG[i];
+    const bsrc = known && bcfg && typeof BOSS_SRC !== 'undefined' ? BOSS_SRC[bcfg.shape] : '';
+    const topRight = bsrc
+      ? '<img class="op-boss" alt="" src="' + bsrc + '">'
+      : '<span class="op-lockic">🔒</span>';
+    const recLine = cleared ? '✔ 탈환 완료' : isCur ? '⚔ 다음 목표'
       : i === 0 ? '🚩 시작 거점' : '미확보';
-    b.innerHTML = '<span class="icn">' + (known ? OP_ICONS[i] : '❓') + '</span>'
-      + (i + 1) + '. ' + (known ? s.name : '???')
-      + '<span class="rec">' + recLine + '</span>';
+    b.innerHTML = '<div class="op-top"><span class="op-num">0' + (i + 1) + '</span>' + topRight + '</div>'
+      + '<div class="op-bot"><span class="op-name">' + (known ? s.name : 'LOCKED') + '</span>'
+      + '<span class="rec">' + recLine + '</span></div>';
     b.title = (MISSIONS[i] ? MISSIONS[i].icon + ' 작전 「' + MISSIONS[i].code + '」 — ' + MISSIONS[i].goal + '\n' : '') + (isCur ? '다음 목표 — STAGE 1부터 진격해 도달하라'
       : cleared ? '재출격 — 탈환한 거점 재방문 (훈장 파밍·보스 재도전)'
       : i === 0 ? '새 작전 시작 (STAGE 1부터 순차 진행)'
@@ -15550,7 +15819,7 @@ function buildStageRow() {
     b.addEventListener('click', () => {
       if (!selectable) { S.warn(); return; }
       selStage = i;
-      buildStageRow();               // 선택 표시 갱신
+      buildStageRow();
       S.init(); S.pickup();
       updateDeploySummary();
     });
@@ -15580,36 +15849,82 @@ function tierOf(idx) {
 // 계급 idx까지의 누적 요구 XP — 승급 요구치 40+30i의 부분합
 function rankCumXP(idx) { return 40 * idx + 15 * idx * (idx - 1); }
 
-// 휘장 도트 — 티어별 도형을 순번만큼 그린다 (bar만 세로 쌓기, 나머지는 가로 나열)
-const INS_PIX = {
-  chev: ['#...#', '##.##', '.###.', '..#..'],
-  dia:  ['..#..', '.###.', '#####', '.###.', '..#..'],
-  rose: ['..#..', '.###.', '##.##', '.###.', '..#..'],
-  star: ['..#..', '.###.', '#####', '.#.#.', '#...#'],
-};
-function drawInsignia(cv, ins, n, col, s = 1) {          // s: 도트 배율
+// 휘장 벡터 렌더링 — 매끈한 메탈릭 전술 계급장 (병 작대기·부사관 갈매기·위관 다이아·영관 무궁화·장성 별)
+function drawInsignia(cv, ins, n, col, s = 1) {
   const c = cv.getContext('2d');
-  c.clearRect(0, 0, cv.width, cv.height);
+  const Wc = cv.width, Hc = cv.height;
+  c.clearRect(0, 0, Wc, Hc);
+  c.save();
+  c.imageSmoothingEnabled = true;
   c.fillStyle = col;
+  c.strokeStyle = 'rgba(255,255,255,0.45)';
+  c.lineWidth = Math.max(0.7, s * 0.45);
+  c.shadowColor = 'rgba(0,0,0,0.55)';
+  c.shadowBlur = 2 * s;
+  c.shadowOffsetY = 0.8 * s;
+
   if (ins === 'bar') {
-    const w = 12 * s, x0 = Math.floor((cv.width - w) / 2);
-    const yc = Math.floor((cv.height - (n * 3 - 1) * s) / 2);  // 작대기 묶음 세로 중앙
-    for (let i = 0; i < n; i++) c.fillRect(x0, yc + (n - 1 - i) * 3 * s, w, 2 * s);
+    const bw = Math.min(Wc * 0.72, 16 * s), bh = Math.max(2, 2.3 * s), gap = Math.max(1.2, 1.4 * s);
+    const totalH = n * bh + (n - 1) * gap;
+    const x0 = (Wc - bw) / 2, y0 = (Hc - totalH) / 2;
+    for (let i = 0; i < n; i++) {
+      const y = y0 + i * (bh + gap);
+      c.beginPath(); c.roundRect(x0, y, bw, bh, bh * 0.35); c.fill();
+      c.fillStyle = 'rgba(255,255,255,0.28)';
+      c.fillRect(x0 + 1, y, bw - 2, bh * 0.36);
+      c.fillStyle = col;
+    }
+    c.restore();
     return;
   }
-  const px = INS_PIX[ins], pw = px[0].length, ph = px.length;
-  let x0 = Math.floor((cv.width - (n * pw + (n - 1) * 2) * s) / 2);
-  const y0 = Math.floor((cv.height - ph * s) / 2);
-  for (let k = 0; k < n; k++, x0 += (pw + 2) * s)
-    px.forEach((row, y) => {
-      for (let x = 0; x < pw; x++) if (row[x] === '#') c.fillRect(x0 + x * s, y0 + y * s, s, s);
-    });
+
+  const r = Math.min(Hc * 0.34, (Wc - 4) / (Math.max(n, 1) * 2.5));
+  const step = r * 2.35;
+  const startX = Wc / 2 - ((n - 1) * step) / 2;
+  const cy = Hc / 2;
+  for (let k = 0; k < n; k++) {
+    const cx = startX + k * step;
+    c.beginPath();
+    if (ins === 'chev') {
+      c.moveTo(cx - r * 0.95, cy - r * 0.45);
+      c.lineTo(cx, cy + r * 0.65);
+      c.lineTo(cx + r * 0.95, cy - r * 0.45);
+      c.lineTo(cx + r * 0.6, cy - r * 0.82);
+      c.lineTo(cx, cy - r * 0.05);
+      c.lineTo(cx - r * 0.6, cy - r * 0.82);
+      c.closePath();
+    } else if (ins === 'dia') {
+      c.moveTo(cx, cy - r); c.lineTo(cx + r * 0.82, cy); c.lineTo(cx, cy + r); c.lineTo(cx - r * 0.82, cy);
+      c.closePath();
+    } else if (ins === 'rose') {
+      for (let p = 0; p < 10; p++) {
+        const ang = -Math.PI / 2 + p * Math.PI / 5;
+        const rad = p % 2 === 0 ? r : r * 0.52;
+        if (p === 0) c.moveTo(cx + Math.cos(ang) * rad, cy + Math.sin(ang) * rad);
+        else c.lineTo(cx + Math.cos(ang) * rad, cy + Math.sin(ang) * rad);
+      }
+      c.closePath();
+    } else {
+      for (let p = 0; p < 10; p++) {
+        const ang = -Math.PI / 2 + p * Math.PI / 5;
+        const rad = p % 2 === 0 ? r * 1.05 : r * 0.44;
+        if (p === 0) c.moveTo(cx + Math.cos(ang) * rad, cy + Math.sin(ang) * rad);
+        else c.lineTo(cx + Math.cos(ang) * rad, cy + Math.sin(ang) * rad);
+      }
+      c.closePath();
+    }
+    c.fill();
+    c.stroke();
+  }
+  c.restore();
 }
 function profileXP() {
   const metaCnt = META_UPGRADES.reduce((n, u) => n + metaLv(u.k), 0);
   const extraChars = save.chars.filter(i => CHARS[i] && CHARS[i].unlock).length;
+  const rgRec = save.rogue || {};
   return metaCnt * 15 + save.ach.length * 25 + save.best * 30 + save.pow * 4
-    + extraChars * 40 + Math.max(save.survLegacyXP | 0, Math.floor((save.survBestS | 0) / 4000) * 6) + (save.survWins | 0) * 15;
+    + extraChars * 40 + Math.max(save.survLegacyXP | 0, Math.floor((save.survBestS | 0) / 4000) * 6) + (save.survWins | 0) * 15
+    + (rgRec.best | 0) * 5 + (rgRec.wins | 0) * 25;
 }
 function rankInfo() {
   let xp = profileXP(), idx = 0;
@@ -15659,7 +15974,8 @@ function refreshProfileCard() {
   ring.style.setProperty('--re-glow', t.col + '55');     // 펄스 광채도 티어색으로
   document.getElementById('pcMedals').textContent = save.medals;
   // 착용 장비 칩 — 영구 강화가 실제 출격 스펙에 반영됨을 히어로 옆에서 보여준다
-  const chips = [['🔫', 'GUN' + (metaLv('mg') ? '+MG' : '')]];
+  const gunSvg = '<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="#38bdf8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;"><path d="M2 10h14l2-2h4v4h-3l-2 2h-4l-1 4H9l1-4H4l-2-2z"/></svg>';
+  const chips = [[gunSvg, 'GUN' + (metaLv('mg') ? '+MG' : '')]];
   if (metaLv('vit')) chips.push(['❤️', 'HP+' + 10 * metaLv('vit')]);
   if (metaLv('nades')) chips.push(['💣', '+' + metaLv('nades')]);
   if (metaLv('fund')) chips.push(['💵', '+$' + 60 * metaLv('fund')]);
@@ -15670,8 +15986,9 @@ function refreshProfileCard() {
     chips.map(c => '<span class="gear-chip"><span class="gc-ic">' + c[0] + '</span>' + c[1] + '</span>').join('')
     + (chips.length <= 1 ? '<span class="gear-chip dim">영구 강화로 장비 확장 →</span>' : '');
   // 모드 카드별 기록
+  const campBestLabel = save.best >= STAGES.length ? 'ALL CLEAR (7/7)' : 'STAGE ' + (save.best + 1);
   document.getElementById('mcRecCampaign').innerHTML =
-    '최고 <b>STAGE ' + (save.best + 1) + '</b> · HI ' + String(save.hi).padStart(6, '0');
+    '최고 <b>' + campBestLabel + '</b> · HI ' + String(save.hi).padStart(6, '0');
   document.getElementById('mcRecSurv').innerHTML = save.survBestS > 0
     ? '최고 점수 <b>' + save.survBestS + '</b>' + ((save.survWins | 0) > 0 ? ' · 🚁×' + save.survWins : '')
     : '기록 없음 — 첫 기록에 도전';
@@ -16270,10 +16587,12 @@ function refreshMenuInfo() {
   const recent = save.ach.slice(-3).map(id => (achDef(id) || {}).name).filter(Boolean).join(' · ');
   const metaCnt = META_UPGRADES.reduce((n, u) => n + metaLv(u.k), 0);
   elMenuInfo.innerHTML =
-    '업적 <span style="color:#ffd23f;">' + owned + '/' + ACH.length + '</span> ' + list +
-    ' <span style="color:#8a8158;">(달성 시 🎖 보상)</span>' +
-    ' &nbsp;|&nbsp; 영구 강화 <span style="color:#ff8a5c;">Lv.' + metaCnt + '</span>' +
-    (recent ? '<br><span style="color:#8a8158;">최근: ' + recent + '</span>' : '');
+    '<span class="ach-trigger" id="openAchBtn" title="클릭해 전체 업적 보기">업적 <span style="color:#fde047;">' + owned + '/' + ACH.length + '</span> ' + list +
+    ' <span style="color:#94a3b8;">(목록 ▸)</span></span>' +
+    ' &nbsp;|&nbsp; 영구 강화 <span style="color:#fb923c;">Lv.' + metaCnt + '</span>' +
+    (recent ? '<br><span style="color:#94a3b8;">최근: ' + recent + '</span>' : '');
+  const achBtn = document.getElementById('openAchBtn');
+  if (achBtn) achBtn.addEventListener('click', openAchModal);
   refreshProfileCard();
   refreshResumeBtn();
   refreshDailyCard();
@@ -16309,11 +16628,35 @@ function closeMeta() {
   refreshMenuInfo();
 }
 
+function openAchModal() {
+  const m = document.getElementById('achModal');
+  const grid = document.getElementById('achModalGrid');
+  document.getElementById('achModalTitle').textContent = '🏅 업적 목록 (' + save.ach.length + '/' + ACH.length + ')';
+  grid.innerHTML = ACH.map(a => {
+    const on = achOwned(a.id);
+    return '<div class="ach-item' + (on ? ' on' : '') + '">'
+      + '<div><div class="an">' + (on ? '★ ' : '☆ ') + a.name + '</div><div class="ad">' + a.kr + '</div></div>'
+      + '<div class="ar">' + (on ? '✔ 완료' : '🎖 +' + (a.mr || 0)) + '</div>'
+      + '</div>';
+  }).join('');
+  m.classList.remove('hidden');
+}
+document.getElementById('achModalClose').addEventListener('click', () => {
+  document.getElementById('achModal').classList.add('hidden');
+});
+document.getElementById('achModal').addEventListener('click', e => {
+  if (e.target.id === 'achModal') e.currentTarget.classList.add('hidden');
+});
+
 // ── 계급표 화면 — 티어 사다리 + XP 내역 ────────────────────────
 function openRank() {
   buildRankDOM();
   elStart.classList.add('hidden');
   elRank.classList.remove('hidden');
+  requestAnimationFrame(() => {
+    const cur = document.querySelector('#rankLadder .rk-cur');
+    if (cur) cur.scrollIntoView({ block: 'center', behavior: 'instant' });
+  });
 }
 function closeRank() {
   elRank.classList.add('hidden');
@@ -16337,8 +16680,8 @@ function buildRankDOM() {
     const head = document.createElement('div');
     head.className = 'rt-head' + (ti === 0 ? ' first' : '');
     const hc = document.createElement('canvas');
-    hc.width = 28; hc.height = 14;
-    drawInsignia(hc, tier.ins, tier.to - tier.from + 1, tier.col);   // 티어 최고 휘장
+    hc.width = 64; hc.height = 32;
+    drawInsignia(hc, tier.ins, tier.to - tier.from + 1, tier.col, 1.8);
     head.appendChild(hc);
     const hl = document.createElement('span');
     hl.style.color = tier.col;
@@ -16353,8 +16696,8 @@ function buildRankDOM() {
       const row = document.createElement('div');
       row.className = 'rk-row' + (i === r.idx ? ' rk-cur' : i > r.idx ? ' rk-dim' : '');
       const cv = document.createElement('canvas');
-      cv.width = 28; cv.height = 14;
-      drawInsignia(cv, tier.ins, i - tier.from + 1, tier.col);
+      cv.width = 64; cv.height = 32;
+      drawInsignia(cv, tier.ins, i - tier.from + 1, tier.col, 1.8);
       row.appendChild(cv);
       const nm = document.createElement('span');
       nm.textContent = RANKS[i] + ' · Lv.' + (i + 1);
@@ -16392,6 +16735,7 @@ function buildRankDOM() {
   // 우: XP를 버는 방법 + 현재 획득 내역
   const metaCnt = META_UPGRADES.reduce((nn, u) => nn + metaLv(u.k), 0);
   const extraChars = save.chars.filter(i => CHARS[i] && CHARS[i].unlock).length;
+  const rgRec = save.rogue || {};
   const srcs = [
     ['🎖 영구 강화 1레벨',        15, metaCnt],
     ['🏅 업적 1개 (총 ' + ACH.length + '개)', 25, save.ach.length],
@@ -16399,15 +16743,36 @@ function buildRankDOM() {
     ['👥 추가 대원 해금 1명',     40, extraChars],
     ['🪖 POW 구출 1명',            4, save.pow],
     ['🌊 서바이벌 최고점 4,000점', 6, Math.floor((save.survBestS | 0) / 4000)],
-    ['⏱ 서바이벌 완주 1회',  15, save.survWins | 0],
+    ['⏱ 서바이벌 완주 1회',       15, save.survWins | 0],
+    ['🗺 침투 최고 구역 1개',      5, rgRec.best | 0],
+    ['👑 침투 3막 돌파 1회',      25, rgRec.wins | 0],
   ];
   document.getElementById('rankXpBox').innerHTML =
-    '<div class="xp-h">XP를 버는 방법</div>'
+    '<div class="xp-h">XP 획득 내역</div>'
     + srcs.map(([label, per, cnt]) =>
       '<div class="xp-row"><span>' + label + ' <b>+' + per + '</b></span>'
       + '<span>' + cnt + '개 = <b>' + per * cnt + '</b></span></div>').join('')
     + '<div class="xp-row xp-sum"><span>합계</span><span><b>' + xp + ' XP</b></span></div>'
-    + '<div class="xp-row" style="color:#8a8158;"><span>영구 강화·POW·서바이벌은 무한 반복 가능 — 대장은 장기 목표다</span></div>';
+    + '<div class="xp-row" style="color:#94a3b8;font-size:.88em;"><span>모든 모드(작전·서바이벌·침투) 플레이가 계급 XP에 반영됩니다</span></div>';
+}
+const META_SVG = {
+  vit:    { col: '#4ade80', svg: '<svg viewBox="0 0 24 24" fill="none" stroke="#4ade80" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-4.5-9-9.5A5.4 5.4 0 0 1 12 6a5.4 5.4 0 0 1 9 5.5c-2 5-9 9.5-9 9.5z"/><path d="M12 9v6M9 12h6" stroke="#bbf7d0"/></svg>' },
+  fund:   { col: '#facc15', svg: '<svg viewBox="0 0 24 24" fill="none" stroke="#facc15" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="3"/><path d="M6 12h.01M18 12h.01"/></svg>' },
+  nades:  { col: '#fb923c', svg: '<svg viewBox="0 0 24 24" fill="none" stroke="#fb923c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="14" r="6"/><path d="M10 8V5h4v3M14 5l3-2M9 14h6"/></svg>' },
+  greed:  { col: '#fbbf24', svg: '<svg viewBox="0 0 24 24" fill="none" stroke="#fbbf24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="7" rx="7" ry="3"/><path d="M5 7v5c0 1.7 3.1 3 7 3s7-1.3 7-3V7"/><path d="M5 12v5c0 1.7 3.1 3 7 3s7-1.3 7-3v-5"/></svg>' },
+  mg:     { col: '#38bdf8', svg: '<svg viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 10h14l2-2h4v4h-3l-2 2h-4l-1 4H9l1-4H4l-2-2z"/><path d="M7 10V7h5"/></svg>' },
+  spgage: { col: '#c084fc', svg: '<svg viewBox="0 0 24 24" fill="none" stroke="#c084fc" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 4 14 12 14 11 22 20 10 12 10 13 2"/></svg>' },
+  life:   { col: '#fb7185', svg: '<svg viewBox="0 0 24 24" fill="none" stroke="#fb7185" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 4v5c0 5-3.5 8.5-8 10-4.5-1.5-8-5-8-10V7l8-4z"/><path d="M12 8v6M9 11h6" stroke="#fecdd3"/></svg>' },
+};
+function metaStatPreview(u, lv) {
+  if (u.k === 'vit') return '현재 +' + (lv * 10) + ' → +' + ((lv + 1) * 10) + ' HP';
+  if (u.k === 'fund') return '현재 +$' + (lv * 60) + ' → +$' + ((lv + 1) * 60);
+  if (u.k === 'nades') return lv >= u.max ? '최대 +' + lv + '발 적용' : '현재 +' + lv + ' → +' + (lv + 1) + '발';
+  if (u.k === 'greed') return '현재 +' + (lv * 10) + '% → +' + ((lv + 1) * 10) + '%';
+  if (u.k === 'mg') return lv ? '✔ 시작 시 MG 지급 중' : '미보유 → MG 지급';
+  if (u.k === 'spgage') return lv ? '✔ 스테이지 SP 50% 적용' : '미보유 → SP 50%';
+  if (u.k === 'life') return '현재 +' + lv + ' → +' + (lv + 1) + ' 잔기';
+  return '';
 }
 function buildMetaDOM() {
   document.getElementById('metaMedals').textContent = '🎖 ' + save.medals;
@@ -16420,17 +16785,18 @@ function buildMetaDOM() {
     const maxed = !u.inf && lv >= u.max;
     const cost = maxed ? 0 : u.cost(lv);
     const can = !maxed && save.medals >= cost;
+    const ic = META_SVG[u.k] || { col: '#facc15', svg: u.icon };
     const b = document.createElement('button');
-    b.className = 'shopit' + (can ? '' : ' no');
-    if (maxed) b.style.borderColor = '#5ad15a';
-    // 무한 강화는 LV∞ 표기, 유한 강화는 LV n/max 또는 ✔
-    const lvTxt = u.inf
-      ? (lv > 0 ? ' LV' + lv : '') + ' <span style="color:#9fe8ff;">∞</span>'
-      : (u.max > 1 ? ' LV' + lv + '/' + u.max : (lv ? ' ✔' : ''));
-    b.innerHTML = '<span class="shopicon">' + u.icon + '</span>'
-      + '<span class="shoplabel">' + u.name + lvTxt + '</span>'
-      + '<span class="shopdesc">' + u.desc + '</span>'
-      + '<span class="pr">' + (maxed ? '<span style="color:#5ad15a">완료</span>' : '🎖 ' + cost) + '</span>';
+    b.className = 'meta-card' + (maxed ? ' maxed' : can ? '' : ' no');
+    const lvTxt = u.inf ? ('LV ' + lv + ' ∞') : (u.max > 1 ? ('LV ' + lv + '/' + u.max) : (lv ? '✔' : '0/1'));
+    const barHtml = !u.inf && u.max > 1
+      ? '<div class="meta-bar"><i style="width:' + Math.round(lv / u.max * 100) + '%;"></i></div>' : '';
+    b.innerHTML = '<div class="meta-ico" style="border-color:' + ic.col + '55;">' + ic.svg + '</div>'
+      + '<div class="meta-nm">' + u.name + '<span class="meta-lv">' + lvTxt + '</span></div>'
+      + '<div class="meta-desc">' + u.desc + '</div>'
+      + '<div class="meta-stat">' + metaStatPreview(u, lv) + '</div>'
+      + barHtml
+      + '<div class="meta-cost">' + (maxed ? '<span style="color:#4ade80;">✔ 강화 완료</span>' : '🎖 ' + cost) + '</div>';
     b.addEventListener('click', () => {
       if (!buyMeta(u.k)) return;
       S.pickup();
@@ -17603,19 +17969,41 @@ function rogueDeployMode(on) {
   });
   if (!on) return;
   const rec = rogueRec();
+  const nx = rogueNextUnlock();
+  const nxi = nx ? rogueUnlockInfo(nx) : null;
+  const xpNow = rogueXp();
+  const ulOwned = RG_UNLOCKS.filter(u => u.xp <= xpNow).length;
+  const xpPct = nx ? Math.min(100, Math.round(xpNow / nx.xp * 100)) : 100;
+  const ulIcons = RG_UNLOCKS.map(u => {
+    const info = rogueUnlockInfo(u), ok = u.xp <= xpNow;
+    const tip = (ok ? '✔ 해금됨 · ' : '🔒 XP ' + u.xp + ' 해금 · ') + info.icon + ' ' + info.name + ' — ' + info.desc;
+    return '<span title="' + tip.replace(/"/g, '&quot;') + '" style="cursor:help;font-size:11px;' + (ok ? '' : 'opacity:.35;') + '">' + (ok ? info.icon : '🔒') + '</span>';
+  }).join('');
   document.getElementById('deploySummary').innerHTML =
-    'STEP 3/3 · <span style="color:#ff9a5c;">🗺️ 침투 작전</span> · <span style="color:#f3ead2;">' + CHARS[selChar].name + '</span>'
-    + (teamPartner() >= 0 ? '<span style="color:#c8a0ff;"> ⇄ ' + CHARS[teamPartner()].name + '</span>' : '')
+    'STEP 3/3 · <span style="color:#fb923c;">🗺️ 침투 작전</span> · <span style="color:#f8fafc;">' + CHARS[selChar].name + '</span>'
+    + (teamPartner() >= 0 ? '<span style="color:#c084fc;"> ⇄ ' + CHARS[teamPartner()].name + '</span>' : '')
     + ' · 3막 ' + rogueTotal() + '구역';
   document.getElementById('deployRecord').innerHTML =
-    '갈림길을 골라 3막을 돌파한다 · <span style="color:#ff6a5c;">체력은 구역 사이에 이어진다</span> · 쓰러지면 런 종료<br>'
-    + '⚔️ 전투 · ☠️ 정예 · ❗ 돌발 작전 · 💀 밀거래 · 🛒 보급 · ⛺ 휴식 · 👑 보스'
-    + ((rec.best | 0) > 0 ? '<br>최고 기록 <span style="color:#9fe8ff;">' + rec.best + '/' + rogueTotal() + ' 구역</span>'
-      + ((rec.wins | 0) > 0 ? ' · 돌파 <span style="color:#ffd23f;">' + rec.wins + '회</span>' : '') : '')
-    + '<br>' + rogueRiskHtml()
-    + '<br>' + rogueDailyHtml()
-    + '<br>' + rogueTrackHtml()
-    + '<br><span style="color:#8a8158;">침투 작전에서는 영구 강화가 항목당 Lv.' + ROGUE.metaCap + '까지만 적용된다</span>';
+    '<div class="rg-dep-grid">'
+    + '<div class="rg-dep-card">'
+      + '<div class="rg-dep-h"><span>🗺️ 일반 침투 · 3막 ' + rogueTotal() + '구역</span>'
+      + '<span style="color:#7dd3fc;">' + ((rec.best | 0) > 0 ? '최고 ' + rec.best + '/' + rogueTotal() + ((rec.wins | 0) > 0 ? ' · 돌파 ' + rec.wins + '회' : '') : '첫 침투 도전') + '</span></div>'
+      + '<div class="rg-dep-pills">'
+        + '<span class="rg-dep-pill warn">❤ 체력 이월</span>'
+        + '<span class="rg-dep-pill">⚔ 전투·☠ 정예·💀 밀거래·🛒 보급·⛺ 휴식·👑 보스</span>'
+        + '<span class="rg-dep-pill">영구강화 Lv.' + ROGUE.metaCap + ' 제한</span>'
+      + '</div>'
+      + '<div style="font-size:clamp(9.5px,1.2vw,11.5px);line-height:1.5;">' + rogueRiskHtml() + '</div>'
+      + '<div><div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;font-size:clamp(9px,1.15vw,11px);color:#94a3b8;">'
+        + '<span>침투 XP <b style="color:#7dd3fc;">' + xpNow + '</b> · 해금 <b style="color:#f8fafc;">' + ulOwned + '/' + RG_UNLOCKS.length + '</b> ' + ulIcons + '</span>'
+        + '<span>' + (nxi ? '다음: <b style="color:#c084fc;">' + nxi.icon + ' ' + nxi.name + '</b> (-' + (nx.xp - xpNow) + ' XP)' : '<b style="color:#4ade80;">✔ 전종 해금 완료</b>') + '</span>'
+      + '</div><div class="rg-dep-xpbar"><i style="width:' + xpPct + '%;"></i></div></div>'
+    + '</div>'
+    + '<div class="rg-dep-card daily">'
+      + '<div class="rg-dep-h"><span style="color:#e9d5ff;">📅 오늘의 침투</span><span style="font-size:.82em;color:#c084fc;">시드 고정 · 유물 전종 개방</span></div>'
+      + '<div style="font-size:clamp(9.5px,1.2vw,11.5px);line-height:1.55;">' + rogueDailyHtml() + '</div>'
+    + '</div>'
+    + '</div>';
 }
 document.getElementById('deployRecord').addEventListener('click', e => {      // ⑤ 위험 등급 ◀ ▶
   const b = e.target.closest && e.target.closest('.rgriskbtn');
@@ -17959,15 +18347,18 @@ function updateDeploySummary() {
       : '<span style="color:#8a8158;">이 전장 기록 없음 — 첫 기록에 도전!</span>')
       + (save.survBestS > 0 ? ' &nbsp;·&nbsp; 전체 최고 <span style="color:#ffd23f;">' + save.survBestS + '</span>' : '');
   } else {
-    const status = selStage === 0 && save.best === 0 ? '🚩 첫 작전 — 여기서 시작한다'
-      : selStage < save.best ? '↺ 재출격 — 탈환 거점 재방문 (훈장 파밍 · 보스 재도전)'
-      : '🚩 새 작전 — STAGE 1부터 순차 진격';
-    rec.innerHTML = briefingHtml(selStage) +
-      '<span style="color:#ffd23f;">' + (selStage + 1) + '. ' + STAGES[selStage].name + '</span>'
-      + ' · 거점 보스 <span style="color:#ff8a5c;">' + BOSSCFG[selStage].name + '</span>'
-      + ' · ' + status + '<br>'
-      + 'HI-SCORE <span style="color:#9bb24a;">' + String(save.hi).padStart(6, '0') + '</span>'
-      + ' · 최고 도달 <span style="color:#9fe8ff;">STAGE ' + (save.best + 1) + '</span>';
+    const d = MISSIONS[selStage];
+    const campBest = save.best >= STAGES.length ? 'ALL CLEAR (7/7)' : 'STAGE ' + (save.best + 1);
+    const status = selStage === 0 && save.best === 0 ? '🚩 첫 작전 시작'
+      : selStage < save.best ? '↺ 탈환 거점 재출격'
+      : '🚩 새 작전 (STAGE 1~)';
+    rec.innerHTML = '<div class="brief-top">'
+      + '<div><span class="brief-h">' + (d ? d.icon + ' 작전명 「' + d.code + '」' : (selStage + 1) + '. ' + STAGES[selStage].name) + '</span>'
+      + (d ? '<span class="brief-goal">목표: ' + d.goal + '</span>' : '') + '</div>'
+      + '<div class="brief-meta">보스 <span style="color:#fb923c;">' + BOSSCFG[selStage].name + '</span> · ' + status
+      + ' · HI <span style="color:#a3e635;">' + String(save.hi).padStart(6, '0') + '</span> · <span style="color:#7dd3fc;">' + campBest + '</span></div>'
+      + '</div>'
+      + (d ? '<div class="brief-b">' + d.brief.join(' ') + '</div>' : '');
   }
 }
 function openCharScreen() {
@@ -18006,6 +18397,11 @@ document.getElementById('charNext').addEventListener('click', () => {
   showMenu(elDeploy);
 });
 document.getElementById('deployBack').addEventListener('click', () => showMenu(elCharScr));
+document.getElementById('kgToggle').addEventListener('click', () => {
+  const bx = document.getElementById('kguideBox');
+  const open = bx.classList.toggle('hidden');
+  document.getElementById('kgToggle').textContent = open ? '⌨ 전체 조작법 · 팁 ▾' : '⌨ 조작법 접기 ▴';
+});
 document.getElementById('shopClose').addEventListener('click', closeShop);
 // 일시정지 메뉴 → 보급 상점 (본편 플레이 중에만; 보너스 스테이지·보스전 제외)
 document.getElementById('pauseShopBtn').addEventListener('click', () => {
