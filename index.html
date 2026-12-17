@@ -3300,6 +3300,76 @@
   font-weight: 600;
 }
 
+/* 침투 작전 랜덤 지원 대원 배너 & 1회 무료 재배정 버튼 (우측 스쿼드 빌드 카드 상단) */
+.rg-partner-bar {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 6px;
+  margin-bottom: 9px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: linear-gradient(135deg, rgba(15, 23, 42, 0.94), rgba(35, 24, 72, 0.88));
+  border: 1px solid rgba(192, 132, 252, 0.44);
+  font-size: clamp(10.5px, 1.05vw, 12px);
+  line-height: 1.25;
+}
+.rg-pb-info {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.rg-pb-tag {
+  color: #c084fc;
+  font-weight: 800;
+}
+.rg-pb-name {
+  color: #f8fafc;
+  font-weight: 900;
+  letter-spacing: 0.3px;
+}
+.rg-pb-role {
+  color: #7dd3fc;
+  font-size: 0.88em;
+  font-weight: 700;
+}
+.rg-pb-trial {
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: rgba(250, 204, 21, 0.18);
+  border: 1px solid rgba(250, 204, 21, 0.55);
+  color: #fde047;
+  font-size: 0.84em;
+  font-weight: 800;
+}
+.rg-pb-syn {
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: rgba(56, 189, 248, 0.15);
+  border: 1px solid rgba(56, 189, 248, 0.38);
+  color: #bae6fd;
+  font-size: 0.88em;
+  font-weight: 700;
+}
+.rg-reroll-btn {
+  margin-left: 4px;
+  padding: 2px 9px;
+  border-radius: 999px;
+  border: 1px solid rgba(56, 189, 248, 0.72);
+  background: rgba(14, 116, 144, 0.42);
+  color: #e0f2fe;
+  font: 800 0.9em var(--f-ui);
+  cursor: pointer;
+  transition: transform 0.12s, background 0.14s, box-shadow 0.14s;
+}
+.rg-reroll-btn:hover {
+  background: rgba(14, 165, 233, 0.55);
+  box-shadow: 0 0 12px rgba(56, 189, 248, 0.4);
+  transform: translateY(-1px);
+}
+.rg-reroll-btn:active { transform: translateY(0); }
+
 </style>
 </head>
 <body>
@@ -22004,17 +22074,39 @@ function rogueResetGlobals() {
   rogue = true;
 }
 
+// ── 침투 작전 랜덤 지원 대원 추첨 (미해금 대원도 임시 체험 합류 가능!) ──
+function roguePickRandomPartner(mainChar, excludePartner, seeded, seedVal) {
+  const pool = CHARS.map((_, i) => i).filter(i => i !== mainChar && i !== excludePartner);
+  if (!pool.length) return teamPartner();
+  const rndV = seeded ? (((Math.imul((seedVal | 0) ^ 0x9e3779b9, 1664525) + 1013904223) >>> 0) / 4294967296) : ORIG_RANDOM();
+  return pool[Math.floor(rndV * pool.length) % pool.length];
+}
+
+function rogueRerollPartner() {
+  if (!rg || !player || state !== 'rmap' || rg.done > 0 || (rg.partnerRerolls | 0) <= 0) return;
+  const nextP = roguePickRandomPartner(player.char, player.partner, false);
+  player.partner = nextP;
+  rg.partnerRerolls = Math.max(0, (rg.partnerRerolls | 0) - 1);
+  rg.partnerTrial = save.chars.indexOf(nextP) < 0;
+  S.power();
+  rogueSnapshot();
+  rogueRenderMap();
+}
+
 function startRogue(dk, seed, dailyKey) {
   diffKey = dk; diff = DIFF[dk];
   rogueResetGlobals();
   score = 0; odShown = 0;
   run = { kills: 0, maxCombo: 0, pow: 0, vehicles: {}, missions: {}, wKills: {} };
   player = makePlayer(selChar);
-  player.partner = teamPartner();
   player.lives = 1 + rogueRevives(dk);     // 목숨 = 1 + 부활 횟수 (영구 강화·상점의 +1 LIFE 는 부활 +1 이 된다)
   applyMetaStart();
   if (diff.bonusNades) player.nades = Math.min(9, player.nades + diff.bonusNades);
   rg = rogueNew(Number.isInteger(seed) ? seed : ((Date.now() ^ Math.floor(ORIG_RANDOM() * 4294967296)) >>> 0) | 0);
+  // 🎲 침투 작전 전용: 매 런 랜덤 동료 대원 배정(미해금 체험 포함) + 1막 출격 전 1회 무료 재배정
+  player.partner = roguePickRandomPartner(selChar, -1, !!dailyKey, rg.seed);
+  rg.partnerRerolls = 1;
+  rg.partnerTrial = save.chars.indexOf(player.partner) < 0;
   rogueRec().runs++;
   if (dailyKey) { rg.daily = dailyKey; rg.drk = rogueDailyRule().k; dailyRule = rogueDailyRule(); }   // ⑥ 오늘의 침투
   rg.risk = rg.daily ? 0 : rogueRiskSel();               // ⑤ 위험 등급
@@ -22036,6 +22128,7 @@ function rogueSnapshot() {
     path: rg.path.slice(), relics: rg.relics.slice(), curses: rg.curses.slice(), hotClears: rg.hotClears | 0, perfects: rg.perfects | 0,
     ultBonus: rg.ultBonus | 0, nextFly: !!rg.nextFly,
     risk: rg.risk | 0, daily: rg.daily || null, drk: rg.drk || null, trail: rg.trail.slice(), setSeen: Object.assign({}, rg.setSeen), setLife: !!rg.setLife,
+    partnerRerolls: rg.partnerRerolls | 0, partnerTrial: !!rg.partnerTrial,
     char: p.char, partner: p.partner, main: selChar, score: score,
     hp: p.hp, lives: p.lives, maxHp: p.maxHp, money: p.money, nades: p.nades,
     inv: p.inv.slice(), weapon: p.weapon, wLv: Object.assign({}, p.wLv || {}),
@@ -22089,6 +22182,8 @@ function resumeRogue() {
   rg.ultBonus = clamp(r.ultBonus | 0, 0, 3);
   rg.nextFly = !!r.nextFly;
   rg.risk = clamp(r.risk | 0, 0, RG_RISK.length);
+  rg.partnerRerolls = r.partnerRerolls != null ? (r.partnerRerolls | 0) : 0;
+  rg.partnerTrial = !!r.partnerTrial;
   rg.daily = typeof r.daily === 'string' ? r.daily : null;
   rg.drk = rg.daily && DAILY_RULES.some(x => x.k === r.drk) ? r.drk : null;
   dailyRule = rg.drk ? DAILY_RULES.find(x => x.k === rg.drk) : null;
@@ -22848,6 +22943,21 @@ function rogueRenderMap(inSub) {
     }).join('<span class="rgact-sep">━━</span>');
   }
   const partnerTxt = p.partner >= 0 ? ' ⇄ ' + CHARS[p.partner].name : '';
+  const syn = p.partner >= 0 ? getSquadSynergy(p.char, p.partner) : null;
+  const canReroll = !inSub && rg.done === 0 && (rg.partnerRerolls | 0) > 0 && p.partner >= 0;
+  const pCard = p.partner >= 0 ? CHARS[p.partner] : null;
+  const partnerBar = pCard
+    ? '<div class="rg-partner-bar">'
+      + '<div class="rg-pb-info">'
+      + '<span class="rg-pb-tag">🎲 랜덤 지원</span>'
+      + '<b class="rg-pb-name">' + pCard.name + '</b>'
+      + '<span class="rg-pb-role">' + pCard.role + '</span>'
+      + (rg.partnerTrial ? '<span class="rg-pb-trial">임시 체험</span>' : '')
+      + (syn ? '<span class="rg-pb-syn">' + syn.icon + ' ' + syn.name + '</span>' : '')
+      + '</div>'
+      + (canReroll ? '<button class="rg-reroll-btn" id="rgRerollPartner" type="button">🔄 대원 재배정 (1회 무료)</button>' : '')
+      + '</div>'
+    : '';
   document.getElementById('rgStatus').innerHTML =
     '<span style="color:#fb7185;">❤ ' + Math.ceil(p.hp) + '/' + p.maxHp + '</span>'
     + ' &nbsp;·&nbsp; <span style="color:#fde047;">$' + p.money + '</span>'
@@ -22938,7 +23048,9 @@ function rogueRenderMap(inSub) {
     });
   }
   setSelInfo();
-  document.getElementById('rgBuild').innerHTML = rogueBuildHtml();
+  document.getElementById('rgBuild').innerHTML = partnerBar + rogueBuildHtml();
+  const rrBtn = document.getElementById('rgRerollPartner');
+  if (rrBtn) rrBtn.addEventListener('click', () => rogueRerollPartner());
   document.getElementById('rgRest').classList.add('hidden');
   document.getElementById('rgDeal').classList.add('hidden');
   document.getElementById('rgBtns').classList.toggle('hidden', !!inSub);
@@ -24075,7 +24187,8 @@ if (location.search.indexOf('debug') >= 0) {
     blood() { const b = document.getElementById('rgBlood'); if (b) b.click(); },
     rrest(k) { rogueRest(k | 0); },
     rclear() { if (rg && rg.phase === 'play') { if (rg.node.t === 'boss') { if (!boss) spawnBoss(); boss.dead = true; boss.deathT = 1; } else { arena = null; arenas.forEach(a => { a.done = true; }); rogueSectorClear(); } } },
-    rstate() { return { rogue, state, survival, daily, stageLen: stage && stage.len, stageIndex, hp: player && player.hp, maxHp: player && player.maxHp, lives: player && player.lives, money: player && player.money, perkPendingT, perkOpen: !!perkChoices, arenas: arenas.length, pickups: pickups.reduce((m, q) => { m[q.type] = (m[q.type] | 0) + 1; return m; }, {}), boss: !!boss, evt: survEvent && survEvent.k }; },
+    rreroll() { rogueRerollPartner(); },
+    rstate() { return { rogue, state, survival, daily, stageLen: stage && stage.len, stageIndex, hp: player && player.hp, maxHp: player && player.maxHp, lives: player && player.lives, money: player && player.money, partner: player && player.partner, partnerName: player && player.partner >= 0 ? CHARS[player.partner].name : null, partnerRerolls: rg && (rg.partnerRerolls | 0), partnerTrial: rg && !!rg.partnerTrial, perkPendingT, perkOpen: !!perkChoices, arenas: arenas.length, pickups: pickups.reduce((m, q) => { m[q.type] = (m[q.type] | 0) + 1; return m; }, {}), boss: !!boss, evt: survEvent && survEvent.k }; },
     pick(i) { if (perkChoices) pickPerk(i | 0); },
     rrelic(k) { rogueGrantRelic(k); return rg && rg.relics.slice(); },
     rrisklv(mx, sel) { const rec = rogueRec(); if (mx != null) rec.risk = mx | 0; if (sel != null) rec.riskSel = sel | 0; if (mx != null || sel != null) commitSave(); return { max: rogueRiskMax(), sel: rogueRiskSel(), cur: rg && rg.risk, up: rg && rg.riskUp, restHeal: rogueRestHeal(), pay: roguePayMul(), medals: rg && player ? rogueMedals(false) : null }; },
