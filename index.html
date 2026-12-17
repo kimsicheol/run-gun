@@ -9922,7 +9922,7 @@ function spawnBuddy() {
     hp: c.maxHp, maxHp: c.maxHp, downT: 0, invuln: 45,
     fireCd: 24, gunShot: 0, jumpCd: 0, flash: 0, aimAng: 0,
     flyMode: false, anim: { n: 'idle', f: 0 },
-    aiState: 'patrol', goalX: sx, thinkT: 40, lookT: 110,
+    aiState: 'patrol', goalX: sx, goalY: Math.max(44, sy - 42), thinkT: 40, lookT: 110,
     dashT: 0, dashCd: 0, pHighT: 0, wantPlat: null,
   };
 }
@@ -9972,7 +9972,7 @@ function updateBuddy(T) {
   if (b.jumpCd > 0) b.jumpCd--;
   if (b.dashCd > 0) b.dashCd--;
   if (b.dashT > 0) b.dashT--;
-  if (b.thinkT == null) { b.thinkT = 30; b.goalX = b.x; b.aiState = 'patrol'; b.lookT = 100; b.patrolFace = 1; b.pHighT = 0; }
+  if (b.thinkT == null) { b.thinkT = 30; b.goalX = b.x; b.goalY = Math.max(44, b.y - 36); b.aiState = 'patrol'; b.lookT = 100; b.patrolFace = 1; b.pHighT = 0; }
 
   // 실드 재정비(다운) 상태 — 플레이어 잔기 손실 없이 4.3초 후 자동 복귀
   if (b.downT > 0) {
@@ -10012,29 +10012,111 @@ function updateBuddy(T) {
   // - 플레이어의 단순 방향 전환(p.face)이나 점프(p.y)를 절대 미러링하지 않음
   // - 화면 전환·스크롤로 뒤처졌을 때만 자연스럽게 추격 합류
   b.flyMode = isAirVeh(p.mode) || p.fly > 0;
+  const pCx = p.x + p.w / 2, pCy = p.y + p.h / 2;
   const minCamX = cam + 14, maxCamX = Math.min(stage.len - b.w - 10, cam + W - b.w - 14);
-  const distP = Math.hypot((p.x + p.w / 2) - cx0, (p.y + p.h / 2) - (b.y + b.h / 2));
+  const distP = Math.hypot(pCx - cx0, pCy - (b.y + b.h / 2));
   const offScreen = b.x < cam - 26 || b.x > cam + W + 26;
 
   if (offScreen || distP > 250) {
     // 화면 전환·보스장 스냅·초고속 돌파로 화면 밖 이탈 시 전술 부스터 합류
-    const landX = clamp(p.x + (b.x <= p.x ? -44 : 44), minCamX, maxCamX);
+    const landX = clamp(pCx + (cx0 <= pCx ? -52 : 52) - b.w / 2, minCamX, maxCamX);
     b.x = landX;
     b.y = b.flyMode
-      ? clamp(p.y + 4, 24, GROUND_Y - b.h - 14)
+      ? clamp(p.y - 12, 26, GROUND_Y - b.h - 22)
       : (typeof hillTopAt === 'function' ? Math.min(hillTopAt(landX + b.w / 2) - b.h, p.y) : Math.min(GROUND_Y - b.h, p.y));
     b.vx = 0; b.vy = 0; b.invuln = Math.max(b.invuln, 24);
-    b.aiState = tgt ? 'engage' : 'patrol'; b.goalX = landX; b.thinkT = 36;
+    b.aiState = tgt ? 'engage' : 'patrol'; b.goalX = landX; b.goalY = b.y; b.thinkT = 36;
     fx.shock(b.x + b.w / 2, b.y + b.h / 2, 18, '#38bdf8', 1.4);
   } else if (b.flyMode) {
-    // 비행 호위 시에도 독자 오프셋·사선 편대로 유영 (플레이어 방향 반전에 즉각 튀지 않음)
-    b.aiState = 'catchup';
-    const wantFX = clamp(p.x - 42 + Math.sin(tick * 0.032) * 18, minCamX, maxCamX);
-    const wantFY = clamp(p.y - 10 + Math.cos(tick * 0.05) * 14, 22, GROUND_Y - b.h - 14);
-    b.vx = clamp((wantFX - b.x) * 0.075, -3.2, 3.2);
-    b.vy = clamp((wantFY - b.y) * 0.075, -2.8, 2.8);
-    b.x = clamp(b.x + b.vx, cam + 6, stage.len - b.w - 6);
-    b.y = clamp(b.y + b.vy, 16, GROUND_Y - b.h - 4);
+    // ── 비행 탈것·제트팩 탑승 시에도 완전 독립 4상태 공중 전술 AI ──
+    // 플레이어의 상하좌우 이동을 그대로 따라다니지 않고, 독자 공중 목표점(goalX, goalY)에서 교전·정찰·코인 회수!
+    if (b.goalY == null) b.goalY = clamp(b.y - 24, 30, GROUND_Y - b.h - 32);
+    const needAirCatch = (cam > 4 && b.x < cam + 18) || Math.abs(pCx - cx0) > 185;
+    if (needAirCatch) {
+      b.aiState = 'catchup';
+      b.goalX = clamp(Math.max(cam + 48, pCx + (cx0 < pCx ? -46 : 46)) - b.w / 2, minCamX + 10, maxCamX - 10);
+      b.goalY = clamp(pCy - 24, 28, GROUND_Y - b.h - 28);
+    } else if (b.aiState === 'catchup') {
+      if ((cam <= 4 || b.x > cam + 38) && Math.abs(pCx - cx0) < 115) {
+        b.aiState = tgt ? 'engage' : 'patrol';
+        b.thinkT = 0;
+      } else {
+        b.goalX = clamp(Math.max(cam + 48, pCx + (cx0 < pCx ? -44 : 44)) - b.w / 2, minCamX + 10, maxCamX - 10);
+        b.goalY = clamp(pCy - 22, 28, GROUND_Y - b.h - 28);
+      }
+    }
+
+    if (b.aiState !== 'catchup') {
+      b.thinkT -= T;
+      if ((tgt && b.aiState !== 'engage') || (!tgt && b.aiState === 'engage')) b.thinkT = 0;
+      if (b.thinkT <= 0) {
+        if (tgt) {
+          b.aiState = 'engage';
+          // 적·보스 기준 대원별 공중 사선 교전 위치 선택 (플레이어 기체와 독립!)
+          const side = cx0 <= tgt.x ? -1 : 1;
+          let gx = tgt.x + side * (role.prefDist + rnd(-26, 26)) - b.w / 2;
+          let gy = clamp(tgt.y - rnd(26, 68), 26, GROUND_Y - b.h - 34);
+          // 플레이어 비행체와 겹치지 않게 편대 분리
+          if (Math.hypot((gx + b.w / 2) - pCx, (gy + b.h / 2) - pCy) < 46) {
+            gy = gy < pCy ? Math.max(24, gy - 32) : Math.min(GROUND_Y - b.h - 26, gy + 32);
+            gx += (gx >= p.x ? 34 : -34);
+          }
+          b.goalX = clamp(gx, minCamX + 8, maxCamX - 8);
+          b.goalY = clamp(gy, 24, GROUND_Y - b.h - 26);
+          b.thinkT = Math.round(rnd(70, 140));
+        } else {
+          // 비전투 시 공중/지상 코인 자율 회수 또는 독립 공중 정찰
+          let nearCoin = null, bestC = 135;
+          for (let i = 0; i < pickups.length; i++) {
+            const q = pickups[i];
+            if (q.type !== 'coin') continue;
+            if (q.x < cam + 16 || q.x > cam + W - 18) continue;
+            const dc = Math.hypot(q.x - cx0, q.y - cy0);
+            if (dc < bestC && Math.abs(q.x - pCx) < 170) { bestC = dc; nearCoin = q; }
+          }
+          if (nearCoin) {
+            b.aiState = 'loot';
+            b.goalX = clamp(nearCoin.x - b.w / 2, minCamX + 4, maxCamX - 4);
+            b.goalY = clamp(nearCoin.y - b.h / 2, 22, GROUND_Y - b.h - 6);
+            b.thinkT = 55;
+          } else {
+            b.aiState = 'patrol';
+            const scoutOff = Math.random() < 0.56 ? rnd(38, 105) : rnd(-105, -38);
+            b.goalX = clamp(pCx + scoutOff - b.w / 2, minCamX + 10, maxCamX - 10);
+            b.goalY = clamp(rnd(34, GROUND_Y - b.h - 46), 28, GROUND_Y - b.h - 32);
+            b.thinkT = Math.round(rnd(95, 175));
+          }
+        }
+      }
+    }
+
+    // 공중 이동 실행 (부드러운 관성 + 자연 호버링 + 적탄 능동 회피)
+    const maxASpd = (b.aiState === 'catchup' ? 3.2 : 2.35) * c.spd;
+    const dxA = b.goalX - b.x;
+    const dyA = (b.goalY + Math.sin(tick * 0.065 + (b.char || 0)) * 5) - b.y;
+    const wantVx = Math.abs(dxA) > 7 ? clamp(dxA * 0.085, -maxASpd, maxASpd) : 0;
+    const wantVy = Math.abs(dyA) > 5 ? clamp(dyA * 0.085, -maxASpd * 0.85, maxASpd * 0.85) : 0;
+    b.vx += (wantVx - b.vx) * 0.18;
+    b.vy += (wantVy - b.vy) * 0.18;
+
+    // 다가오는 공중 적탄 회피 기동
+    for (let i = 0; i < ebullets.length; i++) {
+      const eb = ebullets[i];
+      const ex = eb.x - cx0, ey = eb.y - cy0;
+      if (Math.hypot(ex, ey) < 42 && (ex * eb.vx + ey * eb.vy) < 0) {
+        b.vy += (ey >= 0 ? -1.4 : 1.4);
+        break;
+      }
+    }
+    // 보스 몸체 안전 거리 유지
+    if (boss && !boss.dead && !boss.hidden) {
+      const bCx = boss.x + boss.w / 2, bCy = boss.y + boss.h / 2;
+      if (Math.abs(cx0 - bCx) < boss.w * 0.6 && Math.abs(cy0 - bCy) < boss.h * 0.65) {
+        b.vx = cx0 < bCx ? -2.4 : 2.4;
+      }
+    }
+    b.x = clamp(b.x + b.vx, cam + 6, Math.min(stage.len - b.w - 6, cam + W - b.w - 6));
+    b.y = clamp(b.y + b.vy, 18, GROUND_Y - b.h - 6);
     b.onGround = false;
   } else {
     // 2-A. 스크롤·거리 기반 소프트 리쉬 (화면이 스크롤돼 좌단에 밀리거나 175px 이상 멀어질 때만 합류)
@@ -10088,8 +10170,9 @@ function updateBuddy(T) {
             }
             if (bestPl) { gx = bestPl.x + bestPl.w / 2; b.wantPlat = bestPl; }
           }
-          // 플레이어와 겹치지 않게 자연스러운 2인 크로스파이어 분산
-          if (Math.abs(gx - p.x) < 28) gx += (gx >= p.x ? 34 : -34);
+          // 플레이어(및 대형 탈것 차체)와 겹치지 않게 자연스러운 2인 크로스파이어 분산
+          const minSep = p.w * 0.5 + 24;
+          if (Math.abs(gx - pCx) < minSep) gx += (gx >= pCx ? minSep + 10 : -(minSep + 10));
           b.goalX = clamp(gx, minCamX + 8, maxCamX - 8);
           b.thinkT = Math.round(rnd(75, 145));
         } else {
@@ -10101,7 +10184,7 @@ function updateBuddy(T) {
             if (q.x < cam + 14 || q.x > cam + W - 18) continue;
             if (q.y < GROUND_Y - 58) continue;
             const dc = Math.abs(q.x - cx0);
-            if (dc < bestC && Math.abs(q.x - p.x) < 155) { bestC = dc; nearCoin = q; }
+            if (dc < bestC && Math.abs(q.x - pCx) < 155) { bestC = dc; nearCoin = q; }
           }
           if (nearCoin) {
             b.aiState = 'loot';
@@ -10109,9 +10192,10 @@ function updateBuddy(T) {
             b.thinkT = 55;
           } else {
             b.aiState = 'patrol';
-            // 플레이어 주변 독립 정찰 지점 (p.face에 의존하지 않음 — 전방 정찰 또는 후방 경계)
-            const scoutOffset = Math.random() < 0.58 ? rnd(26, 78) : rnd(-74, -26);
-            b.goalX = clamp(p.x + scoutOffset, minCamX + 8, maxCamX - 8);
+            // 플레이어(또는 탑승물) 주변 독립 정찰 지점 — p.face에 의존하지 않음
+            const minOff = p.w * 0.5 + 20;
+            const scoutOffset = Math.random() < 0.58 ? rnd(minOff, minOff + 58) : -rnd(minOff, minOff + 54);
+            b.goalX = clamp(pCx + scoutOffset - b.w / 2, minCamX + 8, maxCamX - 8);
             b.thinkT = Math.round(rnd(105, 190));
           }
         }
@@ -23964,7 +24048,7 @@ if (location.search.indexOf('debug') >= 0) {
     pstate() { const p = player; return p && { x: Math.round(p.x), y: Math.round(p.y), nades: p.nades, chargeT: p.chargeT | 0, weapon: p.weapon, hp: p.hp, money: p.money, fireCd: p.fireCd, stunT: p.stunT, climbing: p.climbing, dead: p.dead, mode: p.mode }; },
     nades() { return nades.map(n => ({ kind: n.kind || (n.mini ? 'mini' : 'std'), fire: !!n.fire, t: n.t, x: Math.round(n.x), y: Math.round(n.y) })); },
     bullets() { return bullets.map(b => ({ dmg: Math.round(b.dmg || 0), vx: +b.vx.toFixed(2), vy: +b.vy.toFixed(2), r: b.r, pierce: !!b.pierce, homing: !!b.homing, explosive: !!b.explosive, emp: !!b.emp, kb: !!b.kb, bonusCrit: b.bonusCrit || 0 })); },
-    buddy() { return buddy && { char: CHARS[buddy.char].name, x: Math.round(buddy.x), y: Math.round(buddy.y), vx: +buddy.vx.toFixed(2), vy: +buddy.vy.toFixed(2), face: buddy.face, onGround: !!buddy.onGround, aiState: buddy.aiState, goalX: Math.round(buddy.goalX || 0), hp: buddy.hp, downT: buddy.downT, flyMode: buddy.flyMode }; },
+    buddy() { return buddy && { char: CHARS[buddy.char].name, x: Math.round(buddy.x), y: Math.round(buddy.y), vx: +buddy.vx.toFixed(2), vy: +buddy.vy.toFixed(2), face: buddy.face, onGround: !!buddy.onGround, aiState: buddy.aiState, goalX: Math.round(buddy.goalX || 0), goalY: Math.round(buddy.goalY || 0), hp: buddy.hp, downT: buddy.downT, flyMode: buddy.flyMode }; },
     ramps() { return ramps.slice(); },
     pfull() { const p = player; return p && { x: Math.round(p.x), y: Math.round(p.y), vx: +p.vx.toFixed(2), vy: +p.vy.toFixed(2), dashT: p.dashT || 0, dashCd: p.dashCd || 0, slopeAng: +(p.slopeAng || 0).toFixed(3), vehTilt: +(p.vehTilt || 0).toFixed(3), char: CHARS[p.char].name, mode: p.mode }; },
     spawn(type, dx) { enemies.push(mkEnemy(player.x + (dx == null ? 60 : dx), GROUND_Y - ECFG[type].h, type, 1)); },
