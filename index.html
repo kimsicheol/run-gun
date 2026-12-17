@@ -11143,87 +11143,232 @@ function _updateBossFight() {
   // 위압감: 이따금 어두운 아우라 입자
   if (tick % 6 === 0) fx.smoke(b.x + rnd(0, b.w), b.y + rnd(0, b.h * 0.5), rnd(-0.15, 0.15), -rnd(0.15, 0.4), rnd(3, 6), 0.16);
 
-  // ── 2차 시그니처 공격 (스테이지 대장별 강력하고 다양한 공격) ───
-  // 페이즈 2부터는 시그니처와 조준 포격을 번갈아 사용해 패턴이 다양해진다
+  // ── 보스 연속 시퀀스 공격 실행기 (개틀링 스윕 / 집게 연사 / 이중 나선 탄막 / 전함 일제 포격) ──
+  if (b.atkSeq) {
+    const sq = b.atkSeq;
+    sq.t += T;
+    const mz2 = bossMuzzle(b), cx2 = b.x + b.w / 2, cy2 = b.y + b.h * 0.48;
+    if (sq.kind === 'pincerSweep' && Math.floor(sq.t) % 5 === 0 && sq.t <= sq.max) {
+      const k = sq.t / sq.max;
+      const base = (b.face < 0 ? Math.PI : 0) + (b.face < 0 ? (-0.38 + k * 0.56) : (0.38 - k * 0.56));
+      const spd = 4.6 * diff.eBulletSpd;
+      ebullets.push({ x: mz2.x, y: mz2.y + 8, vx: Math.cos(base) * spd, vy: Math.sin(base) * spd, life: 130, dmgP: 9, col: '#ff6a3c', r: 3.8 });
+      bossKick(b, 2.2); S.shoot('gun', mz2.x);
+    } else if (sq.kind === 'gatlingSweep' && Math.floor(sq.t) % 4 === 0 && sq.t <= sq.max) {
+      const k = sq.t / sq.max;
+      const a0 = Math.atan2((GROUND_Y - 12) - mz2.y, (cam + W * (0.12 + k * 0.72)) - mz2.x);
+      const spd = 5.0 * diff.eBulletSpd;
+      ebullets.push({ x: mz2.x, y: mz2.y + 8, vx: Math.cos(a0) * spd, vy: Math.sin(a0) * spd, life: 120, dmgP: 8, col: '#ff3a5a', r: 3.6 });
+      bossKick(b, 1.8); S.shoot('mg', mz2.x);
+    } else if (sq.kind === 'magmaSpiral' && Math.floor(sq.t) % 6 === 0 && sq.t <= sq.max) {
+      const a = sq.t * 0.24;
+      for (let j = 0; j < 2; j++) {
+        const ang = a + j * Math.PI, spd = 3.2 * diff.eBulletSpd;
+        ebullets.push({ x: cx2, y: cy2, vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd, life: 140, dmgP: 10, col: '#ff8a2b', r: 4.5 });
+      }
+      addDynLight(cx2, cy2, 48, '255,120,40', 8);
+      S.shoot('flame', cx2);
+    } else if (sq.kind === 'coreSpiral' && Math.floor(sq.t) % 5 === 0 && sq.t <= sq.max) {
+      const a = sq.t * 0.22;
+      for (let j = 0; j < 2; j++) {
+        const ang = a + j * Math.PI, spd = 3.1 * diff.eBulletSpd;
+        ebullets.push({ x: cx2, y: cy2, vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd, life: 155, dmgP: 9, col: '#38bdf8', r: 4.0 });
+      }
+      addDynLight(cx2, cy2, 54, '56,189,248', 8);
+      S.shoot('laser', cx2);
+    } else if (sq.kind === 'dreadBroadside' && Math.floor(sq.t) % 12 === 0 && sq.t <= sq.max) {
+      const step = Math.floor(sq.t / 12);
+      const bx = clamp(p.x + p.w / 2 + (step - 1) * 52, cam + 22, cam + W - 22);
+      beams.push({ x: bx, w: 16, warm: 42, dur: 18, durMax: 18, col: '177,140,255' });
+      ebullets.push({ x: mz2.x, y: mz2.y, vx: (b.face || -1) * 2.4, vy: rnd(-1.4, 1.4), life: 220, eh: true, spd: 2.9, turn: 0.036, r: 4.2, rocket: true, col: '#c084fc' });
+      bossKick(b, 3.0); S.shoot('homing', mz2.x);
+    }
+    if (sq.t >= sq.max) b.atkSeq = null;
+  }
+
+  // ── 2차 시그니처 공격 (신규 AAA 보스 7종별 3연환 위협 패턴 로테이션) ───
   b.spCd2 -= T;
-  if (b.spCd2 <= 0 && b.state === 'fight') {
+  if (b.spCd2 <= 0 && b.state === 'fight' && !b.atkSeq) {
     b.sigAlt = !b.sigAlt;
-    if (b.sigAlt && b.phase >= 1) fireBossArtillery(b, enraged);
+    if (b.sigAlt && b.phase >= 2 && Math.random() < 0.35) fireBossArtillery(b, enraged);
     else fireBossSignature(b, enraged);
-    b.spCd2 = (enraged ? rnd(150, 220) : rnd(220, 320)) * (b.rate || 1);
+    b.spCd2 = (enraged ? rnd(132, 185) : rnd(178, 245)) * (b.rate || 1);
   }
 
   // 보스 접촉 피해·솔리드 분리는 updateBoss()의 resolveBossCollision()에서 통합 처리
 }
 
-// 스테이지 대장 시그니처 공격 6종 — 기본 확산탄과는 별개로 주기적으로 발동되는 강력한 필살 패턴
+// 신규 AAA 보스 7종별 3연환 위협 시그니처 아스널 (시각 무장과 1:1 일치 + 명확한 텔레그래프)
 function fireBossSignature(b, enraged) {
-  const p = player, cx = b.x + b.w / 2, cy = b.y + b.h * 0.42;
-  bossKick(b, 5.5, 0.90, 1.09);
-  addShake(enraged ? 4 : 2);
+  const p = player, cx = b.x + b.w / 2, cy = b.y + b.h * 0.44, f = b.face || -1;
+  const mz = bossMuzzle(b);
+  const idx = (b.sigIdx = ((b.sigIdx || 0) + 1) % 3);
+  bossKick(b, 5.8, 0.90, 1.09);
+  addShake(enraged ? 5 : 3);
   switch (b.tier) {
-    case 0: { // IRON SCORPION — 집게 강타: 지면을 스치는 3연발 돌진탄
-      S.alert();
-      addFloat(cx, b.y - 10, '집게 강타!', '#ff8a5c');
-      const dir = p.x < b.x ? -1 : 1;
-      for (let i = 0; i < 3; i++) {
-        ebullets.push({ x: b.x + (dir < 0 ? 0 : b.w), y: b.y + b.h - 20 - i * 4, vx: dir * (6 + i * 0.5) * diff.eBulletSpd, vy: 0, life: 70, dmgP: 10, col: '#d8cfa0', r: 4 });
+    case 0: { // ① ARACHNID WALKER — 미사일 포드 포화 / 집게 중기관포 스윕 / 집게 3연장 파동
+      if (idx === 0) {
+        S.alert();
+        addFloat(cx, b.y - 12, '🚀 미사일 포드 포화!', '#ff6a3c');
+        const cnt = enraged ? 5 : 3;
+        const podX = b.x + (f < 0 ? b.w * 0.66 : b.w * 0.34), podY = b.y + 4;
+        for (let i = 0; i < cnt; i++) {
+          const tx = clamp(p.x + (i - (cnt - 1) / 2) * 52 + rnd(-10, 10), cam + 22, cam + W - 22);
+          ebullets.push({ x: podX, y: podY, vx: (tx - podX) / (44 + i * 5), vy: -7.2 - i * 0.3, g: GRAVITY * 0.56, life: 160, lob: true, r: 4.5, blastR: 28, pDmg: 12, col: '#ff5a3c' });
+          btargets.push({ x: tx, t: 46 + i * 5, tMax: 46 + i * 5, r: 22, dmg: 10, col: '#ff5a3c' });
+        }
+      } else if (idx === 1) {
+        S.warn();
+        addFloat(cx, b.y - 12, '🔥 집게 중기관포!', '#fbbf24');
+        b.atkSeq = { kind: 'pincerSweep', t: 0, max: enraged ? 42 : 32 };
+      } else {
+        S.alert();
+        addFloat(cx, b.y - 12, '⚡ 집게 충격파!', '#ff8a5c');
+        for (let i = 0; i < 4; i++) {
+          ebullets.push({ x: mz.x, y: b.y + b.h - 14 - i * 7, vx: f * (5.2 + i * 0.45) * diff.eBulletSpd, vy: 0, life: 95, dmgP: 10, col: '#fde047', r: 4.2 });
+        }
       }
       break;
     }
-    case 1: { // DESERT FANG — 사구 폭풍: 넓은 부채꼴 난사
-      S.shoot('shotgun', cx);
-      addFloat(cx, b.y - 10, '사구 폭풍!', '#e0a85a');
-      const n = 7, baseAng = Math.atan2((p.y + 10) - cy, p.x - cx);
-      for (let i = 0; i < n; i++) {
-        const ang = baseAng + (i - (n - 1) / 2) * 0.13;
-        ebullets.push({ x: cx, y: cy, vx: Math.cos(ang) * 4.4 * diff.eBulletSpd, vy: Math.sin(ang) * 4.4 * diff.eBulletSpd, life: 130, dmgP: 6, col: '#e0a85a' });
+    case 1: { // ② SAND DRILL RIG — 쌍열 집속 포격 / 과열 드릴 파편+화염파 / 지중 기습 폭파
+      if (idx === 0) {
+        S.nade();
+        addFloat(cx, b.y - 12, '💣 쌍열 집속 포격!', '#fbbf24');
+        const cnt = enraged ? 4 : 3;
+        const gunX = b.x + (f < 0 ? b.w * 0.45 : b.w * 0.55);
+        for (let i = 0; i < cnt; i++) {
+          const tx = clamp(p.x + (i - (cnt - 1) / 2) * 58, cam + 24, cam + W - 24);
+          ebullets.push({ x: gunX, y: b.y + 6, vx: (tx - gunX) / (46 + i * 5), vy: -6.8, g: GRAVITY * 0.58, life: 160, lob: true, split: true, r: 5.0, blastR: 26, pDmg: 12, col: '#f59e0b' });
+        }
+      } else if (idx === 1) {
+        S.shoot('shotgun', cx);
+        addFloat(cx, b.y - 12, '🔥 드릴 과열 파편!', '#ff8a2b');
+        const n = enraged ? 9 : 7, baseAng = Math.atan2((p.y + 10) - cy, p.x - cx);
+        for (let i = 0; i < n; i++) {
+          const ang = baseAng + (i - (n - 1) / 2) * 0.12;
+          ebullets.push({ x: mz.x, y: b.y + b.h * 0.62, vx: Math.cos(ang) * 4.5 * diff.eBulletSpd, vy: Math.sin(ang) * 4.5 * diff.eBulletSpd, life: 130, dmgP: 8, col: '#fbbf24', r: 3.8 });
+        }
+        ebullets.push({ x: mz.x, y: GROUND_Y - 7, vx: f * 3.8 * diff.eBulletSpd, vy: 0, life: 120, dmgP: 11, col: '#ff6a2b', r: 5.5, groundWave: true });
+      } else {
+        S.warn();
+        addFloat(cx, b.y - 12, '⚠ 지중 기습 폭파!', '#e0a85a');
+        fireBossArtillery(b, enraged);
+        b.state = 'burrow'; b.spT = 50;
       }
       break;
     }
-    case 2: { // FROST TITAN — 냉기 브레스 스트림 시작
-      S.tone('sawtooth', 1200, 300, 0.3, 0.2);
-      addFloat(cx, b.y - 10, '냉기 브레스!', '#9fe8ff');
-      b.breathT = 22; b.breathDir = p.x < cx ? -1 : 1;
-      break;
-    }
-    case 3: { // NIGHT REAPER — 사신의 낫질: 초승달형 광역 산탄
-      S.shoot('rail', cx);
-      addFloat(cx, b.y - 10, '사신의 낫질!', '#b18cff');
-      const n = 5, baseAng = Math.atan2((p.y + 10) - cy, p.x - cx);
-      for (let i = 0; i < n; i++) {
-        const ang = baseAng + (i - (n - 1) / 2) * 0.19;
-        ebullets.push({ x: cx, y: cy, vx: Math.cos(ang) * 5.2 * diff.eBulletSpd, vy: Math.sin(ang) * 5.2 * diff.eBulletSpd, life: 140, dmgP: 11, r: 4, col: '#8a5cff' });
+    case 2: { // ③ FROST TITAN — 어깨 크라이오 레일 빔 / 절대영도 노바+고드름 / 스윕 냉기 브레스
+      if (idx === 0) {
+        S.alert();
+        addFloat(cx, b.y - 14, '❄ 크라이오 레일 빔!', '#38bdf8');
+        const ty = b.y + b.h * 0.60;
+        beams.push({ horiz: true, x: mz.x, y: ty, dir: f, h: 18, warm: 44, dur: 22, durMax: 22, col: '56,189,248', dmg: 14 });
+        addDynLight(mz.x, ty, 64, '56,189,248', 18);
+      } else if (idx === 1) {
+        S.boom(true, cx);
+        addFloat(cx, b.y - 14, '❄ 절대영도 노바!', '#7dd3fc');
+        const n = enraged ? 12 : 9;
+        for (let i = 0; i < n; i++) {
+          const a = (i / n) * TAU + 0.15, spd = 3.1 * diff.eBulletSpd;
+          ebullets.push({ x: cx, y: b.y + b.h * 0.37, vx: Math.cos(a) * spd, vy: Math.sin(a) * spd, life: 145, dmgP: 9, col: '#38bdf8', r: 4.0, slow: true });
+        }
+        const ic = enraged ? 7 : 5;
+        for (let i = 0; i < ic; i++) eshards.push({ x: clamp(p.x + rnd(-110, 110), cam + 16, cam + W - 16), y: -12 - i * 18, vy: rnd(1.3, 2.3) });
+      } else {
+        S.tone('sawtooth', 1200, 300, 0.3, 0.2);
+        addFloat(cx, b.y - 12, '❄ 빙결 브레스!', '#9fe8ff');
+        b.breathT = enraged ? 34 : 26; b.breathDir = f;
       }
       break;
     }
-    case 4: { // MAGMA GOLEM — 용암 낙석: 큰 폭발 반경의 낙하 바위 3발
-      S.shoot('rocketP', cx);
-      addFloat(cx, b.y - 10, '용암 낙석!', '#ff8a2b');
-      for (let i = 0; i < 3; i++) {
-        const tx = clamp(p.x + rnd(-70, 70), cam + 20, cam + W - 20);
-        const dx = tx - cx, t2 = 50 + i * 5;
-        ebullets.push({ x: cx, y: b.y, vx: dx / t2, vy: -7 - rnd(0, 1), g: GRAVITY * 0.55, life: 170, lob: true, r: 7, blastR: 42, pDmg: 24, col: '#ff8a2b' });
+    case 3: { // ④ STEALTH GUNSHIP — 기수 회전 개틀링 스윕 / 날개 전술 미사일 / 스텔스 레일 낫질
+      if (idx === 0) {
+        S.alert();
+        addFloat(cx, b.y - 12, '🔥 개틀링 기총 소사!', '#ff3a5a');
+        b.atkSeq = { kind: 'gatlingSweep', t: 0, max: enraged ? 48 : 36 };
+      } else if (idx === 1) {
+        S.shoot('homing', cx);
+        addFloat(cx, b.y - 12, '🚀 전술 미사일 일제 발사!', '#fb923c');
+        const cnt = enraged ? 4 : 3;
+        for (let i = 0; i < cnt; i++) {
+          ebullets.push({ x: cx + (i - 1) * 14, y: b.y + b.h * 0.72, vx: f * 2.6, vy: 1.0 + i * 0.4, life: 210, eh: true, spd: 3.1 * diff.eBulletSpd, turn: 0.036, r: 3.8, rocket: true, col: '#ff4d6d' });
+        }
+      } else {
+        S.shoot('rail', cx);
+        addFloat(cx, b.y - 12, '⚡ 스텔스 낫질!', '#f43f5e');
+        const n = enraged ? 7 : 5, baseAng = Math.atan2((p.y + 10) - cy, p.x - cx);
+        for (let i = 0; i < n; i++) {
+          const ang = baseAng + (i - (n - 1) / 2) * 0.16;
+          ebullets.push({ x: mz.x, y: mz.y, vx: Math.cos(ang) * 5.2 * diff.eBulletSpd, vy: Math.sin(ang) * 5.2 * diff.eBulletSpd, life: 140, dmgP: 11, r: 4.2, col: '#fb7185' });
+        }
       }
       break;
     }
-    case 5: { // SKY FORTRESS CORE — 궤도 폭격 레이저
-      S.alert();
-      addFloat(cx, b.y - 16, '궤도 폭격!', '#eafcff');
-      const bx = clamp(p.x + p.w / 2, cam + 18, cam + W - 18);
-      beams.push({ x: bx, w: 18, warm: 46, dur: 22, durMax: 22 });
+    case 4: { // ⑤ MAGMA GOLEM — 마그마 대지진 / 용광로 분열 유성우 / 화염 회오리 폭풍
+      if (idx === 0) {
+        S.boom(true, cx); addShake(10);
+        b.sx = 1.24; b.sy = 0.76;
+        addFloat(cx, b.y - 14, '🌋 마그마 대지진!', '#ff6a2b');
+        const cnt = enraged ? 7 : 5;
+        for (let i = 0; i < cnt; i++) evolc.push({ x: clamp(b.x + (f < 0 ? 0 : b.w) + f * (36 + i * 36), cam + 18, cam + W - 18), t: 14 + i * 8 });
+        [-1, 1].forEach(sd => ebullets.push({ x: cx + sd * 30, y: GROUND_Y - 7, vx: sd * 3.8 * diff.eBulletSpd, vy: 0, life: 120, dmgP: 12, col: '#ff6a2b', r: 5.6, groundWave: true }));
+      } else if (idx === 1) {
+        S.shoot('rocketP', cx);
+        addFloat(cx, b.y - 14, '☄ 용광로 유성우!', '#ff8a2b');
+        const cnt = enraged ? 4 : 3;
+        for (let i = 0; i < cnt; i++) {
+          const tx = clamp(p.x + (i - (cnt - 1) / 2) * 56 + rnd(-12, 12), cam + 22, cam + W - 22);
+          ebullets.push({ x: cx, y: b.y + 10, vx: (tx - cx) / (48 + i * 5), vy: -7.4, g: GRAVITY * 0.54, life: 175, lob: true, split: true, r: 6.8, blastR: 38, pDmg: 18, col: '#ff8a2b' });
+        }
+      } else {
+        S.alert();
+        addFloat(cx, b.y - 14, '🔥 화염 회오리!', '#fde047');
+        b.atkSeq = { kind: 'magmaSpiral', t: 0, max: enraged ? 42 : 30 };
+      }
       break;
     }
-    case 6: { // VOID DREADNOUGHT — 보이드 포격: 궤도 레이저 2줄 + 보라 탄환 고리 (최종 보스 전용)
-      S.alert();
-      addFloat(cx, b.y - 16, '보이드 포격!', '#b18cff');
-      const bx = clamp(p.x + p.w / 2, cam + 18, cam + W - 18);
-      beams.push({ x: bx, w: 18, warm: 50, dur: 20, durMax: 20 });
-      beams.push({ x: clamp(bx + (p.x < cx ? 90 : -90), cam + 18, cam + W - 18), w: 14, warm: 74, dur: 18, durMax: 18 });
-      const n = enraged ? 12 : 8;
-      for (let i = 0; i < n; i++) {
-        const a = (i / n) * 6.283 + tick * 0.01;
-        ebullets.push({ x: cx, y: cy, vx: Math.cos(a) * 2.6 * diff.eBulletSpd, vy: Math.sin(a) * 2.6 * diff.eBulletSpd, life: 160, dmgP: 9, col: '#b18cff' });
+    case 5: { // ⑥ ORBITAL CORE — 수평 하전 입자포 / 플라즈마 이중 나선 / 쌍열 궤도 폭격
+      if (idx === 0) {
+        S.alert();
+        addFloat(cx, b.y - 16, '⚡ 하전 입자포 발사!', '#38bdf8');
+        const by = clamp(p.y + p.h * 0.5, GROUND_Y - 56, GROUND_Y - 14);
+        beams.push({ horiz: true, followBoss: true, targetY: by, x: mz.x, y: mz.y, dir: f, h: 22, warm: 46, dur: 24, durMax: 24, col: '56,189,248', dmg: 16 });
+        addDynLight(mz.x, mz.y, 72, '56,189,248', 22);
+      } else if (idx === 1) {
+        S.shoot('laser', cx);
+        addFloat(cx, b.y - 16, '🌀 플라즈마 나선 폭풍!', '#7dd3fc');
+        b.atkSeq = { kind: 'coreSpiral', t: 0, max: enraged ? 52 : 40 };
+      } else {
+        S.alert();
+        addFloat(cx, b.y - 16, '🛰 쌍열 궤도 폭격!', '#eafcff');
+        const bx = clamp(p.x + p.w / 2, cam + 22, cam + W - 22);
+        beams.push({ x: bx, w: 18, warm: 46, dur: 22, durMax: 22, col: '56,189,248' });
+        beams.push({ x: clamp(bx + (p.x < cx ? 72 : -72), cam + 22, cam + W - 22), w: 16, warm: 66, dur: 20, durMax: 20, col: '56,189,248' });
+      }
+      break;
+    }
+    case 6: { // ⑦ VOID DREADNOUGHT — 함수 특이점 대포 / 전 포대 일제 포격 / 최후의 심판
+      if (idx === 0) {
+        S.alert();
+        addFloat(cx, b.y - 16, '🟣 특이점 주포 발사!', '#c084fc');
+        const by = clamp(p.y + p.h * 0.5, GROUND_Y - 54, GROUND_Y - 16);
+        beams.push({ horiz: true, followBoss: true, targetY: by, x: mz.x, y: mz.y, dir: f, h: 26, warm: 48, dur: 26, durMax: 26, col: '177,140,255', dmg: 18 });
+        addDynLight(mz.x, mz.y, 85, '177,140,255', 24);
+      } else if (idx === 1) {
+        S.alert();
+        addFloat(cx, b.y - 16, '⚔ 전 포대 일제 사격!', '#e879f9');
+        b.atkSeq = { kind: 'dreadBroadside', t: 0, max: enraged ? 48 : 36 };
+      } else {
+        S.alert();
+        addFloat(cx, b.y - 16, '💀 최후의 심판!', '#b18cff');
+        const bx = clamp(p.x + p.w / 2, cam + 22, cam + W - 22);
+        beams.push({ x: bx, w: 18, warm: 48, dur: 20, durMax: 20, col: '177,140,255' });
+        beams.push({ horiz: true, followBoss: true, targetY: GROUND_Y - 24, x: mz.x, y: mz.y, dir: f, h: 20, warm: 74, dur: 22, durMax: 22, col: '177,140,255', dmg: 16 });
+        const n = enraged ? 12 : 8;
+        for (let i = 0; i < n; i++) {
+          const a = (i / n) * TAU + tick * 0.01;
+          ebullets.push({ x: cx, y: cy, vx: Math.cos(a) * 2.7 * diff.eBulletSpd, vy: Math.sin(a) * 2.7 * diff.eBulletSpd, life: 160, dmgP: 9, col: '#c084fc', r: 4.0 });
+        }
       }
       break;
     }
@@ -12047,15 +12192,36 @@ function update() {
   });
   btargets = btargets.filter(bt => !bt.done);
 
-  // ── 최종보스 궤도 폭격 레이저 ────────────────────────────────
+  // ── 보스 궤도 수직 레이저 + 수평 메가 빔 (크라이오 레일 / 하전 입자포 / 보이드 특이점 대포) ──
   beams.forEach(bm => {
+    if (bm.followBoss && boss && !boss.dead) {
+      // 보스가 주포 높이를 목표 고도에 맞춰 하강한 뒤 실제 포구에서 빔 발사!
+      if (bm.warm > 0 && bm.targetY !== undefined && boss.cfg.air) {
+        const wantBy = clamp(bm.targetY - boss.h * 0.54, 18, GROUND_Y - boss.h - 4);
+        boss.y += (wantBy - boss.y) * 0.14 * T;
+      }
+      const bmz = bossMuzzle(boss);
+      bm.x = bmz.x;
+      bm.y = bmz.y + (boss.cfg.air ? Math.sin(tick * 0.055) * 2.8 : 0);
+      bm.dir = boss.face || -1;
+    }
     if (bm.warm > 0) {
       bm.warm -= T;
+      if (bm.horiz && tick % 4 === 0) particles.push(spark(bm.x + rnd(-6, 6), bm.y + rnd(-6, 6), '#ffffff'));
     } else {
-      if (bm.dur === bm.durMax) { addShake(6); S.boom(true); }
+      if (bm.dur === bm.durMax) { addShake(bm.horiz ? 8 : 6); S.boom(true); }
       bm.dur -= T;
-      if (hitBox(bm.x - bm.w / 2, 0, bm.w, GROUND_Y, p.x, p.y, p.w, p.h)) hurtPlayer(16);
-      if (tick % 3 === 0) { addShake(1); fx.spark(bm.x + rnd(-bm.w / 2, bm.w / 2), rnd(20, GROUND_Y - 20), '#eafcff', 2.5); }
+      if (bm.horiz) {
+        const dir = bm.dir || -1;
+        const x0 = dir < 0 ? cam - 10 : bm.x;
+        const bw2 = dir < 0 ? Math.max(0, bm.x - (cam - 10)) : Math.max(0, (cam + W + 10) - bm.x);
+        const bh2 = (bm.h || 20) * 0.82;
+        if (hitBox(x0, bm.y - bh2 * 0.5, bw2, bh2, p.x, p.y, p.w, p.h)) hurtPlayer(bm.dmg || 16);
+        if (tick % 3 === 0) { addShake(1.4); fx.spark(x0 + rnd(0, bw2), bm.y + rnd(-bh2 * 0.4, bh2 * 0.4), '#eafcff', 2.8); }
+      } else {
+        if (hitBox(bm.x - bm.w / 2, 0, bm.w, GROUND_Y, p.x, p.y, p.w, p.h)) hurtPlayer(16);
+        if (tick % 3 === 0) { addShake(1); fx.spark(bm.x + rnd(-bm.w / 2, bm.w / 2), rnd(20, GROUND_Y - 20), '#eafcff', 2.5); }
+      }
     }
   });
   beams = beams.filter(bm => bm.warm > 0 || bm.dur > 0);
@@ -12376,24 +12542,53 @@ function draw() {
     ctx.globalAlpha = 1;
   }
 
-  // 최종보스 궤도 폭격 레이저 (네온 플라즈마 블룸)
+  // 보스 궤도 수직 레이저 & 수평 메가 빔 (네온 플라즈마 블룸)
   beams.forEach(bm => {
+    const rgb = bm.col || '56,189,248';
     ctx.save();
-    if (bm.warm > 0) {
+    ctx.globalCompositeOperation = 'lighter';
+    if (bm.horiz) {
+      const dir = bm.dir || -1;
+      const x0 = dir < 0 ? cam - 10 : bm.x;
+      const bw2 = dir < 0 ? Math.max(0, bm.x - (cam - 10)) : Math.max(0, (cam + W + 10) - bm.x);
+      const bh2 = bm.h || 20;
+      if (bm.warm > 0) {
+        const a = 0.35 + 0.45 * Math.abs(Math.sin(tick * 0.55));
+        const wg = ctx.createLinearGradient(0, bm.y - bh2 * 0.6, 0, bm.y + bh2 * 0.6);
+        wg.addColorStop(0, 'rgba(' + rgb + ',0)');
+        wg.addColorStop(0.5, 'rgba(' + rgb + ',' + (a * 0.46) + ')');
+        wg.addColorStop(1, 'rgba(' + rgb + ',0)');
+        ctx.fillStyle = wg; ctx.fillRect(x0, bm.y - bh2 * 0.6, bw2, bh2 * 1.2);
+        ctx.fillStyle = 'rgba(255,255,255,' + (a * 0.9) + ')';
+        ctx.fillRect(x0, bm.y - 1, bw2, 2);
+        const cg = ctx.createRadialGradient(bm.x, bm.y, 1, bm.x, bm.y, bh2 * 0.9);
+        cg.addColorStop(0, 'rgba(255,255,255,' + a + ')'); cg.addColorStop(0.5, 'rgba(' + rgb + ',' + (a * 0.6) + ')'); cg.addColorStop(1, 'rgba(' + rgb + ',0)');
+        ctx.fillStyle = cg; ctx.beginPath(); ctx.arc(bm.x, bm.y, bh2 * 0.9, 0, TAU); ctx.fill();
+      } else {
+        const bg = ctx.createLinearGradient(0, bm.y - bh2 * 1.2, 0, bm.y + bh2 * 1.2);
+        bg.addColorStop(0, 'rgba(' + rgb + ',0)');
+        bg.addColorStop(0.28, 'rgba(' + rgb + ',.56)');
+        bg.addColorStop(0.5, 'rgba(255,255,255,.99)');
+        bg.addColorStop(0.72, 'rgba(' + rgb + ',.56)');
+        bg.addColorStop(1, 'rgba(' + rgb + ',0)');
+        ctx.fillStyle = bg; ctx.fillRect(x0, bm.y - bh2 * 1.2, bw2, bh2 * 2.4);
+        const fg = ctx.createRadialGradient(bm.x, bm.y, 2, bm.x, bm.y, bh2 * 1.45);
+        fg.addColorStop(0, 'rgba(255,255,255,.96)'); fg.addColorStop(0.45, 'rgba(' + rgb + ',.6)'); fg.addColorStop(1, 'rgba(' + rgb + ',0)');
+        ctx.fillStyle = fg; ctx.beginPath(); ctx.arc(bm.x, bm.y, bh2 * 1.45, 0, TAU); ctx.fill();
+      }
+    } else if (bm.warm > 0) {
       const a = 0.35 + 0.45 * Math.abs(Math.sin(tick * 0.5));
-      ctx.globalCompositeOperation = 'lighter';
       const wg = ctx.createLinearGradient(bm.x - bm.w / 2, 0, bm.x + bm.w / 2, 0);
       wg.addColorStop(0, 'rgba(255,60,40,0)'); wg.addColorStop(0.5, 'rgba(255,70,50,' + (a * 0.42) + ')'); wg.addColorStop(1, 'rgba(255,60,40,0)');
       ctx.fillStyle = wg; ctx.fillRect(bm.x - bm.w / 2, 0, bm.w, GROUND_Y);
       ctx.fillStyle = 'rgba(255,140,90,' + a + ')'; ctx.fillRect(bm.x - 1, 0, 2, GROUND_Y);
     } else {
-      ctx.globalCompositeOperation = 'lighter';
       const bg = ctx.createLinearGradient(bm.x - bm.w * 1.4, 0, bm.x + bm.w * 1.4, 0);
-      bg.addColorStop(0, 'rgba(56,189,248,0)'); bg.addColorStop(0.3, 'rgba(56,189,248,.48)');
-      bg.addColorStop(0.5, 'rgba(255,255,255,.98)'); bg.addColorStop(0.7, 'rgba(56,189,248,.48)'); bg.addColorStop(1, 'rgba(56,189,248,0)');
+      bg.addColorStop(0, 'rgba(' + rgb + ',0)'); bg.addColorStop(0.3, 'rgba(' + rgb + ',.48)');
+      bg.addColorStop(0.5, 'rgba(255,255,255,.98)'); bg.addColorStop(0.7, 'rgba(' + rgb + ',.48)'); bg.addColorStop(1, 'rgba(' + rgb + ',0)');
       ctx.fillStyle = bg; ctx.fillRect(bm.x - bm.w * 1.4, 0, bm.w * 2.8, GROUND_Y);
       const fg = ctx.createRadialGradient(bm.x, GROUND_Y - 2, 2, bm.x, GROUND_Y - 2, bm.w * 1.5);
-      fg.addColorStop(0, 'rgba(255,255,255,.9)'); fg.addColorStop(0.5, 'rgba(56,189,248,.45)'); fg.addColorStop(1, 'rgba(56,189,248,0)');
+      fg.addColorStop(0, 'rgba(255,255,255,.9)'); fg.addColorStop(0.5, 'rgba(' + rgb + ',.45)'); fg.addColorStop(1, 'rgba(' + rgb + ',0)');
       ctx.fillStyle = fg; ctx.beginPath(); ctx.arc(bm.x, GROUND_Y - 2, bm.w * 1.5, 0, TAU); ctx.fill();
     }
     ctx.restore();
@@ -22571,6 +22766,7 @@ if (location.search.indexOf('debug') >= 0) {
     boss(si, intro) { if (si != null) stageIndex = si; cam = Math.max(0, stage.len - W); camMax = cam; if (player) { player.x = cam + 56; player.y = GROUND_Y - player.h; } spawnBoss(); boss.x = bossRestX(boss); boss.state = 'fight'; if (!intro) bossIntro = 0; },   // 보스 즉시 소환 (결전장 고정)
     bstate() { return boss && { x: Math.round(boss.x), y: Math.round(boss.y), w: boss.w, h: boss.h, face: boss.face, state: boss.state, sx: +((boss.sx || 1).toFixed(2)), sy: +((boss.sy || 1).toFixed(2)), recoil: +((boss.recoil || 0).toFixed(2)), tilt: +((boss.tilt || 0).toFixed(3)), vx: +((boss.vx || 0).toFixed(2)), vy: +((boss.vy || 0).toFixed(2)), tier: boss.tier }; },
     triggerBossMove() { if (boss) { boss.moveCd = 1; } },
+    fireBossSig(idx, enr) { if (boss) { boss.sigIdx = ((idx | 0) + 2) % 3; fireBossSignature(boss, !!enr); } },
     sheet(z) {   // 스프라이트 점검 시트: 대원 전원 x 주요 포즈 + 적 보병 전원, z배 확대해 화면에 오버레이
       z = z || 3;
       const rows = [];
