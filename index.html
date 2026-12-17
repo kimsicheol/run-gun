@@ -3339,7 +3339,7 @@
       <!-- 우측: 대형 필살기 라이브 프리뷰 + 스탯 바 + 전리품 장착 -->
       <div class="char-right">
         <div id="ultDemo">
-          <canvas id="ultDemoCv" width="520" height="220"></canvas>
+          <canvas id="ultDemoCv" width="780" height="330"></canvas>
           <div id="ultDemoCap"></div>
         </div>
         <div id="charStatsBox"></div>
@@ -17246,7 +17246,10 @@ const ULT_DESC = {
 };
 
 const UD = { W: 260, H: 110, GY: 96, PX: 44 };   // 씬 크기 / 지면 / 대원 위치
-const udCtx = document.getElementById('ultDemoCv').getContext('2d');
+const udCv = document.getElementById('ultDemoCv');
+udCv.width = UD.W * SPR_S;
+udCv.height = UD.H * SPR_S;
+const udCtx = udCv.getContext('2d');
 udCtx.imageSmoothingEnabled = false;
 const udCap = document.getElementById('ultDemoCap');
 let ud = null;      // 현재 시연 상태 (ultDemoSet으로 초기화)
