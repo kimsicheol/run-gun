@@ -3627,6 +3627,137 @@
   .dock-btn { height: 40px !important; width: 48px !important; }
 }
 
+/* ═══════════════════════════════════════════════════════════════
+   8. 첫 랜딩 초간결화 & 스토리/서바이벌 전용 영구 성장 바 · 침투 랜덤 리롤 슬롯
+   ═══════════════════════════════════════════════════════════════ */
+/* 첫 랜딩: 좌상단 계급 배지 & 하단 중복 도크 숨김 (계급·훈장·전리품은 스토리/서바이벌 편성실로 통합) */
+#startScreen #rankEmblem,
+#startScreen #medalBadge,
+#startScreen .lobby-bottom {
+  display: none !important;
+}
+#startScreen .lobby-top {
+  display: flex !important;
+  justify-content: center !important;
+  align-items: center;
+  position: relative;
+}
+#charScreen #charModRow.hidden { display: none !important; }
+#startScreen .lobby-util {
+  position: absolute;
+  right: 0;
+  top: 50%;
+  transform: translateY(-50%);
+}
+.util-pill.install-pill {
+  border-color: rgba(56, 189, 248, 0.48);
+  color: #bae6fd;
+}
+.util-pill.install-pill.hidden { display: none !important; }
+
+/* 대원 선택 화면 하단: 좌(스토리/서바이벌 영구 성장 바 or 침투 공정 규칙) · 우(출격 CTA) */
+#charScreen .scr-foot.char-foot {
+  width: 100%;
+  max-width: 1180px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.char-prog-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.char-prog-bar.hidden,
+.char-fair-bar.hidden { display: none !important; }
+.cp-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 12px;
+  border-radius: 10px;
+  background: rgba(13, 22, 38, 0.9);
+  border: 1px solid rgba(148, 163, 184, 0.3);
+  color: #e2e8f0;
+  font: 700 12px var(--f-ui);
+  cursor: pointer;
+  transition: transform 0.14s, border-color 0.14s, background 0.14s;
+}
+.cp-btn b { color: #fde047; font-weight: 800; }
+.cp-btn:hover {
+  transform: translateY(-2px);
+  border-color: rgba(250, 204, 21, 0.65);
+  background: rgba(22, 34, 58, 0.96);
+}
+.char-fair-bar {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 13px;
+  border-radius: 999px;
+  background: rgba(16, 185, 129, 0.12);
+  border: 1px solid rgba(52, 211, 153, 0.42);
+  color: #6ee7b7;
+  font: 700 11.5px var(--f-ui);
+}
+.char-foot-cta {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-left: auto;
+}
+
+/* 침투 작전 대원 선택: 공개된 AI 랜덤 지원 대원 슬롯 + 1회 무료 다시 뽑기 버튼 */
+#charScreen #teamRow .tslot.random-live {
+  border: 1.5px solid rgba(192, 132, 252, 0.62) !important;
+  background: linear-gradient(135deg, rgba(46, 16, 101, 0.45), rgba(15, 23, 42, 0.94)) !important;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  cursor: pointer;
+}
+#charScreen #teamRow .tslot.random-live .rl-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+#charScreen #teamRow .tslot.random-live .rl-reroll {
+  flex-shrink: 0;
+  padding: 5px 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(56, 189, 248, 0.8);
+  background: linear-gradient(135deg, rgba(14, 116, 144, 0.65), rgba(30, 58, 138, 0.72));
+  color: #e0f2fe;
+  font: 800 11px var(--f-ui);
+  cursor: pointer;
+  white-space: nowrap;
+  transition: transform 0.12s, box-shadow 0.14s, background 0.14s;
+}
+#charScreen #teamRow .tslot.random-live .rl-reroll:hover {
+  background: rgba(14, 165, 233, 0.75);
+  box-shadow: 0 0 14px rgba(56, 189, 248, 0.45);
+  transform: translateY(-1px);
+}
+#charScreen #teamRow .tslot.random-live .rl-reroll.used {
+  border-color: rgba(148, 163, 184, 0.3);
+  background: rgba(30, 41, 59, 0.7);
+  color: #94a3b8;
+  cursor: default;
+  box-shadow: none;
+  transform: none;
+}
+
+@media (max-height: 480px) {
+  .cp-btn { padding: 4px 8px; font-size: 10px; }
+  .char-fair-bar { padding: 4px 9px; font-size: 9.5px; }
+  #charScreen #teamRow .tslot.random-live .rl-reroll { padding: 3px 7px; font-size: 9.5px; }
+}
+
 </style>
 </head>
 <body>
@@ -3678,7 +3809,8 @@
 
       <div class="lobby-util">
         <button type="button" class="util-pill" id="topAchBtn" title="업적 목록"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="6"/><path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11"/></svg><span id="topAchCount">0/14</span></button>
-        <div id="medalBadge" title="훈장 상점 열기"><span>🎖</span><span id="pcMedals">0</span></div>
+        <button type="button" class="util-pill install-pill hidden" id="topInstallBtn" title="앱으로 설치"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg><span>앱 설치</span></button>
+        <div id="medalBadge" class="hidden" title="훈장 상점 열기"><span>🎖</span><span id="pcMedals">0</span></div>
         <div class="mute-spacer"></div>
       </div>
     </header>
@@ -3856,9 +3988,17 @@
       </div>
     </div>
 
-    <div class="scr-foot">
-      <button class="startbtn ghost" id="charNext">⚙ 전장·난이도 설정</button>
-      <button class="startbtn play-mini" id="charQuickPlay">▶ 이 스쿼드로 바로 출격</button>
+    <div class="scr-foot char-foot">
+      <div class="char-prog-bar" id="charProgBar">
+        <button type="button" class="cp-btn" id="charRankBtn">⭐ <span id="charRankTxt">계급표</span></button>
+        <button type="button" class="cp-btn" id="charMetaBtn">🛍 훈장 상점 <b id="charMetaMedals">0</b></button>
+        <button type="button" class="cp-btn" id="charTrophyBtn">🏆 전리품 <b id="charTrophyCnt">0/4</b></button>
+      </div>
+      <div class="char-fair-bar hidden" id="charFairBar">⚖ 침투 작전 공정 규칙 · 영구 강화 미적용 · 매 런 초기화</div>
+      <div class="char-foot-cta">
+        <button class="startbtn ghost" id="charNext">⚙ 전장·난이도 설정</button>
+        <button class="startbtn play-mini" id="charQuickPlay">▶ 이 스쿼드로 바로 출격</button>
+      </div>
     </div>
   </div>
 
@@ -20419,11 +20559,32 @@ function updateCharMedals(msg) {
 // 2인 편성: 카드를 누르면 지금 켜진 슬롯(주 대원 / 교대 대원)에 들어간다.
 // 다른 슬롯에 있던 대원을 고르면 두 슬롯이 맞바뀐다.
 let teamSlot = 'main';
+// 침투 작전 대원 선택 화면 사전 추첨 상태 (대원 선택 화면에서 AI 랜덤 파트너 즉시 공개 + 1회 무료 다시 뽑기!)
+let rogueDraft = { partner: -1, rerolls: 1 };
+function ensureRogueDraft(forceNew) {
+  if (forceNew || !CHARS[rogueDraft.partner] || rogueDraft.partner === selChar) {
+    const exclude = forceNew ? -1 : rogueDraft.partner;
+    rogueDraft.partner = roguePickRandomPartner(selChar, exclude, false);
+    if (forceNew) rogueDraft.rerolls = 1;
+  }
+}
+function rerollRogueDraft() {
+  if (selMode !== 'rogue' || (rogueDraft.rerolls | 0) <= 0) return;
+  rogueDraft.partner = roguePickRandomPartner(selChar, rogueDraft.partner, false);
+  rogueDraft.rerolls = 0;
+  S.power();
+  buildCards();
+  ultDemoSet(rogueDraft.partner);
+}
+
 function assignTeam(i) {
-  // 침투 작전: 주 대원 1명만 선택 (파트너는 출격 시 랜덤 배정)
+  // 침투 작전: 주 대원 1명만 선택 (우연히 랜덤 AI 파트너와 겹치면 리롤 소모 없이 자동 교체)
   if (selMode === 'rogue') {
     selChar = i;
     teamSlot = 'main';
+    if (rogueDraft.partner === selChar) {
+      rogueDraft.partner = roguePickRandomPartner(selChar, rogueDraft.partner, false);
+    }
     commitSave();
     return;
   }
@@ -20439,6 +20600,24 @@ function assignTeam(i) {
   save.partner = teamPartner();
   commitSave();
 }
+function syncCharProgBar() {
+  const isRogueMode = selMode === 'rogue';
+  const pb = document.getElementById('charProgBar');
+  const fb = document.getElementById('charFairBar');
+  const mr = document.getElementById('charModRow');
+  if (pb) pb.classList.toggle('hidden', isRogueMode);
+  if (fb) fb.classList.toggle('hidden', !isRogueMode);
+  if (mr) mr.classList.toggle('hidden', isRogueMode);
+  if (!isRogueMode) {
+    const r = rankInfo();
+    const rt = document.getElementById('charRankTxt');
+    const mm = document.getElementById('charMetaMedals');
+    const tc = document.getElementById('charTrophyCnt');
+    if (rt) rt.textContent = 'Lv.' + (r.idx + 1) + ' ' + r.name + ' · 계급표';
+    if (mm) mm.textContent = String(save.medals | 0);
+    if (tc) tc.textContent = save.mods.length + '/' + EVOLUTIONS.length;
+  }
+}
 function buildTeamRow() {
   const box = document.getElementById('teamRow');
   box.innerHTML = '';
@@ -20448,23 +20627,46 @@ function buildTeamRow() {
   const qp = document.getElementById('charQuickPlay');
   if (ct) ct.textContent = isRogueMode ? '침투 작전 · 주 대원 선택' : (selMode === 'survival' ? '서바이벌 · 2인 스쿼드 편성' : '스토리 작전 · 2인 스쿼드 편성');
   if (cs) cs.textContent = isRogueMode
-    ? '주 대원 1명만 선택하세요 · 동료는 출격 시 🎲 랜덤 합류 (⚖ 영구 강화 미적용 · 매 런 초기화)'
+    ? '주 대원을 고르고, 랜덤 배정된 AI 지원 대원을 확인하세요 (출격 전 1회 무료 다시 뽑기 가능)'
     : '주 대원 · AI 교대 대원 2인을 조합하세요 (전투 중 I 키로 실시간 교대)';
-  if (qp) qp.textContent = isRogueMode ? '▶ 침투 작전 개시 (랜덤 동료 합류)' : '▶ 이 스쿼드로 바로 출격';
+  if (qp) qp.textContent = isRogueMode ? '▶ 이 조합으로 침투 개시' : '▶ 이 스쿼드로 바로 출격';
+  syncCharProgBar();
 
   if (isRogueMode) {
     teamSlot = 'main';
+    ensureRogueDraft(false);
+    const rp = rogueDraft.partner;
+    const rc = CHARS[rp] || CHARS[1];
+    const isTrial = save.chars.indexOf(rp) < 0;
+
     const b1 = document.createElement('button');
     b1.className = 'tslot on';
     b1.innerHTML = '<img alt="" src="' + (PORTRAIT_SRC[CHARS[selChar].name] || '') + '"><span><small>① 주 대원</small><b>' + CHARS[selChar].name + '</b><small>▼ 아래 카드를 눌러 변경</small></span>';
-    b1.addEventListener('click', () => { S.init(); S.pickup(); ultDemoSet(selChar); });
+    b1.addEventListener('click', () => { S.init(); S.pickup(); updateCharInspector(selChar); ultDemoSet(selChar); });
     box.appendChild(b1);
 
     const s = document.createElement('span'); s.className = 'tswap'; s.textContent = '⇄'; box.appendChild(s);
 
     const b2 = document.createElement('div');
-    b2.className = 'tslot random-locked';
-    b2.innerHTML = '<div class="rand-emblem">🎲</div><span><small>② 침투 작전 전용</small><b>랜덤 지원 대원</b><small>출격 시 5명 중 자동 배정 · 1회 무료 재배정</small></span>';
+    b2.className = 'tslot random-live';
+    b2.title = '클릭해 AI 랜덤 지원 대원 필살기·스펙 미리보기';
+    const canRr = (rogueDraft.rerolls | 0) > 0;
+    b2.innerHTML =
+      '<div class="rl-left">'
+      + '<img alt="" src="' + (PORTRAIT_SRC[rc.name] || '') + '">'
+      + '<span><small>② 🎲 AI 랜덤 지원' + (isTrial ? ' · <b style="color:#fde047;">임시 체험</b>' : '') + '</small>'
+      + '<b>' + rc.name + ' <small style="color:#7dd3fc;">' + rc.role + '</small></b>'
+      + '<small>클릭해 스펙·필살기 미리보기</small></span>'
+      + '</div>'
+      + '<button type="button" class="rl-reroll' + (canRr ? '' : ' used') + '" id="charRerollBtn">'
+      + (canRr ? '🔄 다시 뽑기 (1회)' : '✔ 확정 (0/1)')
+      + '</button>';
+    b2.addEventListener('click', ev => {
+      if (ev.target && ev.target.id === 'charRerollBtn') return;
+      S.init(); S.pickup(); updateCharInspector(rp); ultDemoSet(rp);
+    });
+    const rr = b2.querySelector('#charRerollBtn');
+    if (rr && canRr) rr.addEventListener('click', ev => { ev.stopPropagation(); S.init(); rerollRogueDraft(); });
     box.appendChild(b2);
     return;
   }
@@ -20542,14 +20744,10 @@ function updateCharInspector(ci) {
   const c = CHARS[ci] || CHARS[0];
   const sb = document.getElementById('synergyBox');
   if (sb) {
-    if (selMode === 'rogue') {
-      sb.innerHTML = '<span class="syn-name">🎲 랜덤 지원 & 공정 규칙</span>'
-        + '<span class="syn-desc">출격 시 미해금 포함 랜덤 동료 합류 · 영구 강화 미적용(매 런 초기화)</span>';
-    } else {
-      const syn = getSquadSynergy(selChar, teamPartner());
-      sb.innerHTML = '<span class="syn-name">' + syn.icon + ' 스쿼드 시너지 · ' + syn.name + '</span>'
-        + '<span class="syn-desc">' + syn.desc + '</span>';
-    }
+    const pt = selMode === 'rogue' ? rogueDraft.partner : teamPartner();
+    const syn = getSquadSynergy(selChar, pt);
+    sb.innerHTML = '<span class="syn-name">' + syn.icon + (selMode === 'rogue' ? ' 랜덤 조합 시너지 · ' : ' 스쿼드 시너지 · ') + syn.name + '</span>'
+      + '<span class="syn-desc">' + syn.desc + '</span>';
   }
   const stBox = document.getElementById('charStatsBox');
   if (stBox) {
@@ -22059,10 +22257,15 @@ function paintModeScenes() {
 
 function refreshResumeBtn() {
   const rb = document.getElementById('resumeRunBtn');
+  if (!rb) return;
   const r = save.run;
-  if (!(r && STAGES[r.stage] && DIFF[r.diff] && CHARS[r.char])) { rb.classList.add('hidden'); return; }
+  // 스토리 작전 탭이 선택되어 있을 때만 스토리 이어하기 바를 표시 (모드별 맥락 분리)
+  if (!(selMode === 'campaign' && r && STAGES[r.stage] && DIFF[r.diff] && CHARS[r.char])) {
+    rb.classList.add('hidden');
+    return;
+  }
   rb.classList.remove('hidden');
-  rb.innerHTML = '▶ 이어하기 — STAGE ' + (r.stage + 1) + ' ' + STAGES[r.stage].name
+  rb.innerHTML = '▶ 스토리 이어하기 — STAGE ' + (r.stage + 1) + ' ' + STAGES[r.stage].name
     + ' · ' + DIFF[r.diff].label + ' · ' + CHARS[r.char].name + ' · $' + (r.money | 0);
 }
 
@@ -22102,15 +22305,19 @@ function refreshDailyCard() {
 }
 
 // ── 영구 강화 화면 ─────────────────────────────────────────────
-function openMeta() {
+let metaReturnEl = null;
+function openMeta(retEl) {
+  metaReturnEl = retEl || elStart;
   buildMetaDOM();
-  elStart.classList.add('hidden');
+  hideMenus();
   elMeta.classList.remove('hidden');
 }
 function closeMeta() {
   elMeta.classList.add('hidden');
-  elStart.classList.remove('hidden');
-  refreshMenuInfo();
+  const dst = metaReturnEl || elStart;
+  dst.classList.remove('hidden');
+  if (dst === elCharScr) { buildCards(); updateCharMedals(); }
+  else refreshMenuInfo();
 }
 
 function openAchModal() {
@@ -22134,9 +22341,11 @@ document.getElementById('achModal').addEventListener('click', e => {
 });
 
 // ── 계급표 화면 — 티어 사다리 + XP 내역 ────────────────────────
-function openRank() {
+let rankReturnEl = null;
+function openRank(retEl) {
+  rankReturnEl = retEl || elStart;
   buildRankDOM();
-  elStart.classList.add('hidden');
+  hideMenus();
   elRank.classList.remove('hidden');
   requestAnimationFrame(() => {
     const cur = document.querySelector('#rankLadder .rk-cur');
@@ -22145,7 +22354,9 @@ function openRank() {
 }
 function closeRank() {
   elRank.classList.add('hidden');
-  elStart.classList.remove('hidden');
+  const dst = rankReturnEl || elStart;
+  dst.classList.remove('hidden');
+  if (dst === elCharScr) syncCharProgBar();
 }
 function buildRankDOM() {
   const r = rankInfo();
@@ -22322,6 +22533,10 @@ function rogueRunValid(r) {
   return !!(r && typeof r === 'object' && Number.isInteger(r.seed) && DIFF[r.diff] && CHARS[r.char]
     && Number.isInteger(r.act) && r.act >= 0 && r.act < ROGUE.acts);
 }
+// 최소 1구역 이상 클리어(done >= 1)한 침투 런만 이어하기로 강제 점프 (0/15는 새 런처럼 대원 선택 허용!)
+function rogueResumable(r) {
+  return rogueRunValid(r) && (r.done | 0) > 0;
+}
 
 // ── 지도 생성 — 시드 하나로 3막 전체가 결정된다 (Math.random 은 건드리지 않는다) ──
 function rogueGenMap(seed) {
@@ -22474,10 +22689,12 @@ function startRogue(dk, seed, dailyKey) {
   player.lives = 1 + rogueRevives(dk);     // 목숨 = 1 + 부활 횟수
   if (diff.bonusNades) player.nades = Math.min(9, player.nades + diff.bonusNades);
   rg = rogueNew(Number.isInteger(seed) ? seed : ((Date.now() ^ Math.floor(ORIG_RANDOM() * 4294967296)) >>> 0) | 0);
-  // 🎲 침투 작전 전용: 매 런 랜덤 동료 대원 배정(미해금 체험 포함) + 1막 출격 전 1회 무료 재배정
-  player.partner = roguePickRandomPartner(selChar, -1, !!dailyKey, rg.seed);
-  rg.partnerRerolls = 1;
+  // 🎲 침투 작전 전용: 대원 선택 화면에서 사전 추첨/리롤한 랜덤 AI 파트너 그대로 승계 (직접 호출 시 새로 추첨)
+  const useDraft = !dailyKey && CHARS[rogueDraft.partner] && rogueDraft.partner !== selChar;
+  player.partner = useDraft ? rogueDraft.partner : roguePickRandomPartner(selChar, -1, !!dailyKey, rg.seed);
+  rg.partnerRerolls = useDraft ? (rogueDraft.rerolls | 0) : 1;
   rg.partnerTrial = save.chars.indexOf(player.partner) < 0;
+  rogueDraft = { partner: -1, rerolls: 1 }; // 다음 새 런을 위해 초기화
   // ⚖ 침투 작전 공정 리셋: 훈장 상점 영구 강화·전리품 미적용, 랜덤 파트너 스쿼드 시너지만 적용!
   applyMetaStart(true);
   rogueRec().runs++;
@@ -23502,7 +23719,7 @@ function refreshRogueCard() {
   const el = document.getElementById('mcRecRogue');
   if (!el) return;
   const r = save.rogueRun, rec = rogueRec();
-  el.innerHTML = rogueRunValid(r)
+  el.innerHTML = rogueResumable(r)
     ? '<span style="color:#fde047;font-weight:800;">▶ 이어하기 ' + (r.done | 0) + '/' + rogueTotal() + '</span>'
     : (rec.best | 0) > 0
       ? '최고 <b>' + rec.best + '/' + rogueTotal() + '</b>' + ((rec.wins | 0) > 0 ? ' · ' + rec.wins + '승' : '')
@@ -23944,6 +24161,7 @@ function selectLobbyMode(m) {
     const el = document.getElementById(map[k]);
     if (el) el.classList.toggle('active', k === m);
   });
+  refreshResumeBtn();
   syncLobbyLaunch();
 }
 function syncLobbyLaunch() {
@@ -23961,12 +24179,12 @@ function syncLobbyLaunch() {
   if (!lbl || !sub) return;
   if (selMode === 'rogue') {
     const r = save.rogueRun;
-    if (rogueRunValid(r)) {
+    if (rogueResumable(r)) {
       lbl.textContent = '침투 이어하기';
       sub.textContent = '진행 ' + (r.done | 0) + '/' + rogueTotal() + '구역 · 지도 열기';
     } else {
       lbl.textContent = '대원 선택';
-      sub.textContent = '침투 작전 · 주 대원 1명 선택 (파트너 랜덤)';
+      sub.textContent = '침투 작전 · 주 대원 선택 + AI 랜덤 추첨';
     }
   } else if (selMode === 'survival') {
     lbl.textContent = '대원 선택';
@@ -23980,7 +24198,7 @@ function launchCurrentMode(dk) {
   const useDk = dk || selDiff || 'normal';
   S.init(); S.deploySfx();
   if (selMode === 'rogue') {
-    if (rogueRunValid(save.rogueRun)) { resumeRogue(); return; }
+    if (rogueResumable(save.rogueRun)) { resumeRogue(); return; }
     startRogue(useDk);
   } else if (selMode === 'daily') {
     startGame('normal', true, true);
@@ -23990,7 +24208,7 @@ function launchCurrentMode(dk) {
 }
 function proceedFromLobby() {
   S.init(); S.uiClick();
-  if (selMode === 'rogue' && rogueRunValid(save.rogueRun)) {
+  if (selMode === 'rogue' && rogueResumable(save.rogueRun)) {
     launchCurrentMode();
     return;
   }
@@ -24073,6 +24291,7 @@ function updateDeploySummary() {
 }
 function openCharScreen() {
   teamSlot = 'main';
+  if (selMode === 'rogue') ensureRogueDraft(true);
   buildCards();
   updateCharMedals();
   showMenu(elCharScr);
@@ -24128,6 +24347,10 @@ document.getElementById('charNext').addEventListener('click', () => {
   openDeployScreen();
 });
 document.getElementById('charQuickPlay').addEventListener('click', () => launchCurrentMode());
+document.getElementById('charRankBtn')?.addEventListener('click', () => { S.init(); S.uiClick(); openRank(elCharScr); });
+document.getElementById('charMetaBtn')?.addEventListener('click', () => { S.init(); S.uiClick(); openMeta(elCharScr); });
+document.getElementById('charTrophyBtn')?.addEventListener('click', () => { S.init(); S.uiClick(); openModDetail(EVOLUTIONS[0].to); });
+document.getElementById('topInstallBtn')?.addEventListener('click', () => document.getElementById('installBtn')?.click());
 document.getElementById('deployBack').addEventListener('click', () => { S.uiClick(); showMenu(elStart); });
 document.getElementById('deployGoBtn').addEventListener('click', () => launchCurrentMode());
 document.getElementById('kgToggle').addEventListener('click', () => {
@@ -24169,6 +24392,8 @@ document.getElementById('retryBtn').addEventListener('click', quitToMenu);
   const isFile = location.protocol === 'file:';
   function sync() {
     btn.classList.toggle('hidden', standalone());
+    const topBtn = document.getElementById('topInstallBtn');
+    if (topBtn) topBtn.classList.toggle('hidden', standalone());
     const sub = document.getElementById('installSub');
     if (sub) sub.innerHTML = installEvt ? '지금 바로 설치 · <b>오프라인 플레이</b>' : '홈 화면에 설치 · <b>오프라인 플레이</b>';
   }
