@@ -5755,6 +5755,14 @@ const ECFG = {
   magma:    { w: 22, h: 33, hp: 118, pts: 310, coin: 32 },            // Stage 5 화산: 용암 중화기병 (지면 용암 충격파)
   valkyrie: { w: 18, h: 28, hp: 78,  pts: 300, coin: 30, fly: true }, // Stage 6 항모: 발키리 강하병 (선회 + 유도 마이크로 미사일)
   void:     { w: 18, h: 30, hp: 96,  pts: 340, coin: 36, fly: true }, // Stage 7 궤도: 보이드 처형자 (위상 점멸 + 4방향 십자탄)
+  // ── 스테이지별 고유 확장 캐릭터 7종 (맵당 고유 적 2종 체계) ──
+  hunter:   { w: 16, h: 30, hp: 50,  pts: 195, coin: 20 },            // Stage 1 정글: 정글 사냥꾼 (도약 돌격 + 근거리 2연 산탄)
+  scorpion: { w: 24, h: 16, hp: 62,  pts: 230, coin: 22 },            // Stage 2 사막: 전갈 스커미셔 (4족 고속 질주 + 독침 2연사)
+  yeti:     { w: 24, h: 34, hp: 112, pts: 280, coin: 28 },            // Stage 3 설원: 프로스트 브루트 (중장갑 돌진 + 얼음 쇄빙 3갈래)
+  phantom:  { w: 15, h: 29, hp: 66,  pts: 270, coin: 26 },            // Stage 4 요새: 나이트 클로커 (은신 접근 + 레이저 3점사·백스텝)
+  imp:      { w: 18, h: 16, hp: 54,  pts: 240, coin: 22, fly: true }, // Stage 5 화산: 마그마 파이어볼 드론 (파도 비행 + 용암탄 폭격)
+  corsair:  { w: 18, h: 28, hp: 72,  pts: 285, coin: 28, fly: true }, // Stage 6 항모: 스카이 랜서 (고속 스트레이핑 돌진 + 3연 빔탄)
+  sentinel: { w: 20, h: 26, hp: 92,  pts: 330, coin: 34, fly: true }, // Stage 7 궤도: 보이드 오벨리스크 (조준 예고 + 고속 관통 빔 2연사)
 };
 const DIMS = {
   foot:  { w: 16, h: 32, spd: 1.8,  jump: -8.4 },
@@ -5846,36 +5854,36 @@ function vskinOf(m, si) { const a = VSKIN[m] || VSKIN.mech; return a[si] || a[0]
 // ═══════════════════════════════════════════════════════════════
 const STAGES = [
   { name: 'JUNGLE', len: 3300, intensity: 0.85, enemyHpMul: 1.0, ultUses: 2, theme: 'jungle',
-    roster: ['grunt', 'grunt', 'gunner', 'dog', 'venom'],
+    roster: ['grunt', 'gunner', 'dog', 'hunter', 'venom', 'hunter', 'venom'],
     pal: { a: '#1d3a2c', b: '#2f5238', c: '#5e6b38', far: '#3a5240', mid: '#1d2e1a',
       gTop: '#6a5226', gBody: '#473418', gDot: '#7d5e2c', plat: '#6b4f24', platTop: '#8f6f38' } },
   // sandstorm: 주기적 모래폭풍 — 시야 저하 + 바람이 플레이어를 민다
   { name: 'DESERT', len: 3500, intensity: 1.02, enemyHpMul: 1.12, ultUses: 3, theme: 'desert', sandstorm: true,
-    roster: ['grunt', 'gunner', 'heavy', 'rocket', 'sniper', 'pyro'],
+    roster: ['grunt', 'rocket', 'sniper', 'heavy', 'scorpion', 'pyro', 'scorpion', 'pyro'],
     pal: { a: '#3c2a30', b: '#9c5536', c: '#e0a85a', far: '#a06a3c', mid: '#6e4524',
       gTop: '#d6ab5e', gBody: '#a87e3e', gDot: '#ecc986', plat: '#a07a40', platTop: '#cda058' } },
   { name: 'SNOWFIELD', len: 3700, intensity: 1.15, enemyHpMul: 1.22, ultUses: 3, theme: 'snow', slip: true,
-    roster: ['gunner', 'shield', 'dog', 'sniper', 'heavy', 'cryo'],
+    roster: ['gunner', 'shield', 'dog', 'sniper', 'yeti', 'cryo', 'yeti', 'cryo'],
     pal: { a: '#20304a', b: '#4a6a8a', c: '#cfe0ea', far: '#8aa4bc', mid: '#5a7690',
       gTop: '#e8f0f6', gBody: '#aebfcf', gDot: '#f6fbff', plat: '#7d93a8', platTop: '#c8d8e4' } },
   // blackout: 주기적 정전 — 플레이어 주변만 보인다 (보스전 중엔 미발동)
   { name: 'NIGHT FORTRESS', len: 3900, intensity: 1.28, enemyHpMul: 1.32, ultUses: 4, theme: 'night', blackout: true,
-    roster: ['gunner', 'heavy', 'rocket', 'ninja', 'drone', 'turret', 'tesla'],
+    roster: ['gunner', 'ninja', 'drone', 'rocket', 'phantom', 'tesla', 'phantom', 'tesla'],
     pal: { a: '#0a0e22', b: '#172046', c: '#39345a', far: '#1a2240', mid: '#0a0d1c',
       gTop: '#3e3e4a', gBody: '#26262e', gDot: '#56565f', plat: '#33333d', platTop: '#54545f' } },
   { name: 'VOLCANO CORE', len: 4100, intensity: 1.42, enemyHpMul: 1.45, ultUses: 4, theme: 'volcano', geyser: true,
-    roster: ['flamer', 'shield', 'rocket', 'bomber', 'mortar', 'heavy', 'magma'],
+    roster: ['flamer', 'bomber', 'mortar', 'shield', 'imp', 'magma', 'imp', 'magma'],
     pal: { a: '#1a0c10', b: '#4a1a14', c: '#8a3a1e', far: '#3a1712', mid: '#241010',
       gTop: '#5a3a30', gBody: '#33201c', gDot: '#7a4a3a', plat: '#4c2e26', platTop: '#6e453a' } },
   { name: 'SKY CARRIER', len: 4300, intensity: 1.58, enemyHpMul: 1.6, ultUses: 4, theme: 'sky', windy: true, movp: true,
-    roster: ['jet', 'drone', 'gunner', 'ninja', 'rocket', 'sniper', 'shield', 'valkyrie'],
+    roster: ['jet', 'drone', 'shield', 'sniper', 'corsair', 'valkyrie', 'corsair', 'valkyrie'],
     pal: { a: '#3a6ea8', b: '#6aa8d8', c: '#a8d8f0', far: '#cfe8f8', mid: '#8ab8d8',
       gTop: '#8a94a2', gBody: '#5c6672', gDot: '#a2acb8', plat: '#6a7480', platTop: '#98a2ae' } },
   // 비행 전용 스테이지 — 지상 발판이 거의 없고 적의 대부분이 비행체
   // gravMul: 저중력 0.65 — 점프가 높아지고 낙하가 느려져 조작 감각이 바뀐다
   { name: 'ORBITAL RUN', len: 4600, intensity: 1.7, enemyHpMul: 1.7, ultUses: 4, theme: 'sky',
     windy: true, movp: true, airStage: true, gravMul: 0.65,
-    roster: ['jet', 'drone', 'jet', 'drone', 'sniper', 'ninja', 'void'],
+    roster: ['jet', 'drone', 'sentinel', 'void', 'sentinel', 'void'],
     pal: { a: '#101a3a', b: '#23386e', c: '#4a6ea8', far: '#5c7ab0', mid: '#1c2a52',
       gTop: '#4a5470', gBody: '#2a3350', gDot: '#6a76a0', plat: '#3c4666', platTop: '#6c78a0' } },
 ];
@@ -7455,6 +7463,7 @@ function startStage(i) {
   // 교대 대원의 무기 스프라이트도 미리 굽는다 — 첫 교대 순간의 프레임 끊김 방지
   if (player && player.partner >= 0) player.inv.forEach(w => spritesFor(player.partner, w));
   stageIndex = i; stage = rogue ? rogueStage(i) : STAGES[i];
+  prebakeStageEnemies(i);
   if (!survival && !rogue) snapshotRun();
   cam = 0; camMax = 0; stageTime = 0; spawnTimer = 70;
   arena = null; arenaClearT = 0; arenaBanner = 0;
@@ -11065,6 +11074,167 @@ function updateEnemy(e, T) {
       }
       break;
     }
+    case 'hunter': {
+      // ①-B 정글 마체테 사냥꾼: 빠른 추격 + 기습 도약 + 근중거리 2발 산탄
+      if (dist > 90) { e.x += e.face * 1.48 * T; e.walkFrame += 0.32 * T; }
+      else if (dist < 48) { e.x -= e.face * 0.7 * T; e.walkFrame += 0.2 * T; }
+      e.st += T;
+      if (e.onGroundE && e.st > 72 && dist < 190 && dist > 60) {
+        e.vy = -5.8; e.st = 0;
+        fx.dust(e.x + e.w / 2, GROUND_Y, -e.face * 1.0, -0.6);
+      }
+      e.fireCd -= T;
+      if (e.fireCd <= 0 && dist < 210 && e.x > cam - 10 && e.x < cam + W + 10) {
+        const mx = e.x + (e.face > 0 ? e.w : 0), my = e.y + 12;
+        const base = Math.atan2((p.y + p.h * 0.45) - my, pcx - mx);
+        [-0.12, 0.12].forEach(off => {
+          const a = base + off, spd = 4.2 * diff.eBulletSpd;
+          ebullets.push({ x: mx, y: my, vx: Math.cos(a) * spd, vy: Math.sin(a) * spd, life: 85, dmgP: 8, col: '#fde047', r: 3.0 });
+        });
+        for (let i = 0; i < 4; i++) particles.push(spark(mx, my, '#facc15'));
+        S.shoot('shotgun', mx);
+        e.fireCd = rnd(88, 130) * diff.eFire;
+      }
+      break;
+    }
+    case 'scorpion': {
+      // ②-B 사막 기계 전갈: 고속 질주 + 꼬리 독침 사선 2연사
+      if (dist > 130) { e.x += e.face * 1.55 * T; e.walkFrame += 0.36 * T; }
+      else if (dist < 62) { e.x -= e.face * 1.15 * T; e.walkFrame += 0.28 * T; }
+      e.fireCd -= T;
+      if (e.fireCd <= 0 && dist < 290 && e.x > cam - 10 && e.x < cam + W + 10) {
+        const mx = e.x + e.w / 2 - e.face * 4, my = e.y - 2;
+        const base = Math.atan2((p.y + p.h * 0.42) - my, pcx - mx);
+        [0, 1].forEach(k => {
+          const a = base + (k ? -0.14 : 0.05), spd = (4.3 + k * 0.6) * diff.eBulletSpd;
+          ebullets.push({ x: mx, y: my, vx: Math.cos(a) * spd, vy: Math.sin(a) * spd, life: 115, dmgP: 9, col: '#f59e0b', r: 3.4 });
+        });
+        for (let i = 0; i < 4; i++) particles.push(spark(mx, my, '#fbbf24'));
+        S.shoot('gun', mx);
+        e.fireCd = rnd(95, 138) * diff.eFire;
+      }
+      break;
+    }
+    case 'yeti': {
+      // ③-B 설원 프로스트 브루트: 중장갑 압박 전진 + 지면 강타 얼음 파편 3갈래
+      if (dist > 115 && e.aim <= 0) { e.x += e.face * 0.62 * T; e.walkFrame += 0.14 * T; }
+      if (e.aim > 0) {
+        e.aim -= T;
+        if (tick % 4 === 0) particles.push(spark(ecx + e.face * 8, e.y + e.h - 4, '#bae6fd'));
+        if (e.aim <= 0) {
+          const sx = ecx + e.face * 10, sy = e.y + e.h - 6;
+          [-0.55, -0.25, -0.05].forEach((vy0, k) => {
+            const spd = (3.4 + k * 0.55) * diff.eBulletSpd;
+            ebullets.push({ x: sx, y: sy, vx: e.face * spd, vy: vy0 * spd, g: GRAVITY * 0.35, life: 105, dmgP: 11, col: '#7dd3fc', r: 4.2, slow: true });
+          });
+          addShake(2.2);
+          fx.shock(sx, sy, 26, '#bae6fd', 1.6);
+          S.boom(false, sx);
+          e.fireCd = rnd(125, 175) * diff.eFire;
+        }
+      } else {
+        e.fireCd -= T;
+        if (e.fireCd <= 0 && dist < 245 && e.x > cam - 10 && e.x < cam + W + 10) {
+          e.aim = 26;
+          S.warn();
+        }
+      }
+      break;
+    }
+    case 'phantom': {
+      // ④-B 나이트 클로킹 어쌔신: 반투명 은신 접근 → 실체화 레이저 3점사 + 백스텝
+      e.cloak = (e.burst <= 0 && e.fireCd > 18);
+      if (e.burst > 0) {
+        e.st -= T;
+        if (e.st <= 0) {
+          const mx = e.x + (e.face > 0 ? e.w : 0), my = e.y + 11;
+          const a = Math.atan2((p.y + p.h * 0.45) - my, pcx - mx);
+          const spd = 5.4 * diff.eBulletSpd;
+          ebullets.push({ x: mx, y: my, vx: Math.cos(a) * spd, vy: Math.sin(a) * spd, life: 105, dmgP: 8, col: '#4ade80', r: 2.8 });
+          S.shoot('laser', mx);
+          e.burst--; e.st = 7;
+          if (e.burst === 0) {
+            e.x = clamp(e.x - e.face * 26, cam + 12, cam + W - e.w - 12);
+            fx.shock(e.x + e.w / 2, e.y + e.h / 2, 16, '#4ade80', 1.2);
+            e.fireCd = rnd(110, 155) * diff.eFire;
+          }
+        }
+      } else {
+        const mvSpd = e.cloak ? 1.65 : 0.85;
+        if (dist > 135) { e.x += e.face * mvSpd * T; e.walkFrame += 0.3 * T; }
+        else if (dist < 70) { e.x -= e.face * 1.1 * T; e.walkFrame += 0.25 * T; }
+        e.fireCd -= T;
+        if (e.fireCd <= 0 && dist < 270 && e.x > cam - 10 && e.x < cam + W + 10) {
+          e.burst = 3; e.st = 0; e.cloak = false;
+        }
+      }
+      break;
+    }
+    case 'imp': {
+      // ⑤-B 화산 마그마 비행 드론: 파도 비행하며 상공에서 용암 화염탄 폭격
+      const desiredX = pcx + Math.sin(tick * 0.03 + e.seed) * 95;
+      e.x += clamp((desiredX - ecx) * 0.025, -1.5, 1.5) * T;
+      e.y = clamp(e.baseY + Math.sin(tick * 0.075 + e.seed) * 18, 28, GROUND_Y - 58);
+      e.fireCd -= T;
+      if (e.fireCd <= 0 && dist < 290 && e.x > cam - 10 && e.x < cam + W + 20) {
+        const mx = e.x + e.w / 2, my = e.y + e.h;
+        ebullets.push({
+          x: mx, y: my, vx: clamp((pcx - mx) * 0.025, -2.4, 2.4), vy: 1.2, g: GRAVITY * 0.45,
+          life: 120, lob: true, r: 4.2, blastR: 22, pDmg: 10, col: '#ff6a2b',
+        });
+        for (let i = 0; i < 4; i++) particles.push(spark(mx, my, '#fb923c'));
+        S.shoot('flame', mx);
+        e.fireCd = rnd(105, 148) * diff.eFire;
+      }
+      break;
+    }
+    case 'corsair': {
+      // ⑥-B 항모 스카이 랜서: 고속 좌우 스트레이핑 돌진 + 3연발 시안 빔탄
+      e.st += T;
+      const dir = Math.cos(e.st * 0.024 + e.seed) >= 0 ? 1 : -1;
+      e.x = clamp(e.x + dir * 2.05 * T, cam + 14, cam + W - e.w - 14);
+      e.y = clamp(e.baseY + Math.sin(tick * 0.065 + e.seed) * 14, 26, GROUND_Y - 58);
+      e.fireCd -= T;
+      if (e.fireCd <= 0 && dist < 330 && e.x > cam - 10 && e.x < cam + W + 20) {
+        const mx = e.x + e.w / 2, my = e.y + e.h * 0.55;
+        const base = Math.atan2((p.y + p.h * 0.45) - my, pcx - mx);
+        [-0.14, 0, 0.14].forEach(off => {
+          const a = base + off, spd = 4.5 * diff.eBulletSpd;
+          ebullets.push({ x: mx, y: my, vx: Math.cos(a) * spd, vy: Math.sin(a) * spd, life: 115, dmgP: 9, col: '#38bdf8', r: 3.1 });
+        });
+        S.shoot('laser', mx);
+        e.fireCd = rnd(115, 160) * diff.eFire;
+      }
+      break;
+    }
+    case 'sentinel': {
+      // ⑦-B 궤도 보이드 오벨리스크: 부유 정지 + 조준 텔레그래프 → 초고속 보이드 관통탄 2연사
+      e.y = clamp(e.baseY + Math.sin(tick * 0.045 + e.seed) * 10, 32, GROUND_Y - 68);
+      if (e.aim > 0) {
+        e.aim -= T;
+        if (tick % 3 === 0) particles.push(spark(ecx, e.y + e.h * 0.45, '#e879f9'));
+        if (e.aim <= 0) {
+          const mx = ecx, my = e.y + e.h * 0.45;
+          const a = Math.atan2((p.y + p.h * 0.45) - my, pcx - mx);
+          [0, 1].forEach(k => {
+            const spd = (5.8 + k * 1.1) * diff.eBulletSpd;
+            ebullets.push({ x: mx, y: my, vx: Math.cos(a) * spd, vy: Math.sin(a) * spd, life: 135, dmgP: 11, col: '#e879f9', r: 3.8 });
+          });
+          addDynLight(mx, my, 44, '232,121,249', 12);
+          S.shoot('rail', mx);
+          e.fireCd = rnd(130, 180) * diff.eFire;
+        }
+      } else {
+        if (dist > 200) e.x += e.face * 0.75 * T;
+        else if (dist < 110) e.x -= e.face * 0.55 * T;
+        e.fireCd -= T;
+        if (e.fireCd <= 0 && dist < 360 && e.x > cam - 10 && e.x < cam + W + 20) {
+          e.aim = 30;
+          S.warn();
+        }
+      }
+      break;
+    }
   }
 
   // 중력 적용 유닛의 착지 처리 (경사로 + 평지)
@@ -11884,6 +12054,167 @@ function fireBossSignature(b, enraged) {
         for (let i = 0; i < n; i++) {
           const a = (i / n) * TAU + tick * 0.01;
           ebullets.push({ x: cx, y: cy, vx: Math.cos(a) * 2.7 * diff.eBulletSpd, vy: Math.sin(a) * 2.7 * diff.eBulletSpd, life: 160, dmgP: 9, col: '#c084fc', r: 4.0 });
+        }
+      }
+      break;
+    }
+    case 'hunter': {
+      // ①-B 정글 마체테 사냥꾼: 빠른 추격 + 기습 도약 + 근중거리 2발 산탄
+      if (dist > 90) { e.x += e.face * 1.48 * T; e.walkFrame += 0.32 * T; }
+      else if (dist < 48) { e.x -= e.face * 0.7 * T; e.walkFrame += 0.2 * T; }
+      e.st += T;
+      if (e.onGroundE && e.st > 72 && dist < 190 && dist > 60) {
+        e.vy = -5.8; e.st = 0;
+        fx.dust(e.x + e.w / 2, GROUND_Y, -e.face * 1.0, -0.6);
+      }
+      e.fireCd -= T;
+      if (e.fireCd <= 0 && dist < 210 && e.x > cam - 10 && e.x < cam + W + 10) {
+        const mx = e.x + (e.face > 0 ? e.w : 0), my = e.y + 12;
+        const base = Math.atan2((p.y + p.h * 0.45) - my, pcx - mx);
+        [-0.12, 0.12].forEach(off => {
+          const a = base + off, spd = 4.2 * diff.eBulletSpd;
+          ebullets.push({ x: mx, y: my, vx: Math.cos(a) * spd, vy: Math.sin(a) * spd, life: 85, dmgP: 8, col: '#fde047', r: 3.0 });
+        });
+        for (let i = 0; i < 4; i++) particles.push(spark(mx, my, '#facc15'));
+        S.shoot('shotgun', mx);
+        e.fireCd = rnd(88, 130) * diff.eFire;
+      }
+      break;
+    }
+    case 'scorpion': {
+      // ②-B 사막 기계 전갈: 고속 질주 + 꼬리 독침 사선 2연사
+      if (dist > 130) { e.x += e.face * 1.55 * T; e.walkFrame += 0.36 * T; }
+      else if (dist < 62) { e.x -= e.face * 1.15 * T; e.walkFrame += 0.28 * T; }
+      e.fireCd -= T;
+      if (e.fireCd <= 0 && dist < 290 && e.x > cam - 10 && e.x < cam + W + 10) {
+        const mx = e.x + e.w / 2 - e.face * 4, my = e.y - 2;
+        const base = Math.atan2((p.y + p.h * 0.42) - my, pcx - mx);
+        [0, 1].forEach(k => {
+          const a = base + (k ? -0.14 : 0.05), spd = (4.3 + k * 0.6) * diff.eBulletSpd;
+          ebullets.push({ x: mx, y: my, vx: Math.cos(a) * spd, vy: Math.sin(a) * spd, life: 115, dmgP: 9, col: '#f59e0b', r: 3.4 });
+        });
+        for (let i = 0; i < 4; i++) particles.push(spark(mx, my, '#fbbf24'));
+        S.shoot('gun', mx);
+        e.fireCd = rnd(95, 138) * diff.eFire;
+      }
+      break;
+    }
+    case 'yeti': {
+      // ③-B 설원 프로스트 브루트: 중장갑 압박 전진 + 지면 강타 얼음 파편 3갈래
+      if (dist > 115 && e.aim <= 0) { e.x += e.face * 0.62 * T; e.walkFrame += 0.14 * T; }
+      if (e.aim > 0) {
+        e.aim -= T;
+        if (tick % 4 === 0) particles.push(spark(ecx + e.face * 8, e.y + e.h - 4, '#bae6fd'));
+        if (e.aim <= 0) {
+          const sx = ecx + e.face * 10, sy = e.y + e.h - 6;
+          [-0.55, -0.25, -0.05].forEach((vy0, k) => {
+            const spd = (3.4 + k * 0.55) * diff.eBulletSpd;
+            ebullets.push({ x: sx, y: sy, vx: e.face * spd, vy: vy0 * spd, g: GRAVITY * 0.35, life: 105, dmgP: 11, col: '#7dd3fc', r: 4.2, slow: true });
+          });
+          addShake(2.2);
+          fx.shock(sx, sy, 26, '#bae6fd', 1.6);
+          S.boom(false, sx);
+          e.fireCd = rnd(125, 175) * diff.eFire;
+        }
+      } else {
+        e.fireCd -= T;
+        if (e.fireCd <= 0 && dist < 245 && e.x > cam - 10 && e.x < cam + W + 10) {
+          e.aim = 26;
+          S.warn();
+        }
+      }
+      break;
+    }
+    case 'phantom': {
+      // ④-B 나이트 클로킹 어쌔신: 반투명 은신 접근 → 실체화 레이저 3점사 + 백스텝
+      e.cloak = (e.burst <= 0 && e.fireCd > 18);
+      if (e.burst > 0) {
+        e.st -= T;
+        if (e.st <= 0) {
+          const mx = e.x + (e.face > 0 ? e.w : 0), my = e.y + 11;
+          const a = Math.atan2((p.y + p.h * 0.45) - my, pcx - mx);
+          const spd = 5.4 * diff.eBulletSpd;
+          ebullets.push({ x: mx, y: my, vx: Math.cos(a) * spd, vy: Math.sin(a) * spd, life: 105, dmgP: 8, col: '#4ade80', r: 2.8 });
+          S.shoot('laser', mx);
+          e.burst--; e.st = 7;
+          if (e.burst === 0) {
+            e.x = clamp(e.x - e.face * 26, cam + 12, cam + W - e.w - 12);
+            fx.shock(e.x + e.w / 2, e.y + e.h / 2, 16, '#4ade80', 1.2);
+            e.fireCd = rnd(110, 155) * diff.eFire;
+          }
+        }
+      } else {
+        const mvSpd = e.cloak ? 1.65 : 0.85;
+        if (dist > 135) { e.x += e.face * mvSpd * T; e.walkFrame += 0.3 * T; }
+        else if (dist < 70) { e.x -= e.face * 1.1 * T; e.walkFrame += 0.25 * T; }
+        e.fireCd -= T;
+        if (e.fireCd <= 0 && dist < 270 && e.x > cam - 10 && e.x < cam + W + 10) {
+          e.burst = 3; e.st = 0; e.cloak = false;
+        }
+      }
+      break;
+    }
+    case 'imp': {
+      // ⑤-B 화산 마그마 비행 드론: 파도 비행하며 상공에서 용암 화염탄 폭격
+      const desiredX = pcx + Math.sin(tick * 0.03 + e.seed) * 95;
+      e.x += clamp((desiredX - ecx) * 0.025, -1.5, 1.5) * T;
+      e.y = clamp(e.baseY + Math.sin(tick * 0.075 + e.seed) * 18, 28, GROUND_Y - 58);
+      e.fireCd -= T;
+      if (e.fireCd <= 0 && dist < 290 && e.x > cam - 10 && e.x < cam + W + 20) {
+        const mx = e.x + e.w / 2, my = e.y + e.h;
+        ebullets.push({
+          x: mx, y: my, vx: clamp((pcx - mx) * 0.025, -2.4, 2.4), vy: 1.2, g: GRAVITY * 0.45,
+          life: 120, lob: true, r: 4.2, blastR: 22, pDmg: 10, col: '#ff6a2b',
+        });
+        for (let i = 0; i < 4; i++) particles.push(spark(mx, my, '#fb923c'));
+        S.shoot('flame', mx);
+        e.fireCd = rnd(105, 148) * diff.eFire;
+      }
+      break;
+    }
+    case 'corsair': {
+      // ⑥-B 항모 스카이 랜서: 고속 좌우 스트레이핑 돌진 + 3연발 시안 빔탄
+      e.st += T;
+      const dir = Math.cos(e.st * 0.024 + e.seed) >= 0 ? 1 : -1;
+      e.x = clamp(e.x + dir * 2.05 * T, cam + 14, cam + W - e.w - 14);
+      e.y = clamp(e.baseY + Math.sin(tick * 0.065 + e.seed) * 14, 26, GROUND_Y - 58);
+      e.fireCd -= T;
+      if (e.fireCd <= 0 && dist < 330 && e.x > cam - 10 && e.x < cam + W + 20) {
+        const mx = e.x + e.w / 2, my = e.y + e.h * 0.55;
+        const base = Math.atan2((p.y + p.h * 0.45) - my, pcx - mx);
+        [-0.14, 0, 0.14].forEach(off => {
+          const a = base + off, spd = 4.5 * diff.eBulletSpd;
+          ebullets.push({ x: mx, y: my, vx: Math.cos(a) * spd, vy: Math.sin(a) * spd, life: 115, dmgP: 9, col: '#38bdf8', r: 3.1 });
+        });
+        S.shoot('laser', mx);
+        e.fireCd = rnd(115, 160) * diff.eFire;
+      }
+      break;
+    }
+    case 'sentinel': {
+      // ⑦-B 궤도 보이드 오벨리스크: 부유 정지 + 조준 텔레그래프 → 초고속 보이드 관통탄 2연사
+      e.y = clamp(e.baseY + Math.sin(tick * 0.045 + e.seed) * 10, 32, GROUND_Y - 68);
+      if (e.aim > 0) {
+        e.aim -= T;
+        if (tick % 3 === 0) particles.push(spark(ecx, e.y + e.h * 0.45, '#e879f9'));
+        if (e.aim <= 0) {
+          const mx = ecx, my = e.y + e.h * 0.45;
+          const a = Math.atan2((p.y + p.h * 0.45) - my, pcx - mx);
+          [0, 1].forEach(k => {
+            const spd = (5.8 + k * 1.1) * diff.eBulletSpd;
+            ebullets.push({ x: mx, y: my, vx: Math.cos(a) * spd, vy: Math.sin(a) * spd, life: 135, dmgP: 11, col: '#e879f9', r: 3.8 });
+          });
+          addDynLight(mx, my, 44, '232,121,249', 12);
+          S.shoot('rail', mx);
+          e.fireCd = rnd(130, 180) * diff.eFire;
+        }
+      } else {
+        if (dist > 200) e.x += e.face * 0.75 * T;
+        else if (dist < 110) e.x -= e.face * 0.55 * T;
+        e.fireCd -= T;
+        if (e.fireCd <= 0 && dist < 360 && e.x > cam - 10 && e.x < cam + W + 20) {
+          e.aim = 30;
+          S.warn();
         }
       }
       break;
@@ -16529,6 +16860,75 @@ function drawHeadgear(cc, C, s, HW, HH, pal, P) {
       cc.fillRect(-HW / 2 - 3.2 * s, HH * 0.16, 3.0 * s, 1.6 * s);
       cc.fillRect(-HW / 2 - 5.2 * s + P.hair * 0.5 * s, HH * 0.32, 3.0 * s, 1.4 * s);
       break;
+    // ── 맵 진영별 전용 군모·헬멧 6종 ──
+    case 'boonie':                                                                               // ① 정글 부니햇 (넓은 챙 + 위장 잎사귀)
+      cc.fillStyle = g; dome(3.8 * s, 0.8 * s);
+      cc.fillStyle = gd; _rr(cc, -HW / 2 - 3.0 * s, top + 0.1 * s, HW + 6.4 * s, 1.8 * s, 0.7 * s); cc.fill();
+      cc.fillStyle = gl; cc.fillRect(-HW * 0.32, top - 2.6 * s, HW * 0.46, 0.9 * s);
+      cc.fillStyle = ac; cc.fillRect(-HW / 2 - 0.6 * s, top - 1.1 * s, HW + 1.2 * s, 1.0 * s);   // 위장 밴드
+      cc.fillStyle = '#84cc16'; cc.fillRect(-HW * 0.42, top - 2.4 * s, 2.2 * s, 1.4 * s);        // 정글 잎
+      cc.fillStyle = '#4d7c0f'; cc.fillRect(HW * 0.14, top - 2.2 * s, 1.8 * s, 1.2 * s);
+      break;
+    case 'turban':                                                                               // ② 사막 셰마그 터번 + 방풍 고글
+      cc.fillStyle = g; dome(4.6 * s, 1.3 * s);
+      cc.fillStyle = g; _rr(cc, -HW / 2 - 1.2 * s, top - 0.6 * s, HW + 2.4 * s, HH * 0.55, 1.0 * s); cc.fill();
+      cc.fillStyle = gd; cc.fillRect(-HW / 2 - 1.4 * s, HH * 0.08, HW + 2.6 * s, HH * 0.42);     // 얼굴 하단 스카프
+      cc.fillStyle = g; cc.fillRect(-HW / 2 - 3.2 * s, HH * 0.1, 2.6 * s, HH * 0.55);            // 뒤 목천
+      cc.fillStyle = ac; cc.fillRect(-HW / 2 - 1.0 * s, top - 1.2 * s, HW + 2.0 * s, 1.1 * s);   // 황금 아갈 끈
+      cc.fillStyle = '#1e293b'; _rr(cc, -HW * 0.18, -HH * 0.24, HW * 0.86, 2.4 * s, 0.6 * s); cc.fill();
+      cc.fillStyle = '#f59e0b'; _rr(cc, HW * 0.04, -HH * 0.20, HW * 0.54, 1.5 * s, 0.4 * s); cc.fill(); // 방풍 고글
+      break;
+    case 'ushanka':                                                                              // ③ 설원 방한 털모자 + 고글
+      cc.fillStyle = g; dome(4.8 * s, 1.2 * s);
+      cc.fillStyle = '#f1f5f9'; _rr(cc, -HW / 2 - 1.4 * s, top - 0.8 * s, HW + 2.8 * s, 2.8 * s, 1.0 * s); cc.fill(); // 흰 털 테두리
+      cc.fillStyle = '#cbd5e1'; cc.fillRect(-HW / 2 - 2.0 * s, -HH * 0.15, 2.4 * s, HH * 0.68);  // 귀덮개
+      cc.fillStyle = '#0f172a'; _rr(cc, -HW * 0.12, -HH * 0.24, HW * 0.82, 2.2 * s, 0.6 * s); cc.fill();
+      cc.fillStyle = '#38bdf8'; _rr(cc, HW * 0.06, -HH * 0.20, HW * 0.52, 1.3 * s, 0.4 * s); cc.fill(); // 방한 시안 고글
+      cc.fillStyle = ac; cc.fillRect(-0.8 * s, top - 2.4 * s, 1.8 * s, 1.2 * s);
+      break;
+    case 'nvg': {                                                                                // ④ 야간 요새 3안 야시경(NVG) 전술 헬멧
+      const hg = cc.createLinearGradient(-HW * 0.5, top - 4 * s, HW * 0.5, top + HH);
+      hg.addColorStop(0, gl); hg.addColorStop(0.5, g); hg.addColorStop(1, gd);
+      cc.fillStyle = hg; dome(5.0 * s, 1.3 * s);
+      _rr(cc, -HW / 2 - 1.2 * s, top - 0.4 * s, HW + 2.4 * s, HH + 0.6 * s, 1.2 * s); cc.fill();
+      cc.fillStyle = '#090d16'; _rr(cc, HW * 0.08, -HH * 0.30, HW * 0.72, 3.2 * s, 0.6 * s); cc.fill(); // NVG 하우징
+      cc.fillStyle = '#4ade80';                                                                  // 3안 네온 그린 야시경 렌즈
+      cc.beginPath(); cc.arc(HW * 0.34, -HH * 0.14, 1.15 * s, 0, TAU); cc.fill();
+      cc.beginPath(); cc.arc(HW * 0.58, -HH * 0.14, 1.15 * s, 0, TAU); cc.fill();
+      cc.beginPath(); cc.arc(HW * 0.46, -HH * 0.28, 0.9 * s, 0, TAU); cc.fill();
+      cc.fillStyle = '#ffffff'; cc.fillRect(HW * 0.30, -HH * 0.18, 0.5 * s, 0.5 * s); cc.fillRect(HW * 0.54, -HH * 0.18, 0.5 * s, 0.5 * s);
+      break;
+    }
+    case 'horned': {                                                                             // ⑤ 화산 내열 뿔 장갑 헬멧
+      const hg = cc.createLinearGradient(-HW * 0.5, top - 4 * s, HW * 0.5, top + HH);
+      hg.addColorStop(0, gl); hg.addColorStop(0.45, g); hg.addColorStop(1, gd);
+      cc.fillStyle = hg; dome(5.0 * s, 1.3 * s);
+      _rr(cc, -HW / 2 - 1.3 * s, top - 0.4 * s, HW + 2.6 * s, HH + 0.8 * s, 1.2 * s); cc.fill();
+      // 쌍뿔(용암 팁)
+      cc.fillStyle = '#1c1210';
+      cc.beginPath(); cc.moveTo(-HW * 0.36, top - 1.0 * s); cc.lineTo(-HW * 0.68, top - 5.6 * s); cc.lineTo(-HW * 0.08, top - 2.6 * s); cc.closePath(); cc.fill();
+      cc.beginPath(); cc.moveTo(HW * 0.26, top - 1.2 * s); cc.lineTo(HW * 0.58, top - 5.2 * s); cc.lineTo(HW * 0.04, top - 2.6 * s); cc.closePath(); cc.fill();
+      cc.fillStyle = '#fb923c'; cc.fillRect(-HW * 0.62, top - 5.2 * s, 1.2 * s, 1.4 * s); cc.fillRect(HW * 0.44, top - 4.8 * s, 1.2 * s, 1.4 * s);
+      // T자 용암 슬릿 바이저
+      cc.fillStyle = '#0c0808'; _rr(cc, -HW * 0.14, -HH * 0.24, HW * 0.84, 2.4 * s, 0.5 * s); cc.fill();
+      cc.fillStyle = '#ff6a2b'; _rr(cc, -HW * 0.06, -HH * 0.17, HW * 0.72, 1.1 * s, 0.4 * s); cc.fill();
+      cc.fillStyle = '#fde047'; cc.fillRect(HW * 0.12, -HH * 0.15, HW * 0.36, 0.45 * s);
+      break;
+    }
+    case 'astro': {                                                                              // ⑥ 궤도·보이드 우주 기밀 돔 헬멧
+      const hg = cc.createLinearGradient(-HW * 0.5, top - 4 * s, HW * 0.5, top + HH);
+      hg.addColorStop(0, gl); hg.addColorStop(0.5, g); hg.addColorStop(1, gd);
+      cc.fillStyle = hg; cc.beginPath(); cc.ellipse(0, 0, HW * 0.68, HH * 0.68, 0, 0, TAU); cc.fill();
+      // 대형 곡면 반사 바이저
+      const vg = cc.createLinearGradient(-HW * 0.1, -HH * 0.42, HW * 0.65, HH * 0.32);
+      vg.addColorStop(0, '#f5d0fe'); vg.addColorStop(0.4, ac); vg.addColorStop(1, '#1e1038');
+      cc.fillStyle = vg; cc.beginPath(); cc.ellipse(HW * 0.16, -HH * 0.04, HW * 0.48, HH * 0.44, 0, 0, TAU); cc.fill();
+      cc.fillStyle = 'rgba(255,255,255,.55)'; cc.beginPath(); cc.ellipse(HW * 0.06, -HH * 0.24, HW * 0.22, HH * 0.11, -0.35, 0, TAU); cc.fill();
+      // 통신 안테나
+      cc.fillStyle = '#94a3b8'; cc.fillRect(-HW * 0.52, top - 4.2 * s, 0.9 * s, 4.6 * s);
+      cc.fillStyle = ac; cc.beginPath(); cc.arc(-HW * 0.48, top - 4.4 * s, 1.1 * s, 0, TAU); cc.fill();
+      break;
+    }
     default: break;
   }
 }
@@ -17321,7 +17721,7 @@ function drawRig(cc, C, P, gunOv) {
   cc.translate(SPR_OX + hx, SPR_OY - hy);
   cc.rotate(-hA);
   const HW = L.headW, HH = L.headH;
-  const fullHelm = C.head === 'visor' || C.head === 'gasmask' || C.head === 'ninja' || C.head === 'ghillie' || C.head === 'pilot';
+  const fullHelm = C.head === 'visor' || C.head === 'gasmask' || C.head === 'ninja' || C.head === 'ghillie' || C.head === 'pilot' || C.head === 'nvg' || C.head === 'horned' || C.head === 'astro';
   if (HS) {                                                                                      // 대원: 전용 머리카락·얼굴·모자
     const fs = s * HP.head;                                                                    // 얼굴·모자 세부도 머리 크기를 따라 줄인다
     if (HS.hairBack) HS.hairBack(cc, fs, HW, HH, pal, P);
@@ -17799,10 +18199,45 @@ const ERIG = {
       cc.beginPath(); cc.arc(-TW / 2 - 2.6 * s, -TL * 0.5, 4.4 * s, 0, TAU); cc.stroke();
       cc.fillStyle = '#f5d0fe'; cc.beginPath(); cc.arc(-TW / 2 - 2.6 * s, -TL * 0.5, 1.4 * s, 0, TAU); cc.fill();
     }) },
+  // ══ 스테이지별 고유 확장 캐릭터 리그 4종 (+ 4족 scorpion + 기계 imp/sentinel) ══
+  hunter: { bodyScale: 0.95, head: 'boonie', gun: 'shotgun', tufts: true,
+    pal: epal({ suit: '#3d582c', suitDk: '#243618', suitLt: '#5c8242', boot: '#1c2612', gear: '#4a3a22', accent: '#facc15', helm: '#3a5226', glove: '#263618' }),
+    backProps: (cc, s, pal, J) => {                                          // 정글 마체테 + 위장 망토 숄
+      const a = 2.45;
+      seg(cc, J.hipX - 2.4 * s, J.hipY + 2.4 * s, a, 14 * s, 2.0 * s, '#94a3b8');
+      seg(cc, J.hipX - 2.4 * s, J.hipY + 2.4 * s, a, 14 * s, 0.7 * s, '#f8fafc');
+      seg(cc, J.hipX - 2.4 * s, J.hipY + 2.4 * s, a + Math.PI, 3.2 * s, 1.5 * s, '#573a18');
+    } },
+  yeti: { bodyScale: 1.16, bulk: true, head: 'ushanka', gun: 'none',
+    pal: epal({ suit: '#dce8f2', suitDk: '#9eb6cc', suitLt: '#f8fbff', boot: '#3b5168', gear: '#54728c', accent: '#38bdf8', helm: '#b8cde0', glove: '#7dd3fc' }),
+    backProps: (cc, s, pal, J) => torsoLocal(cc, J, (TW, TL) => {             // 빙하 쐐기 어깨 장갑
+      cc.fillStyle = '#7dd3fc';
+      cc.beginPath(); cc.moveTo(-TW * 0.3, -TL); cc.lineTo(-TW * 0.55, -TL - 5.2 * s); cc.lineTo(0, -TL - 1.2 * s); cc.closePath(); cc.fill();
+      cc.fillStyle = '#e0f2fe';
+      cc.beginPath(); cc.moveTo(0, -TL - 0.8 * s); cc.lineTo(TW * 0.25, -TL - 4.4 * s); cc.lineTo(TW * 0.4, -TL); cc.closePath(); cc.fill();
+    }),
+    frontProps: (cc, s, pal, J) => {                                         // 대형 얼음 파쇄 건틀릿
+      ell(cc, J.fHand[0] + 1.0 * s, J.fHand[1], 3.4 * s, 3.0 * s, '#38bdf8');
+      ell(cc, J.fHand[0] + 1.6 * s, J.fHand[1] + 0.8 * s, 1.6 * s, 1.2 * s, '#e0f2fe');
+    } },
+  phantom: { bodyScale: 0.92, head: 'nvg', gun: 'smg', noVest: true,
+    pal: epal({ suit: '#181e2e', suitDk: '#0c101a', suitLt: '#2e3a54', boot: '#0a0d14', gear: '#1e293b', accent: '#4ade80', helm: '#141a28', glove: '#0f172a' }),
+    backProps: (cc, s, pal, J) => torsoLocal(cc, J, (TW, TL) => {             // 스텔스 클로킹 핀 & 에너지 배터리
+      _rr(cc, -TW / 2 - 3.6 * s, -TL + 1 * s, 3.4 * s, TL * 0.78, 0.8 * s); cc.fillStyle = '#0f172a'; cc.fill();
+      _rr(cc, -TW / 2 - 2.8 * s, -TL + 2.2 * s, 1.6 * s, TL * 0.5, 0.4 * s); cc.fillStyle = '#4ade80'; cc.fill();
+    }) },
+  corsair: { bodyScale: 0.92, head: 'pilot', gun: 'laser', anims: ['fly'],
+    pal: epal({ suit: '#3a5678', suitDk: '#20324a', suitLt: '#6892be', boot: '#162436', gear: '#475569', accent: '#38bdf8', helm: '#e2e8f0', glove: '#1e293b' }),
+    backProps: (cc, s, pal, J) => torsoLocal(cc, J, (TW, TL) => {             // 함대 고속 스윕윙 터빈 날개
+      cc.fillStyle = '#cbd5e1';
+      cc.beginPath(); cc.moveTo(-TW / 2, -TL + 2 * s); cc.lineTo(-TW / 2 - 12 * s, -TL - 5 * s); cc.lineTo(-TW / 2 - 9 * s, -TL + 2 * s); cc.lineTo(-TW / 2, -TL + 5 * s); cc.closePath(); cc.fill();
+      cc.fillStyle = '#38bdf8'; cc.fillRect(-TW / 2 - 10 * s, -TL - 3.2 * s, 5.5 * s, 1.2 * s);
+    }) },
 };
 // 무기 없는 보병은 손을 자연스럽게 내린다
 ERIG.ninja.pose = P => Object.assign(P, { gun: false, fUpper: P.fUpper > 1 ? 0.55 : P.fUpper, fFore: P.fUpper > 1 ? -0.9 : P.fFore, bUpper: -0.55, bFore: -0.6 });
 ERIG.shield.pose = P => Object.assign(P, { gun: false, fUpper: 0.9, fFore: -0.5 });
+ERIG.yeti.pose = P => Object.assign(P, { gun: false, fUpper: 0.72, fFore: -0.55, bUpper: -0.35, bFore: -0.45 });
 
 
 // ── 4족 리그: 군견(dog) · 자폭견(bomber) — 같은 굽기 파이프라인 ──
@@ -17818,11 +18253,23 @@ function drawQuad(cc, C, P) {
     rblob(cc, an[0] + 0.5, an[1], 2.8, 1.5, 0, front ? pal.boot : pal.bootDk);
   };
   leg(-6.2, Math.PI, false); leg(4.8, 0, false);                                    // 뒤쪽 다리 2
-  seg(cc, -8.6, by + 4.2, -2.3 + Math.sin(t) * 0.35, 5.2, 1.7, pal.suitDk);         // 꼬리
-  seg(cc, -8.6, by + 4.2, -2.3 + Math.sin(t) * 0.35, 5.2, 0.6, pal.suit);
+  if (C.stinger) {                                                                  // 사막 기계 전갈: 마디진 독침 꼬리
+    const sw = Math.sin(t) * 0.16;
+    const t1 = segS(cc, -7.8, by + 4.4, -2.5 + sw, 6.2, 2.3, pal.suit, pal.suitLt, pal.suitDk);
+    const t2 = segS(cc, t1[0], t1[1], -0.45 + sw, 6.6, 2.0, pal.suit, pal.suitLt, pal.suitDk);
+    const t3 = segS(cc, t2[0], t2[1], 1.05 + sw, 5.4, 1.6, pal.accent, '#fef08a', pal.suitDk);
+    ell(cc, t3[0] + 1.2, t3[1] - 0.4, 1.8, 1.1, '#f59e0b');
+  } else {
+    seg(cc, -8.6, by + 4.2, -2.3 + Math.sin(t) * 0.35, 5.2, 1.7, pal.suitDk);       // 꼬리
+    seg(cc, -8.6, by + 4.2, -2.3 + Math.sin(t) * 0.35, 5.2, 0.6, pal.suit);
+  }
   ell(cc, -1, by + 3.4, 8.6, 3.5, pal.suit);                                        // 몸통
   ell(cc, -1.4, by + 4.8, 6.6, 1.5, pal.suitLt);                                    // 등 하이라이트
   ell(cc, -0.6, by + 1.6, 7.0, 1.6, pal.suitDk);                                    // 배 그림자
+  if (C.stinger) {                                                                  // 전갈 앞 집게발
+    segS(cc, 6.4, by + 3.2, 1.15, 5.4, 2.1, pal.suitLt, '#fde68a', pal.suitDk);
+    blob(cc, 11.4, by + 1.4, 3.6, 2.4, pal.accent);
+  }
   if (C.pack) {                                                                     // 자폭견: 폭탄 팩 + 퓨즈
     blob(cc, -2.2, by + 5.2, 7.4, 3.8, '#a83030'); blob(cc, -2.2, by + 8.2, 7.4, 0.8, '#d04848');
     blob(cc, -2.2, by + 5.2, 7.4, 0.9, '#701c1c'); blob(cc, -5.2, by + 5.2, 0.9, 3.8, '#3a3a3a'); blob(cc, 0.8, by + 5.2, 0.9, 3.8, '#3a3a3a');
@@ -17833,11 +18280,11 @@ function drawQuad(cc, C, P) {
   blob(cc, 5.4, by + 4.6, 2.8, 0.8, pal.accent);
   ell(cc, 8.2, by + 5.2, 3.7, 3.1, pal.suit);                                       // 머리
   ell(cc, 7.6, by + 6.4, 2.4, 1.2, pal.suitLt);
-  rblob(cc, 5.8, by + 8.2, 1.9, 3.0, 0.55, pal.suitDk);                             // 귀
+  if (!C.stinger) rblob(cc, 5.8, by + 8.2, 1.9, 3.0, 0.55, pal.suitDk);             // 귀
   blob(cc, 11.4, by + 3.0, 4.2, 2.8, pal.suitDk);                                   // 주둥이
   blob(cc, 11.6, by + 3.0, 3.0, 0.7, '#f0f0f0');                                    // 이빨
   blob(cc, 12.8, by + 5.6, 1.4, 1.2, '#111');                                       // 코
-  blob(cc, 9.0, by + 6.0, 1.7, 1.4, '#ff3a2a');                                     // 눈(붉은 안광)
+  blob(cc, 9.0, by + 6.0, 1.7, 1.4, C.eyeCol || '#ff3a2a');                         // 눈(안광)
   return [0, 0];
 }
 function bakeQuadFrame(C, P) {
@@ -17848,43 +18295,85 @@ function bakeQuadFrame(C, P) {
   return { cv, wh: whiteSil(cv), mx: SPR_OX, my: SPR_OY };
 }
 
-// ── 기계 유닛 리그 (HD 2D): 호버 드론(drone) · 고정 포탑(turret) ──
-function drawMechUnit(cc, type, f) {
-  if (type === 'drone') {
-    blob(cc, -4.5, 2.2, 1.2, 2.2, '#334155'); blob(cc, 4.5, 2.2, 1.2, 2.2, '#334155');
-    blob(cc, -5.5, 2.2, 4.2, 1.0, '#1e293b'); blob(cc, 3.5, 2.2, 4.2, 1.0, '#1e293b');
+// ── 기계 유닛 리그 (HD 2D): 호버 드론(drone) · 고정 포탑(turret) · 마그마 구체(imp) · 궤도 오벨리스크(sentinel) ──
+function drawMechUnit(cc, type, f, thPal) {
+  if (type === 'imp') {
+    // 화산 마그마 비행 드론: 흑요석 외피 + 용암 발광 코어 + 쌍뿔 핀
+    const mg = cc.createRadialGradient(SPR_OX - 1, SPR_OY - 9, 1.5, SPR_OX, SPR_OY - 8, 7.8);
+    mg.addColorStop(0, '#fef08a'); mg.addColorStop(0.45, '#f97316'); mg.addColorStop(0.8, '#7c2d12'); mg.addColorStop(1, '#1c1210');
+    cc.fillStyle = mg; cc.beginPath(); cc.arc(SPR_OX, SPR_OY - 8, 7.2, 0, TAU); cc.fill();
+    // 흑요석 아머 플레이트 & 뿔
+    cc.fillStyle = '#291c18';
+    cc.beginPath(); cc.moveTo(SPR_OX - 6.5, SPR_OY - 11); cc.lineTo(SPR_OX - 9.5, SPR_OY - 16.5); cc.lineTo(SPR_OX - 2.5, SPR_OY - 13.5); cc.closePath(); cc.fill();
+    cc.beginPath(); cc.moveTo(SPR_OX + 5.5, SPR_OY - 11); cc.lineTo(SPR_OX + 8.5, SPR_OY - 16.5); cc.lineTo(SPR_OX + 2.0, SPR_OY - 13.5); cc.closePath(); cc.fill();
+    blob(cc, 2.2, 7.5, 4.2, 2.2, '#0c0808');
+    blob(cc, 2.4, 7.8, 2.8, 1.3, f % 2 ? '#fef08a' : '#fb923c');
+    // 하부 용암 화염
+    cc.fillStyle = f % 2 ? '#fb923c' : '#ef4444';
+    cc.beginPath(); cc.moveTo(SPR_OX - 3.6, SPR_OY - 1.6); cc.lineTo(SPR_OX + 3.6, SPR_OY - 1.6); cc.lineTo(SPR_OX, SPR_OY + 2.4 + (f % 2) * 1.4); cc.closePath(); cc.fill();
+  } else if (type === 'sentinel') {
+    // 궤도 보이드 오벨리스크 가디언: 부유 흑철 크리스탈 + 회전 광륜 링 + 바이올렛 눈
+    const bob = (f % 2 ? -0.7 : 0.7);
+    const og = cc.createLinearGradient(SPR_OX - 7, SPR_OY - 22, SPR_OX + 7, SPR_OY - 2);
+    og.addColorStop(0, '#6d28d9'); og.addColorStop(0.45, '#2e1065'); og.addColorStop(1, '#0f0720');
+    cc.fillStyle = og;
+    cc.beginPath();
+    cc.moveTo(SPR_OX, SPR_OY - 23 + bob);
+    cc.lineTo(SPR_OX + 6.8, SPR_OY - 12 + bob);
+    cc.lineTo(SPR_OX, SPR_OY - 1.5 + bob);
+    cc.lineTo(SPR_OX - 6.8, SPR_OY - 12 + bob);
+    cc.closePath(); cc.fill();
+    // 회전 궤도 광륜 링
+    cc.strokeStyle = '#c084fc'; cc.lineWidth = 1.4;
+    cc.beginPath(); cc.ellipse(SPR_OX, SPR_OY - 12 + bob, 9.6, 3.2, (f * 0.25) - 0.3, 0, TAU); cc.stroke();
+    // 중앙 보이드 옵틱 아이
+    cc.fillStyle = '#090514'; cc.beginPath(); cc.arc(SPR_OX + 1.5, SPR_OY - 12.5 + bob, 3.2, 0, TAU); cc.fill();
+    cc.fillStyle = '#e879f9'; cc.beginPath(); cc.arc(SPR_OX + 1.8, SPR_OY - 12.5 + bob, 2.0, 0, TAU); cc.fill();
+    cc.fillStyle = '#ffffff'; cc.beginPath(); cc.arc(SPR_OX + 1.4, SPR_OY - 13.0 + bob, 0.85, 0, TAU); cc.fill();
+  } else if (type === 'drone') {
+    const mLt = (thPal && thPal.mechLt) || '#94a3b8';
+    const mMid = (thPal && thPal.mechMid) || '#475569';
+    const mDk = (thPal && thPal.mechDk) || '#1e293b';
+    const mAc = (thPal && thPal.accent) || '#38bdf8';
+    const mEye = (thPal && thPal.eye) || '#ef4444';
+    blob(cc, -4.5, 2.2, 1.2, 2.2, mMid); blob(cc, 4.5, 2.2, 1.2, 2.2, mMid);
+    blob(cc, -5.5, 2.2, 4.2, 1.0, mDk); blob(cc, 3.5, 2.2, 4.2, 1.0, mDk);
     // 브러시드 메탈 타원 선체
     const dg = cc.createLinearGradient(SPR_OX, SPR_OY - 10.2, SPR_OX, SPR_OY - 3.2);
-    dg.addColorStop(0, '#94a3b8'); dg.addColorStop(0.35, '#475569'); dg.addColorStop(1, '#1e293b');
+    dg.addColorStop(0, mLt); dg.addColorStop(0.35, mMid); dg.addColorStop(1, mDk);
     cc.fillStyle = dg; cc.beginPath(); cc.ellipse(SPR_OX, SPR_OY - 6.6, 7.4, 3.3, 0, 0, TAU); cc.fill();
     cc.fillStyle = 'rgba(255,255,255,.32)'; cc.beginPath(); cc.ellipse(SPR_OX - 0.8, SPR_OY - 8.2, 4.6, 0.9, -0.06, 0, TAU); cc.fill();
     // 발광 옵틱 센서
     blob(cc, 3.2, 5.4, 4.4, 2.7, '#0f172a');
-    blob(cc, 3.2, 5.8, 3.2, 1.7, '#ef4444');
+    blob(cc, 3.2, 5.8, 3.2, 1.7, mEye);
     blob(cc, 2.6, 6.4, 1.4, 0.7, '#ffffff');
     // 로터 암 & 플라즈마 로터 디스크
-    blob(cc, -8.2, 8.0, 3.4, 1.2, '#475569'); blob(cc, 8.2, 8.0, 3.4, 1.2, '#475569');
+    blob(cc, -8.2, 8.0, 3.4, 1.2, mMid); blob(cc, 8.2, 8.0, 3.4, 1.2, mMid);
     const rw = f % 2 ? 6.2 : 3.6;
-    blob(cc, -8.2, 9.0, rw, 0.85, '#38bdf8'); blob(cc, 8.2, 9.0, rw, 0.85, '#38bdf8');
+    blob(cc, -8.2, 9.0, rw, 0.85, mAc); blob(cc, 8.2, 9.0, rw, 0.85, mAc);
     blob(cc, -8.2, 9.1, rw * 0.6, 0.4, '#e0f2fe'); blob(cc, 8.2, 9.1, rw * 0.6, 0.4, '#e0f2fe');
-    blob(cc, -8.2, 8.8, 1.1, 1.5, '#cbd5e1'); blob(cc, 8.2, 8.8, 1.1, 1.5, '#cbd5e1');
+    blob(cc, -8.2, 8.8, 1.1, 1.5, mLt); blob(cc, 8.2, 8.8, 1.1, 1.5, mLt);
     // 하부 추진 플라즈마
     const tg = cc.createLinearGradient(SPR_OX - 1.2, SPR_OY - 4.4, SPR_OX - 1.2, SPR_OY - 1.6);
     tg.addColorStop(0, '#ffffff'); tg.addColorStop(0.4, f % 2 ? '#fb923c' : '#fde047'); tg.addColorStop(1, 'rgba(239,68,68,0)');
     cc.fillStyle = tg; cc.beginPath(); cc.moveTo(SPR_OX - 2.6, SPR_OY - 4.2); cc.lineTo(SPR_OX + 0.2, SPR_OY - 4.2); cc.lineTo(SPR_OX - 1.2, SPR_OY - 1.4); cc.closePath(); cc.fill();
   } else {
-    // 중장갑 자동 포탑: 금속 그라데이션 포판 + 경사 장갑 몸체 + 발광 옵틱 + 2중 포신
+    // 중장갑 자동 포탑: 맵 진영별 장갑 색상 적용
+    const tLt = (thPal && thPal.turretLt) || '#9a4a44';
+    const tMid = (thPal && thPal.turretMid) || '#5e2c2a';
+    const tDk = (thPal && thPal.turretDk) || '#2a1212';
+    const tEye = (thPal && thPal.eye) || '#ef4444';
     const bg = cc.createLinearGradient(SPR_OX - 10, SPR_OY - 14, SPR_OX + 10, SPR_OY - 2);
-    bg.addColorStop(0, '#9a4a44'); bg.addColorStop(0.4, '#5e2c2a'); bg.addColorStop(1, '#2a1212');
-    blob(cc, 0, 0, 24.4, 2.8, '#1e1214'); blob(cc, 0, 2.2, 24.0, 0.8, '#643a36');
+    bg.addColorStop(0, tLt); bg.addColorStop(0.4, tMid); bg.addColorStop(1, tDk);
+    blob(cc, 0, 0, 24.4, 2.8, tDk); blob(cc, 0, 2.2, 24.0, 0.8, tMid);
     _rr(cc, SPR_OX - 9.6, SPR_OY - 13.8, 19.2, 11.2, 1.8); cc.fillStyle = bg; cc.fill();
     cc.fillStyle = 'rgba(255,255,255,.22)'; cc.fillRect(SPR_OX - 8.6, SPR_OY - 13.2, 17.2, 1.1);
     for (let i = -7; i <= 7; i += 3.5) { cc.fillStyle = '#140a0a'; cc.beginPath(); cc.arc(SPR_OX + i, SPR_OY - 4.2, 0.55, 0, TAU); cc.fill(); }
-    blob(cc, 0, 6.0, 12.2, 3.4, '#241010');
+    blob(cc, 0, 6.0, 12.2, 3.4, tDk);
     for (let k = 0; k < 4; k++) blob(cc, -4.2 + k * 2.8, 6.6, 1.5, 2.2, '#0f0808');
     // 돔 포탑
     const dm = cc.createRadialGradient(SPR_OX - 2.2, SPR_OY - 16.4, 1, SPR_OX, SPR_OY - 14.6, 8.2);
-    dm.addColorStop(0, '#c26a64'); dm.addColorStop(0.55, '#7a3434'); dm.addColorStop(1, '#361414');
+    dm.addColorStop(0, shade(tLt, 0.16)); dm.addColorStop(0.55, tLt); dm.addColorStop(1, tDk);
     cc.fillStyle = dm; cc.beginPath(); cc.ellipse(SPR_OX, SPR_OY - 14.6, 7.8, 4.7, 0, 0, TAU); cc.fill();
     // 브러시드 메탈 포신
     const brg = cc.createLinearGradient(0, SPR_OY - 16.2, 0, SPR_OY - 12.2);
@@ -17893,12 +18382,12 @@ function drawMechUnit(cc, type, f) {
     _rr(cc, SPR_OX + 13.4, SPR_OY - 16.7, 2.4, 4.9, 0.6); cc.fillStyle = '#475569'; cc.fill();
     // 발광 타깃팅 센서
     blob(cc, 2.4, 15.0, 4.4, 2.6, '#0f172a');
-    blob(cc, 2.4, 15.4, 3.3, 1.7, f % 2 ? '#ef4444' : '#fb923c');
+    blob(cc, 2.4, 15.4, 3.3, 1.7, f % 2 ? tEye : '#fb923c');
     blob(cc, 1.6, 16.0, 1.2, 0.7, '#ffffff');
   }
 }
 function bakeMechSprites() {
-  ['drone', 'turret'].forEach(type => {
+  ['drone', 'turret', 'imp', 'sentinel'].forEach(type => {
     const set = { idle: [] };
     for (let f = 0; f < 4; f++) {
       const cv = mkCanvas(SPR_PW, SPR_PH), cc = cv.getContext('2d');
@@ -17910,8 +18399,9 @@ function bakeMechSprites() {
   });
 }
 const QRIG = {
-  dog:    { pal: { suit: '#5a5a62', suitDk: '#3e3e46', suitLt: '#7a7a84', boot: '#2a2a30', gear: '#2a1a12', accent: '#b0b0b8', skin: '#000', skinDk: '#000', hair: '#000' } },
-  bomber: { pack: true, pal: { suit: '#7a4a2a', suitDk: '#56321c', suitLt: '#9a6640', boot: '#2e1a10', gear: '#3a3a3a', accent: '#ff5a3c', skin: '#000', skinDk: '#000', hair: '#000' } },
+  dog:      { pal: { suit: '#5a5a62', suitDk: '#3e3e46', suitLt: '#7a7a84', boot: '#2a2a30', gear: '#2a1a12', accent: '#b0b0b8', skin: '#000', skinDk: '#000', hair: '#000' } },
+  bomber:   { pack: true, pal: { suit: '#7a4a2a', suitDk: '#56321c', suitLt: '#9a6640', boot: '#2e1a10', gear: '#3a3a3a', accent: '#ff5a3c', skin: '#000', skinDk: '#000', hair: '#000' } },
+  scorpion: { stinger: true, eyeCol: '#fbbf24', pal: { suit: '#b4832c', suitDk: '#6e4c14', suitLt: '#e2b24e', boot: '#3a260a', gear: '#4a3210', accent: '#f59e0b', skin: '#000', skinDk: '#000', hair: '#000' } },
 };
 function bakeQuadSprites() {
   for (const t in QRIG) {
@@ -17922,7 +18412,97 @@ function bakeQuadSprites() {
     ESPR[t] = set;
   }
 }
-const ESPR = {};   // ESPR[type][anim] = [frame,...]
+const ESPR = {};   // ESPR[type][anim] = [frame,...] (기본 폴백)
+const ESPR_STAGE = {}; // ESPR_STAGE[stageIdx][type] = 맵 진영별 커스텀 스프라이트 캐시
+
+// ── 7개 맵별 적군 진영(Faction) 비주얼 프리셋: 군복·전용 군모·야수 털색·드론/포탑 장갑 ──
+const STAGE_ENEMY_THEME = [
+  // 0 JUNGLE: 정글 게릴라 군단 (부니햇 + 올리브 카모 + 갈색 정글견 + 올리브 포탑)
+  { head: 'boonie', pal: { suit: '#4a6834', suitDk: '#2e441e', suitLt: '#6e944e', boot: '#1e2a14', gear: '#5a4a2e', accent: '#a3e635', helm: '#3e582a' },
+    dog: { suit: '#785032', suitDk: '#4a2e1a', suitLt: '#a47048', boot: '#2a180c', gear: '#3e582a', accent: '#a3e635', eyeCol: '#facc15' },
+    mech: { mechLt: '#7d9868', mechMid: '#445a36', mechDk: '#1e2c18', turretLt: '#688248', turretMid: '#3f542c', turretDk: '#1c2814', accent: '#a3e635', eye: '#facc15' } },
+  // 1 DESERT: 사막 스콜피온 약탈단 (셰마그 터번·고글 + 사암 군복 + 황토 자칼 + 사암 포탑)
+  { head: 'turban', pal: { suit: '#b48746', suitDk: '#7a5828', suitLt: '#dab068', boot: '#3a2814', gear: '#6e4c24', accent: '#f59e0b', helm: '#c89e5a' },
+    dog: { suit: '#c49852', suitDk: '#8a642c', suitLt: '#e4be7a', boot: '#463014', gear: '#5a3a18', accent: '#f59e0b', eyeCol: '#fb923c' },
+    mech: { mechLt: '#d4b072', mechMid: '#8a6c3a', mechDk: '#3c2c16', turretLt: '#c4964e', turretMid: '#805e2c', turretDk: '#3a2812', accent: '#fbbf24', eye: '#f97316' } },
+  // 2 SNOWFIELD: 극지 프로스트 사단 (털방한모 + 백색·빙하 방한복 + 백색 북극 늑대 + 빙하 포탑)
+  { head: 'ushanka', pal: { suit: '#c8dce8', suitDk: '#7e9cb4', suitLt: '#eef7fc', boot: '#2e445a', gear: '#4e6c86', accent: '#38bdf8', helm: '#96b4cc' },
+    dog: { suit: '#e2eef6', suitDk: '#9eb8cc', suitLt: '#ffffff', boot: '#4a647a', gear: '#38bdf8', accent: '#7dd3fc', eyeCol: '#38bdf8' },
+    mech: { mechLt: '#dbeafe', mechMid: '#7fa4c4', mechDk: '#2c445c', turretLt: '#a8cbe0', turretMid: '#5a7e9e', turretDk: '#22364c', accent: '#38bdf8', eye: '#38bdf8' } },
+  // 3 NIGHT FORTRESS: 나이트 옵스 특수부대 (3안 야시경 NVG + 매트 블랙 + 사이버 하운드 + 스텔스 드론)
+  { head: 'nvg', pal: { suit: '#262e42', suitDk: '#141826', suitLt: '#3e4c6c', boot: '#0c101a', gear: '#1c2436', accent: '#4ade80', helm: '#182030' },
+    dog: { suit: '#2c3242', suitDk: '#141822', suitLt: '#4a556e', boot: '#0c0e14', gear: '#1e293b', accent: '#4ade80', eyeCol: '#4ade80' },
+    mech: { mechLt: '#475569', mechMid: '#1e293b', mechDk: '#090d16', turretLt: '#3f4c66', turretMid: '#1e2638', turretDk: '#0a0e18', accent: '#4ade80', eye: '#4ade80' } },
+  // 4 VOLCANO CORE: 용암 코어 화염교단 (내열 뿔 헬멧 + 흑요석·크림슨 + 용암견 + 용광로 포탑)
+  { head: 'horned', pal: { suit: '#5c221c', suitDk: '#32100c', suitLt: '#8e382c', boot: '#1c0a08', gear: '#3c1814', accent: '#ff6a2b', helm: '#2e1210' },
+    dog: { suit: '#3a1c18', suitDk: '#1c0c0a', suitLt: '#683024', boot: '#140808', gear: '#521e14', accent: '#ff6a2b', eyeCol: '#fb923c' },
+    mech: { mechLt: '#7c3424', mechMid: '#421a14', mechDk: '#1c0a08', turretLt: '#8a3420', turretMid: '#4c1a12', turretDk: '#200a08', accent: '#ff6a2b', eye: '#fde047' } },
+  // 5 SKY CARRIER: 스카이 함대 공수부대 (항공 파일럿 헬멧 + 스틸 블루·실버 + 함대 인터셉터 드론)
+  { head: 'pilot', pal: { suit: '#4a6a8e', suitDk: '#283e5a', suitLt: '#769ec4', boot: '#182638', gear: '#364a64', accent: '#fb923c', helm: '#cbd5e1' },
+    dog: { suit: '#566a82', suitDk: '#304054', suitLt: '#86a0bc', boot: '#1e293b', gear: '#334155', accent: '#38bdf8', eyeCol: '#38bdf8' },
+    mech: { mechLt: '#cbd5e1', mechMid: '#64748b', mechDk: '#1e293b', turretLt: '#94a3b8', turretMid: '#475569', turretDk: '#1e293b', accent: '#38bdf8', eye: '#fb923c' } },
+  // 6 ORBITAL RUN: 보이드 궤도 친위대 (우주 돔 헬멧 + 딥 바이올렛·흑철 + 보이드 드론/포탑)
+  { head: 'astro', pal: { suit: '#3e2666', suitDk: '#221240', suitLt: '#66449e', boot: '#140a28', gear: '#2c1c4c', accent: '#c084fc', helm: '#4c327a' },
+    dog: { suit: '#3c245a', suitDk: '#1e1034', suitLt: '#644092', boot: '#120820', gear: '#2e184c', accent: '#c084fc', eyeCol: '#e879f9' },
+    mech: { mechLt: '#7c5aa8', mechMid: '#3b2060', mechDk: '#160a2a', turretLt: '#6e489e', turretMid: '#381e5c', turretDk: '#140826', accent: '#c084fc', eye: '#e879f9' } },
+];
+
+const STAGE_SHARED_HUMANS = new Set(['grunt', 'gunner', 'heavy', 'rocket', 'sniper', 'shield', 'jet', 'flamer', 'ninja', 'mortar']);
+
+function getStageEnemySpr(type, si) {
+  const idx = clamp(si == null ? stageIndex : si, 0, STAGE_ENEMY_THEME.length - 1);
+  if (!STAGE_SHARED_HUMANS.has(type) && type !== 'dog' && type !== 'bomber' && type !== 'drone' && type !== 'turret') {
+    return ESPR[type];
+  }
+  const bucket = ESPR_STAGE[idx] || (ESPR_STAGE[idx] = {});
+  if (bucket[type]) return bucket[type];
+  const th = STAGE_ENEMY_THEME[idx];
+  if (type === 'drone' || type === 'turret') {
+    const set = { idle: [] };
+    for (let f = 0; f < 4; f++) {
+      const cv = mkCanvas(SPR_PW, SPR_PH), cc = cv.getContext('2d');
+      cc.scale(SPR_S, SPR_S); drawMechUnit(cc, type, f, th.mech); finishSprite(cv);
+      set.idle.push({ cv, wh: whiteSil(cv), mx: SPR_OX, my: SPR_OY });
+    }
+    set.walk = set.idle; set.hurt = [set.idle[0]];
+    return (bucket[type] = set);
+  }
+  if (type === 'dog' || type === 'bomber') {
+    const base = QRIG[type];
+    const C = Object.assign({}, base, {
+      eyeCol: th.dog.eyeCol,
+      pal: Object.assign({}, base.pal, th.dog, type === 'bomber' ? { accent: '#ff5a3c' } : {}),
+    });
+    delete C._pal;
+    const set = { idle: [], walk: [], hurt: [] };
+    for (let i = 0; i < 4; i++) set.idle.push(bakeQuadFrame(C, { ph: i / 4 * TAU, run: false }));
+    for (let i = 0; i < 8; i++) set.walk.push(bakeQuadFrame(C, { ph: i / 8 * TAU, run: true }));
+    set.hurt.push(bakeQuadFrame(C, { ph: Math.PI * 0.5, run: true }));
+    return (bucket[type] = set);
+  }
+  const base = ERIG[type];
+  if (!base) return ESPR[type];
+  // 기본 보병 계열은 맵 진영 군모·헬멧까지 교체, 특수 병과(heavy/sniper/flamer/ninja)는 고유 실루엣 유지 + 진영 컬러 적용
+  const keepHead = type === 'sniper' || type === 'flamer' || type === 'ninja';
+  const themedPal = epal(Object.assign({}, base.pal, th.pal,
+    type === 'heavy' ? { suit: shade(th.pal.suit, -0.18), suitDk: shade(th.pal.suitDk, -0.2), suitLt: th.pal.suit, helm: shade(th.pal.helm, -0.2) } :
+    type === 'gunner' ? { suit: shade(th.pal.suit, -0.1), suitDk: shade(th.pal.suitDk, -0.12) } : {}
+  ));
+  const C = Object.assign({}, base, { head: keepHead ? base.head : th.head, pal: themedPal });
+  delete C._pal;
+  const set = {};
+  const anims = C.anims || ['idle', 'walk', 'hurt'];
+  anims.forEach(k => { set[k] = ANIMS[k]().map(P => bakeFrame(C, C.pose ? C.pose(P) : P)); });
+  return (bucket[type] = set);
+}
+
+function prebakeStageEnemies(si) {
+  const s = STAGES[clamp(si | 0, 0, STAGES.length - 1)];
+  if (!s) return;
+  const uniq = new Set((s.roster || []).concat(['turret', 'grunt']));
+  uniq.forEach(t => getStageEnemySpr(t, si));
+}
+
 function bakeEnemySprites() {
   for (const t in ERIG) {
     const C = ERIG[t], set = {};
@@ -17942,8 +18522,8 @@ function bakeAllSprites() {
 
 // ── 적 보병 리그 blit (drawEnemy 내부, 히트박스 로컬 좌표: 원점 = 좌상단, +x = 바라보는 방향) ──
 function drawEnemyRig(e, fl, wf, fr0) {
-  const R = ESPR[e.type];
-  if (SILH) return;   // 굽힌 외곽선이 이미 있으므로 실루엣 패스는 건너뛴다
+  const R = getStageEnemySpr(e.type) || ESPR[e.type];
+  if (SILH || !R) return;   // 굽힌 외곽선이 이미 있으므로 실루엣 패스는 건너뛴다
   // 이동 감지: walkFrame이 멈추면 대기 자세로
   if (e._lwf !== wf) { e._lwf = wf; e._still = 0; } else e._still = (e._still || 0) + 1;
   let set, fi;
@@ -17952,11 +18532,14 @@ function drawEnemyRig(e, fl, wf, fr0) {
   else if (R.fly) { set = R.fly; fi = Math.floor(seedT / 5) % set.length; }
   else if (R.crouch) { set = R.crouch; fi = Math.floor(seedT / 14) % set.length; }
   else if (e._still < 4) { set = R.walk; fi = Math.floor((((wf % TAU) + TAU) % TAU) / TAU * set.length) % set.length; }
-  else { set = R.idle; fi = Math.floor(seedT / (e.type === 'drone' ? 3 : 9)) % set.length; }
+  else { set = R.idle; fi = Math.floor(seedT / (e.type === 'drone' || e.type === 'imp' || e.type === 'sentinel' ? 3 : 9)) % set.length; }
   const fr = set[fi];
   const ox = e.w / 2 - SPR_OX, oy = e.h - SPR_OY;
+  ctx.save();
+  if (e.type === 'phantom' && e.cloak && !fl && !e._corpse) ctx.globalAlpha = 0.34;
   if (fr.ax != null) ctx.drawImage(fl ? fr.wh : fr.cv, 0, 0, fr.cv.width, fr.cv.height, e.w / 2 + fr.ax, e.h + fr.ay, fr.w, fr.h);
   else blitSpr(ctx, fl ? fr.wh : fr.cv, ox, oy);
+  ctx.restore();
   // 동적 가산 글로우 오버레이 (총구·스코프·제트팩·자폭 퓨즈)
   const mx = e.w / 2 + (fr.mx - SPR_OX), my = e.h + (fr.my - SPR_OY);
   const s = (ERIG[e.type] || {}).bodyScale || 1;
@@ -17996,20 +18579,27 @@ function drawEnemyRig(e, fl, wf, fr0) {
     const vg = ctx.createRadialGradient(vx, vy, 0.3, vx, vy, vr);
     vg.addColorStop(0, '#ffffff'); vg.addColorStop(0.4, vc); vg.addColorStop(1, 'rgba(0,0,0,0)');
     ctx.fillStyle = vg; ctx.beginPath(); ctx.arc(vx, vy, vr, 0, TAU); ctx.fill();
-  } else if (e.type === 'venom' || e.type === 'pyro' || e.type === 'cryo' || e.type === 'tesla' || e.type === 'magma' || e.type === 'valkyrie' || e.type === 'void') {
-    // 스테이지별 특수 정예 병사 7종 시그니처 에너지 글로우 + 차지 텔레그래프
-    const SPEC_COL = { venom: '#a3e635', pyro: '#fbbf24', cryo: '#38bdf8', tesla: '#38bdf8', magma: '#ff6a2b', valkyrie: '#fb923c', void: '#c084fc' };
+  } else if (e.type === 'venom' || e.type === 'pyro' || e.type === 'cryo' || e.type === 'tesla' || e.type === 'magma' || e.type === 'valkyrie' || e.type === 'void' ||
+             e.type === 'hunter' || e.type === 'scorpion' || e.type === 'yeti' || e.type === 'phantom' || e.type === 'imp' || e.type === 'corsair' || e.type === 'sentinel') {
+    // 스테이지별 고유 캐릭터 14종 시그니처 에너지 글로우 + 차지 텔레그래프
+    const SPEC_COL = {
+      venom: '#a3e635', hunter: '#facc15', pyro: '#fbbf24', scorpion: '#f59e0b',
+      cryo: '#38bdf8', yeti: '#7dd3fc', tesla: '#38bdf8', phantom: '#4ade80',
+      magma: '#ff6a2b', imp: '#fb923c', valkyrie: '#fb923c', corsair: '#38bdf8',
+      void: '#c084fc', sentinel: '#e879f9',
+    };
     const sc = SPEC_COL[e.type];
-    const gx = e.w * 0.36, gy = e.h * 0.36;
-    const gr = (e.aim > 0 ? 10 : 6.5) + Math.sin(tick * 0.2) * 1.4;
+    const gx = e.type === 'scorpion' ? e.w * 0.28 : (e.type === 'imp' || e.type === 'sentinel' ? e.w * 0.5 : e.w * 0.36);
+    const gy = e.type === 'scorpion' ? 0 : (e.type === 'imp' || e.type === 'sentinel' ? e.h * 0.45 : e.h * 0.36);
+    const gr = (e.aim > 0 ? 11 : 6.5) + Math.sin(tick * 0.2) * 1.4;
     const sg = ctx.createRadialGradient(gx, gy, 0.5, gx, gy, gr);
     sg.addColorStop(0, '#ffffff'); sg.addColorStop(0.35, sc); sg.addColorStop(1, 'rgba(0,0,0,0)');
-    ctx.globalAlpha = e.aim > 0 ? 0.92 : 0.55;
+    ctx.globalAlpha = e.aim > 0 ? 0.92 : (e.type === 'phantom' && e.cloak ? 0.35 : 0.55);
     ctx.fillStyle = sg; ctx.beginPath(); ctx.arc(gx, gy, gr, 0, TAU); ctx.fill();
-    if (e.type === 'valkyrie') {
+    if (e.type === 'valkyrie' || e.type === 'corsair') {
       const jx = e.w / 2 - 6.5 * s, jy = e.h - 9 * s, jh = 7 + (tick % 4 < 2 ? 2.5 : 0.8);
       const jg = ctx.createLinearGradient(jx, jy, jx, jy + jh);
-      jg.addColorStop(0, '#ffffff'); jg.addColorStop(0.4, '#fb923c'); jg.addColorStop(1, 'rgba(255,80,20,0)');
+      jg.addColorStop(0, '#ffffff'); jg.addColorStop(0.4, e.type === 'corsair' ? '#38bdf8' : '#fb923c'); jg.addColorStop(1, 'rgba(255,80,20,0)');
       ctx.fillStyle = jg; ctx.beginPath(); ctx.moveTo(jx - 2.4, jy); ctx.lineTo(jx + 2.4, jy); ctx.lineTo(jx, jy + jh); ctx.closePath(); ctx.fill();
     }
     if (e.type === 'tesla' && tick % 10 < 4) {
@@ -18017,8 +18607,8 @@ function drawEnemyRig(e, fl, wf, fr0) {
       ctx.beginPath(); ctx.moveTo(e.w * 0.25, 0); ctx.lineTo(e.w * 0.15, -4); ctx.lineTo(e.w * 0.35, -7); ctx.stroke();
     }
     if (e.aim > 0) {
-      // 차지/점멸 예고 링
-      ctx.strokeStyle = sc; ctx.lineWidth = 1.4; ctx.globalAlpha = 0.78;
+      // 차지/점멸/조준 예고 링
+      ctx.strokeStyle = sc; ctx.lineWidth = 1.4; ctx.globalAlpha = 0.82;
       ctx.beginPath(); ctx.arc(e.w / 2, e.h * 0.45, 7 + (e.aim % 10), 0, TAU); ctx.stroke();
     }
   }
