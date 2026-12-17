@@ -8777,9 +8777,13 @@ function playerFire() {
 
   // ── 탱크 ──
   if (p.mode === 'tank') {
-    const ang = aimUp ? -Math.PI / 2 : (p.face > 0 ? 0 : Math.PI);
+    const aimDown = keys.down && !aimUp;
+    const lowGround = aimDown && p.onGround;
+    const ang = aimUp ? -Math.PI / 2
+      : (aimDown && !p.onGround ? (p.face > 0 ? 0.48 : Math.PI - 0.48)
+        : (lowGround ? (p.face > 0 ? 0.04 : Math.PI - 0.04) : (p.face > 0 ? 0 : Math.PI)));
     const mX = aimUp ? p.x + p.w / 2 : p.x + (p.face > 0 ? p.w + 10 : -10);
-    const mY = aimUp ? p.y - 4 : p.y + 8;
+    const mY = aimUp ? p.y - 4 : (lowGround ? p.y + p.h - 9 : p.y + 8);
     bullets.push({ x: mX, y: mY, vx: Math.cos(ang) * 6.8, vy: Math.sin(ang) * 6.8, life: 90, dmg: pdmg(20), r: 4, explosive: true });
     p.fireCd = 24;
     p.vehRecoil = 4.2;
@@ -8794,11 +8798,15 @@ function playerFire() {
   }
   // ── 메카 ──
   if (p.mode === 'mech') {
-    const ang = aimUp ? -Math.PI / 2 : (p.face > 0 ? 0 : Math.PI);
+    const aimDown = keys.down && !aimUp;
+    const lowGround = aimDown && p.onGround;
+    const ang = aimUp ? -Math.PI / 2
+      : (aimDown && !p.onGround ? (p.face > 0 ? 0.52 : Math.PI - 0.52)
+        : (lowGround ? (p.face > 0 ? 0.035 : Math.PI - 0.035) : (p.face > 0 ? 0 : Math.PI)));
     const mX = aimUp ? p.x + p.w / 2 : p.x + (p.face > 0 ? p.w + 8 : -8);
-    const mY = aimUp ? p.y - 4 : p.y + 18;
+    const mY = aimUp ? p.y - 4 : (lowGround ? p.y + p.h - 9 : p.y + 18);
     for (let i = -1; i <= 1; i += 2)
-      bullets.push({ x: mX, y: mY + i * 3.5, vx: Math.cos(ang) * 9.5, vy: Math.sin(ang) * 9.5, life: 60, dmg: pdmg(12), r: 3 });
+      bullets.push({ x: mX, y: mY + i * (lowGround ? 2.2 : 3.5), vx: Math.cos(ang) * 9.5, vy: Math.sin(ang) * 9.5, life: 60, dmg: pdmg(12), r: 3 });
     p.fireCd = 7;
     p.vehRecoil = Math.min((p.vehRecoil || 0) + 1.4, 2.8);
     fx.muzzle(mX, mY, ang, 0.95);
@@ -8876,9 +8884,13 @@ function playerFire() {
   }
   // ── 헐크 슈트 ──
   if (p.mode === 'hulk') {
-    const ang = aimUp ? -Math.PI / 2 : (p.face > 0 ? 0 : Math.PI);
+    const aimDown = keys.down && !aimUp;
+    const lowGround = aimDown && p.onGround;
+    const ang = aimUp ? -Math.PI / 2
+      : (aimDown && !p.onGround ? (p.face > 0 ? 0.52 : Math.PI - 0.52)
+        : (lowGround ? (p.face > 0 ? 0.035 : Math.PI - 0.035) : (p.face > 0 ? 0 : Math.PI)));
     const mX = aimUp ? p.x + p.w / 2 : p.x + (p.face > 0 ? p.w + 9 : -9);
-    const mY = aimUp ? p.y - 4 : p.y + 24;
+    const mY = aimUp ? p.y - 4 : (lowGround ? p.y + p.h - 10 : p.y + 24);
     bullets.push({ x: mX, y: mY, vx: Math.cos(ang) * 7.8, vy: Math.sin(ang) * 7.8, life: 36, dmg: pdmg(18), r: 5 });
     p.fireCd = 11;
     p.vehRecoil = Math.min((p.vehRecoil || 0) + 1.8, 3.2);
@@ -10031,8 +10043,23 @@ function updateEnemy(e, T) {
     if (e.y + e.h >= GROUND_Y) { e.y = GROUND_Y - e.h; e.vy = 0; e.onGroundE = true; }
   }
 
+  // 탱크 주행 궤도 분쇄 — 군견·자폭병 등 소형 지상 적은 궤도로 밟아 즉각 제압
+  let tankCrushed = false;
+  if (p.mode === 'tank' && Math.abs(p.vx) > 0.3 && !e.fly && e.type !== 'apc' && e.type !== 'turret' &&
+      hitBox(e.x, e.y, e.w, e.h, p.x - 4, p.y + 4, p.w + 8, p.h - 2)) {
+    if (e.h <= 18) {
+      hurtEnemy(e, pdmg(36));
+      addShake(3);
+      for (let i = 0; i < 6; i++) particles.push(spark(e.x + e.w / 2, GROUND_Y - 3, '#ffcf3f'));
+      fx.dust(e.x + e.w / 2, GROUND_Y, -p.face * rnd(0.8, 1.8), -rnd(0.4, 1.2));
+      if (e.dead) tankCrushed = true;
+    } else if (Math.abs(p.vx) > 0.65) {
+      hurtEnemy(e, 2.4);
+      e.vx = p.face * 2.2;
+    }
+  }
   // 플레이어 접촉 피해 — 돌진(램) 계열에 들이받히면 잠시 기절한다
-  if (hitBox(e.x, e.y, e.w, e.h, p.x, p.y, p.w, p.h)) {
+  if (!tankCrushed && hitBox(e.x, e.y, e.w, e.h, p.x, p.y, p.w, p.h)) {
     const ram = (e.type === 'dog' && e.lunge > 0) || (e.type === 'ninja' && e.dashT > 0);
     if (ram) stunPlayer(e.type === 'ninja' ? 52 : 44);
     hurtPlayer(TOUCH_DMG[e.type] !== undefined ? TOUCH_DMG[e.type] : 6);
@@ -10636,6 +10663,10 @@ function update() {
     if (wantCrouch) for (let i = 0; i < 4; i++) fx.dust(p.x + p.w / 2 + rnd(-5, 5), GROUND_Y, rnd(-0.7, 0.7), -rnd(0.1, 0.4));
   }
 
+  // 지상 탈것 유압 숙이기 (↓): 서스펜션을 낮춰 저고도 적(군견·자폭병 등) 조준 가능
+  const isGroundVeh = p.mode !== 'foot' && !isAirVeh(p.mode);
+  p.vehCrouch = isGroundVeh && p.onGround && keys.down && !p.dead && p.stunT <= 0;
+
   // ── 플레이어 이동 (보병 vs 탈것 고유 물리 프로파일) ──────────
   const VEH_PHYS = {
     tank:  { accel: 0.16, decel: 0.86, turnDrag: 0.70, maxTilt: 0.055 },
@@ -10651,6 +10682,7 @@ function update() {
   if (p.stunT > 0) mv = 0;                            // 기절 중에는 이동 불가
   let topSpd = d.spd * (p.mode === 'foot' ? c.spd * (1 + (p.spdBonus || 0)) : (p.vskin ? p.vskin.spdMul : 1));
   if (p.crouch) topSpd *= 0.38;                       // 웅크린 채로는 느리게 기어간다
+  if (p.vehCrouch) topSpd *= 0.45;                    // 탈것 하단 조준 자세: 저속 안정 사격
   const vp = p.mode !== 'foot' ? VEH_PHYS[p.mode] : null;
   if (vp && !p.dead) {
     // 탈것 전용 중량감·관성 가감속
@@ -10681,11 +10713,13 @@ function update() {
     let tgtTilt = 0;
     if (p.mode === 'jet') tgtTilt = clamp(p.vy * 0.065, -vp.maxTilt, vp.maxTilt);
     else if (isAirVeh(p.mode)) tgtTilt = clamp(p.vx * 0.065 * p.face, -vp.maxTilt, vp.maxTilt);
+    else if (p.vehCrouch) tgtTilt = p.mode === 'tank' ? 0.06 : 0.085;   // 하단 사격 시 전방 침강 틸트
     else if (p.mode === 'tank') tgtTilt = clamp((mv * 0.025 - (p.vx / Math.max(0.5, topSpd)) * 0.012) * -1, -vp.maxTilt, vp.maxTilt);
     else tgtTilt = clamp(p.vx * 0.042 * p.face, -vp.maxTilt, vp.maxTilt);
     p.vehTilt = (p.vehTilt || 0) + (tgtTilt - (p.vehTilt || 0)) * 0.16;
-    p.vehSquash = (p.vehSquash || 0) * 0.80;
-    if (Math.abs(p.vehSquash) < 0.002) p.vehSquash = 0;
+    const tgtSquash = p.vehCrouch ? (p.mode === 'tank' ? 0.12 : 0.17) : 0;
+    p.vehSquash = (p.vehSquash || 0) + (tgtSquash - (p.vehSquash || 0)) * 0.22;
+    if (!p.vehCrouch && Math.abs(p.vehSquash) < 0.002) p.vehSquash = 0;
     p.vehRecoil = (p.vehRecoil || 0) * 0.76;
     if (p.vehRecoil < 0.05) p.vehRecoil = 0;
   } else if (mv !== 0 && !p.dead) {
@@ -10719,7 +10753,7 @@ function update() {
   if (stage.windy && !p.onGround && !p.climbing)
     p.vx += Math.sin(tick * 0.013) * 0.05;
 
-  // 사다리 탐지
+  // 사다리 탐지 (바닥 끝에서 ↓는 웅크리기, 위쪽 끝에서 ↑는 상향 조준 — 불필요한 재탑승 방지)
   let lad = null;
   if (p.mode === 'foot' && p.fly <= 0) {
     for (const L of ladders) {
@@ -10727,7 +10761,11 @@ function update() {
           p.y + p.h <= L.bottom + 5 && p.y + p.h >= L.top - 6) { lad = L; break; }
     }
   }
-  if (lad && (keys.up || keys.down) && !p.dead && p.stunT <= 0) p.climbing = true;
+  if (lad && !p.climbing && !p.dead && p.stunT <= 0) {
+    const canClimbUp = keys.up && p.y + p.h > lad.top + 3;
+    const canClimbDown = keys.down && p.y + p.h < lad.bottom - 3;
+    if (canClimbUp || canClimbDown) { p.climbing = true; p.crouch = false; }
+  }
   if (p.climbing && !lad) p.climbing = false;
 
   if (p.climbing) {
@@ -10735,10 +10773,16 @@ function update() {
     if (keys.up) p.y -= 1.8;
     if (keys.down) p.y += 1.8;
     p.x += ((lad.x + 3 - p.w / 2) - p.x) * 0.4;
-    if (p.y + p.h < lad.top) { p.y = lad.top - p.h; p.climbing = false; p.onGround = true; }
-    if (p.y + p.h > lad.bottom) p.y = lad.bottom - p.h;
-    if (keys.jump) { p.climbing = false; p.vy = -6; }
-    p.onGround = (p.y + p.h >= lad.bottom - 1);
+    // 상단·하단 도달 시 즉시 사다리 하차하여 이동·웅크리기·공격 복원
+    if (p.y + p.h <= lad.top) {
+      p.y = lad.top - p.h; p.climbing = false; p.onGround = true;
+    } else if (p.y + p.h >= lad.bottom) {
+      p.y = lad.bottom - p.h; p.climbing = false; p.onGround = true;
+    } else if (mv !== 0 && !keys.up && !keys.down && (p.y + p.h >= lad.bottom - 8 || p.y + p.h <= lad.top + 8)) {
+      p.climbing = false; p.onGround = (p.y + p.h >= lad.bottom - 4);
+    } else if (keys.jump) {
+      p.climbing = false; p.vy = -6;
+    }
   } else {
     if (isAirVeh(p.mode)) {
       // 비행 탈것: ↑(W) 또는 SPACE로 직관적 상승, ↓(S)로 하강, 손 떼면 부드러운 호버링
@@ -12969,7 +13013,7 @@ function drawMech(p) {
   if (vehImgReady('mech')) vehGlow(20, 10.5, 4.5, 2.4, vk.visor, 0.32 + 0.16 * Math.sin(tick * 0.18));
   if (p.flash > 0) {
     if (up) vehGlow(14, -4, 7, 5, vk.visor, 0.92);
-    else vehGlow(35.5, 18.5, 7.5, 5.5, vk.visor, 0.92);
+    else vehGlow(35.5, p.vehCrouch ? 29 : 18.5, 7.5, 5.5, vk.visor, 0.92);
   }
   ctx.restore();
 }
@@ -13039,8 +13083,9 @@ function drawTank(p) {
   // 포탑 광학 센서 미세 글로우 + 발포 화염
   if (vehImgReady('tank')) vehGlow(20, 6.2, 3.2, 2.5, vk.visor, 0.35 + 0.15 * Math.sin(tick * 0.16));
   if (p.flash > 0) {
-    vehGlow(62, 10.2, 9.5, 6.5, '#fde047', 0.95);
-    vehGlow(60, 10.2, 5.5, 3.8, vk.visor, 0.9);
+    const fy = p.vehCrouch ? 16.5 : 10.2;
+    vehGlow(62, fy, 9.5, 6.5, '#fde047', 0.95);
+    vehGlow(60, fy, 5.5, 3.8, vk.visor, 0.9);
   }
   ctx.restore();
 }
@@ -13263,7 +13308,7 @@ function drawHulk(p) {
   }
   if (p.flash > 0) {
     if (up) vehGlow(14, -4, 7.5, 5.5, vk.visor, 0.95);
-    else vehGlow(34.5, 27, 8.5, 6, vk.visor, 0.95);
+    else vehGlow(34.5, p.vehCrouch ? 35.5 : 27, 8.5, 6, vk.visor, 0.95);
   }
   ctx.restore();
 }
