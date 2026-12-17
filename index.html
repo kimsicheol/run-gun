@@ -2715,6 +2715,404 @@
   .play-cta.deploy-go { min-height: 40px; flex: 0 0 170px; }
 }
 
+/* ═══════════════════════════════════════════════════════════════
+   6. PC 로비 2컬럼 균형 리파인 & 침투 작전 풀스크린 2컬럼 상황실
+   ═══════════════════════════════════════════════════════════════ */
+
+/* 로비: #heroPanel 뒤 회색 블러 사각형 완전 제거 + 부드러운 하단 페이드 */
+#heroPanel {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+#heroPanel:hover {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+
+/* PC 로비 본문: 좌(스쿼드 쇼케이스) · 우(전술 출격 콘솔) 황금비율 2컬럼 배치 */
+#startScreen .lobby-stage {
+  display: grid !important;
+  grid-template-columns: minmax(340px, 1fr) minmax(440px, 560px);
+  align-items: center;
+  justify-items: center;
+  gap: clamp(18px, 3vw, 48px);
+  width: 100%;
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 0 clamp(6px, 1.5vw, 24px);
+  pointer-events: auto;
+}
+#startScreen .squad-podium {
+  width: clamp(350px, 36vw, 480px);
+  height: clamp(230px, 42vh, 350px);
+}
+#startScreen .main-wrap {
+  left: 3%;
+  bottom: 14px;
+  width: 58%;
+  height: 94%;
+}
+#startScreen .partner-wrap {
+  right: 2%;
+  bottom: 22px;
+  width: 50%;
+  height: 78%;
+}
+/* 상반신 초상화 하단 직선 절단면을 홀로그램 포디움으로 자연스럽게 블렌딩 */
+#startScreen #heroPortrait,
+#startScreen #partnerPortrait {
+  -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 82%, transparent 100%);
+  mask-image: linear-gradient(180deg, #000 0%, #000 82%, transparent 100%);
+}
+#startScreen .podium-ring {
+  width: 92%;
+  height: 42px;
+  bottom: 4px;
+  background: radial-gradient(ellipse at center, rgba(56, 189, 248, 0.42) 0%, rgba(245, 184, 46, 0.16) 52%, transparent 76%);
+}
+#startScreen .hero-plate {
+  margin-top: -6px;
+  min-width: 260px;
+  padding: 8px 20px 9px;
+  background: rgba(7, 13, 25, 0.84);
+  border: 1px solid rgba(56, 189, 248, 0.28);
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.52);
+}
+
+/* 우측 전술 출격 콘솔 */
+.lobby-console {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: clamp(12px, 1.8vh, 18px);
+  border-radius: 20px;
+  background: linear-gradient(165deg, rgba(10, 18, 34, 0.84), rgba(6, 11, 22, 0.92));
+  border: 1px solid rgba(148, 163, 184, 0.24);
+  box-shadow: 0 18px 46px rgba(0, 0, 0, 0.56), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+.console-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 2px;
+}
+.ch-title {
+  font: 800 12.5px var(--f-ui);
+  color: #e2e8f0;
+  letter-spacing: 0.6px;
+}
+.ch-keys {
+  font: 600 10.5px var(--f-ui);
+  color: #94a3b8;
+}
+.ch-keys b {
+  display: inline-block;
+  padding: 0 5px;
+  border-radius: 4px;
+  background: rgba(30, 41, 59, 0.9);
+  border: 1px solid rgba(148, 163, 184, 0.3);
+  color: #e2e8f0;
+  font-size: 9.5px;
+}
+.lobby-console .lobby-launch {
+  width: 100% !important;
+  gap: 10px;
+}
+.lobby-console .modes.mode-tabs .modecard {
+  min-height: clamp(82px, 12vh, 108px) !important;
+  padding: 10px 11px !important;
+}
+/* 이어하기 버튼: 튀는 형광 녹색 막대 → 세련된 다크 에메랄드 글래스 바 */
+.lobby-console #resumeRunBtn.resume {
+  background: linear-gradient(90deg, rgba(6, 78, 59, 0.88), rgba(15, 23, 42, 0.92)) !important;
+  border: 1px solid rgba(52, 211, 153, 0.58) !important;
+  color: #6ee7b7 !important;
+  box-shadow: 0 6px 18px rgba(16, 185, 129, 0.18) !important;
+  text-align: left;
+  padding: 9px 14px !important;
+  font-weight: 700 !important;
+}
+.lobby-console #resumeRunBtn.resume:hover {
+  border-color: #34d399 !important;
+  background: linear-gradient(90deg, rgba(4, 120, 87, 0.92), rgba(15, 23, 42, 0.95)) !important;
+  color: #ecfdf5 !important;
+}
+
+/* 로비 하단 바 균형 정리 */
+#startScreen .lobby-bottom {
+  max-width: 1240px;
+  margin: 0 auto;
+  align-items: center;
+}
+.lobby-live-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  background: rgba(8, 14, 26, 0.72);
+  border: 1px solid rgba(148, 163, 184, 0.22);
+  font: 600 11.5px var(--f-ui);
+  color: #94a3b8;
+  backdrop-filter: blur(8px);
+}
+.lobby-live-pill b { color: #e2e8f0; }
+
+/* ═══════════════════════════════════════════════════════════════
+   7. 침투 작전 지도 (#rogueScreen) — 풀스크린 2컬럼 전술 상황실
+   ═══════════════════════════════════════════════════════════════ */
+#rogueScreen {
+  justify-content: space-between !important;
+  padding: clamp(10px, 1.8vh, 20px) clamp(14px, 2.4vw, 32px) !important;
+  gap: clamp(8px, 1.3vh, 14px) !important;
+}
+.rg-head {
+  align-items: center !important;
+}
+.rg-head-l {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.rg-quit-sm {
+  color: #fda4af !important;
+  border-color: rgba(244, 63, 94, 0.32) !important;
+}
+.rg-quit-sm:hover {
+  border-color: #f43f5e !important;
+  background: rgba(136, 19, 55, 0.45) !important;
+}
+#rogueScreen #rgStatus {
+  font-size: clamp(10px, 1.15vw, 12.5px) !important;
+  padding: 6px 14px !important;
+  border-radius: 12px !important;
+  background: rgba(11, 19, 34, 0.88) !important;
+  border: 1px solid rgba(148, 163, 184, 0.26) !important;
+  text-align: right;
+  line-height: 1.45;
+  white-space: nowrap;
+}
+
+.rg-workspace {
+  flex: 1;
+  width: 100%;
+  max-width: 1200px;
+  display: grid;
+  grid-template-columns: 1.95fr 1fr;
+  gap: clamp(12px, 1.6vw, 20px);
+  min-height: 0;
+  align-items: stretch;
+}
+.rg-map-wrap {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+#rogueScreen #rgMap {
+  width: 100% !important;
+  max-width: none !important;
+  flex: 1;
+  height: auto !important;
+  min-height: 300px !important;
+  border-radius: 16px !important;
+  border: 1.5px solid rgba(56, 189, 248, 0.36) !important;
+  box-shadow: inset 0 0 50px rgba(4, 8, 18, 0.82), 0 18px 42px rgba(0, 0, 0, 0.56) !important;
+}
+#rogueScreen .rgnode {
+  min-width: clamp(68px, 6.2vw, 88px) !important;
+  min-height: clamp(58px, 8.2vh, 76px) !important;
+  border-radius: 13px !important;
+}
+#rogueScreen .rgnode.avail.sel {
+  transform: translate(-50%, -50%) scale(1.1) !important;
+  border-color: #fde047 !important;
+  box-shadow: 0 0 0 2px rgba(253, 224, 71, 0.45), 0 0 26px rgba(245, 184, 46, 0.52) !important;
+}
+#rogueScreen .rgnode.t-boss {
+  min-width: clamp(82px, 7.6vw, 108px) !important;
+  min-height: clamp(72px, 10vh, 92px) !important;
+  border-color: rgba(244, 63, 94, 0.65) !important;
+  background: radial-gradient(circle at 50% 40%, rgba(136, 19, 55, 0.55), rgba(15, 10, 22, 0.92)) !important;
+}
+
+.rg-sidebar {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-height: 0;
+}
+.rg-side-card {
+  background: rgba(11, 19, 34, 0.86);
+  border: 1px solid rgba(148, 163, 184, 0.24);
+  border-radius: 15px;
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  text-align: left;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.4);
+}
+.rg-build-card { flex: 1; min-height: 0; overflow: auto; }
+.rg-side-h {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font: 800 12.5px var(--f-ui);
+  color: #f8fafc;
+  padding-bottom: 6px;
+  border-bottom: 1px solid rgba(148, 163, 184, 0.14);
+}
+.rg-node-tag {
+  font: 700 10px var(--f-ui);
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(56, 189, 248, 0.16);
+  border: 1px solid rgba(56, 189, 248, 0.42);
+  color: #7dd3fc;
+}
+.rg-node-tag.t-boss, .rg-node-tag.t-elite {
+  background: rgba(244, 63, 94, 0.18);
+  border-color: rgba(244, 63, 94, 0.5);
+  color: #fda4af;
+}
+.rg-node-tag.t-shop, .rg-node-tag.t-rest {
+  background: rgba(52, 211, 153, 0.16);
+  border-color: rgba(52, 211, 153, 0.45);
+  color: #6ee7b7;
+}
+.rg-node-tag.t-deal, .rg-node-tag.t-event {
+  background: rgba(192, 132, 252, 0.18);
+  border-color: rgba(192, 132, 252, 0.5);
+  color: #e9d5ff;
+}
+.rg-thumb {
+  position: relative;
+  height: clamp(78px, 12vh, 114px);
+  border-radius: 10px;
+  background-color: #070d19;
+  background-size: cover;
+  background-position: center;
+  border: 1px solid rgba(148, 163, 184, 0.22);
+  overflow: hidden;
+  display: flex;
+  align-items: flex-end;
+  padding: 8px 10px;
+}
+.rg-thumb::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(6, 10, 20, 0.15) 0%, rgba(6, 10, 20, 0.85) 100%);
+}
+.rg-thumb-boss {
+  position: absolute;
+  right: 10px;
+  bottom: 4px;
+  height: 88%;
+  width: auto;
+  object-fit: contain;
+  z-index: 1;
+  filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.8));
+}
+.rg-thumb-cap {
+  position: relative;
+  z-index: 2;
+  font: 800 12px var(--f-ui);
+  color: #f8fafc;
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.85);
+}
+#rogueScreen #rgInfo {
+  font-size: clamp(11px, 1.15vw, 13px) !important;
+  color: #cbd5e1 !important;
+  line-height: 1.55;
+  text-align: left !important;
+  word-break: keep-all;
+}
+#rogueScreen #rgBuild {
+  text-align: left !important;
+  max-width: none !important;
+  font-size: clamp(10.5px, 1.1vw, 12px) !important;
+  line-height: 1.85 !important;
+  color: #cbd5e1 !important;
+}
+#rogueScreen #rgBuild .rgset {
+  margin: 0 4px 4px 0 !important;
+  padding: 2px 9px !important;
+}
+
+.rg-foot {
+  width: 100%;
+  max-width: 1200px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-top: 8px;
+  border-top: 1px solid rgba(148, 163, 184, 0.16);
+  flex-shrink: 0;
+}
+#rogueScreen #rgHint {
+  font-size: clamp(10px, 1.1vw, 12px);
+  color: #94a3b8;
+  text-align: left;
+}
+.rg-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.rg-cta {
+  min-width: 185px;
+  min-height: 48px;
+  font-size: 15px !important;
+  font-weight: 900 !important;
+  border-radius: 12px !important;
+}
+.rg-hot-cta {
+  min-height: 48px;
+  border-radius: 12px !important;
+}
+
+/* 모바일 가로(844x390) 대응 — 로비 & 침투 상황실 */
+@media (max-height: 480px) {
+  #startScreen .lobby-stage {
+    grid-template-columns: 0.78fr 1.22fr;
+    gap: 10px;
+    padding: 0 4px;
+    align-items: center;
+  }
+  #startScreen .squad-podium { width: 205px; height: 132px; }
+  #startScreen #heroPanel { transform: translateY(-4px); }
+  #startScreen .hero-plate { display: none !important; }
+  .lobby-console { padding: 7px 9px; gap: 5px; border-radius: 14px; min-width: 0; overflow: hidden; }
+  .console-head { display: none; }
+  .lobby-console .modes.mode-tabs { gap: 5px !important; }
+  .lobby-console .modes.mode-tabs .modecard { min-height: 46px !important; min-width: 0 !important; width: 100% !important; padding: 4px 6px !important; }
+  .lobby-console #resumeRunBtn.resume { padding: 4px 9px !important; font-size: 9.5px !important; }
+  .lobby-live-pill { display: none; }
+
+  #rogueScreen { padding: 6px 12px !important; gap: 6px !important; }
+  .rg-head-l { flex-shrink: 0; }
+  .rg-head-l .startbtn { white-space: nowrap; padding: 4px 9px !important; font-size: 10.5px !important; min-height: 28px; }
+  #rogueScreen #rgActBar { display: none; }
+  .rg-workspace { grid-template-columns: 1.65fr 1fr; gap: 10px; }
+  #rogueScreen #rgMap { min-height: 190px !important; }
+  .rg-thumb { height: 50px; }
+  .rg-side-card { padding: 7px 9px; gap: 4px; }
+  #rogueScreen #rgHint { display: none; }
+  .rg-cta, .rg-hot-cta { min-height: 36px; padding: 5px 12px !important; font-size: 12px !important; }
+}
+
 </style>
 </head>
 <body>
@@ -2771,20 +3169,20 @@
       </div>
     </header>
 
-    <!-- 중앙 무대: 2인 스쿼드 쇼케이스 (어두운 박스 제거, 라이브 전장 위 배치) -->
+    <!-- 본문: 좌 2인 스쿼드 쇼케이스 / 우 전술 출격 콘솔 (PC 균형 배치) -->
     <main class="lobby-stage">
       <div id="heroPanel" title="클릭해 스쿼드 대원 변경">
         <div class="squad-podium">
           <div class="podium-ring"></div>
           <div class="partner-wrap">
             <img id="partnerPortrait" alt="">
-            <span class="squad-role-tag partner">교대</span>
+            
           </div>
           <div class="main-wrap">
             <img id="heroPortrait" alt="">
             <canvas id="heroCv" width="112" height="144"></canvas>
             <div id="heroEquipBadge" class="hidden"></div>
-            <span class="squad-role-tag main">주 대원</span>
+            
           </div>
         </div>
         <div class="hero-plate">
@@ -2807,36 +3205,12 @@
         </div>
         <div id="heroGear" class="hidden"></div>
       </div>
-    </main>
-
-    <!-- 하단 바: 좌 아이콘 도크 / 우 모드 탭 + 대형 출격 버튼 -->
-    <footer class="lobby-bottom">
-      <nav class="lobby-dock" aria-label="주요 메뉴">
-        <button type="button" class="dock-btn" id="dockSquadBtn">
-          <span class="dk-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></span>
-          <span class="dk-lb">대원 편성</span>
-        </button>
-        <button type="button" class="dock-btn shopbtn" id="metaBtn">
-          <span class="dk-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg><span class="dot hidden" id="metaDot"></span></span>
-          <span class="dk-lb">훈장 상점</span>
-          <span class="sb-sub hidden" id="metaBtnSub"></span>
-        </button>
-        <button type="button" class="dock-btn" id="dockTrophyBtn">
-          <span class="dk-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg><span class="dk-badge" id="dockTrophyCnt">0/4</span></span>
-          <span class="dk-lb">전리품</span>
-        </button>
-        <button type="button" class="dock-btn" id="dockRankBtn">
-          <span class="dk-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></span>
-          <span class="dk-lb">계급표</span>
-        </button>
-        <button type="button" class="dock-btn shopbtn install" id="installBtn">
-          <span class="dk-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg></span>
-          <span class="dk-lb">앱 설치</span>
-          <span class="sb-sub hidden" id="installSub"></span>
-        </button>
-      </nav>
-
-      <div class="lobby-launch">
+      <section class="lobby-console" aria-label="작전 출격 콘솔">
+        <div class="console-head">
+          <span class="ch-title">작전 모드</span>
+          <span class="ch-keys">단축키 <b>1</b> <b>2</b> <b>3</b> · <b>ENTER</b> 출격</span>
+        </div>
+        <div class="lobby-launch">
         <!-- 진행 중인 캠페인이 있을 때만 표시 -->
         <button class="startbtn resume hidden" id="resumeRunBtn"></button>
 
@@ -2885,6 +3259,39 @@
             </span>
           </button>
         </div>
+      </div>
+      </section>
+    </main>
+
+    <!-- 하단 바: 좌 아이콘 도크 · 우 라이브 전장 상태 -->
+    <footer class="lobby-bottom">
+      <nav class="lobby-dock" aria-label="주요 메뉴">
+        <button type="button" class="dock-btn" id="dockSquadBtn">
+          <span class="dk-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></span>
+          <span class="dk-lb">대원 편성</span>
+        </button>
+        <button type="button" class="dock-btn shopbtn" id="metaBtn">
+          <span class="dk-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg><span class="dot hidden" id="metaDot"></span></span>
+          <span class="dk-lb">훈장 상점</span>
+          <span class="sb-sub hidden" id="metaBtnSub"></span>
+        </button>
+        <button type="button" class="dock-btn" id="dockTrophyBtn">
+          <span class="dk-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg><span class="dk-badge" id="dockTrophyCnt">0/4</span></span>
+          <span class="dk-lb">전리품</span>
+        </button>
+        <button type="button" class="dock-btn" id="dockRankBtn">
+          <span class="dk-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></span>
+          <span class="dk-lb">계급표</span>
+        </button>
+        <button type="button" class="dock-btn shopbtn install" id="installBtn">
+          <span class="dk-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg></span>
+          <span class="dk-lb">앱 설치</span>
+          <span class="sb-sub hidden" id="installSub"></span>
+        </button>
+      </nav>
+      <div class="lobby-live-pill">
+        <span class="live-dot"></span>
+        <span>실시간 정글 전선 가동 중 · <b>클릭/ENTER로 즉시 출격</b></span>
       </div>
     </footer>
 
@@ -3020,31 +3427,56 @@
     </div>
   </div>
 
-  <!-- ═══ 🗺️ 침투 작전 지도 ═══ -->
+  <!-- ═══ 🗺️ 침투 작전 지도 — 풀스크린 2컬럼 전술 상황실 ═══ -->
   <div id="rogueScreen" class="screen hidden">
-    <div class="title small" id="rgTitle">침투 작전</div>
-    <div id="rgActBar"></div>
-    <div id="rgStatus"></div>
-    <div id="rgMap"></div>
-    <div id="rgInfo"></div>
-    <div id="rgBuild"></div>
-    <div class="row" id="rgBtns">
-      <button class="startbtn ghost" id="rgMenu">◀ 로비로<span class="d-sub">나중에 이어하기</span></button>
-      <button class="startbtn normal" id="rgGo">▶ 구역 출격</button>
-      <button class="startbtn hard" id="rgHot">⚠ 고위험 출격<span class="d-sub">적 강화 · 퍼크+1 · 보상 2배</span></button>
-      <button class="startbtn ghost" id="rgQuit">런 포기</button>
+    <header class="scr-head rg-head">
+      <div class="rg-head-l">
+        <button class="startbtn ghost sm" id="rgMenu">◀ 로비로</button>
+        <button class="startbtn ghost sm rg-quit-sm" id="rgQuit" title="현재 침투 런을 포기하고 정산">포기</button>
+      </div>
+      <div class="scr-head-mid">
+        <div class="title small" id="rgTitle">침투 작전</div>
+        <div id="rgActBar"></div>
+      </div>
+      <div id="rgStatus"></div>
+    </header>
+
+    <div class="rg-workspace">
+      <div class="rg-map-wrap">
+        <div id="rgMap"></div>
+      </div>
+      <aside class="rg-sidebar">
+        <div class="rg-side-card rg-intel-card">
+          <div class="rg-side-h"><span>🎯 선택 구역 브리핑</span><span id="rgNodeTag" class="rg-node-tag">SECTOR</span></div>
+          <div id="rgThumb" class="rg-thumb"></div>
+          <div id="rgInfo"></div>
+        </div>
+        <div class="rg-side-card rg-build-card">
+          <div class="rg-side-h"><span>⚙ 스쿼드 빌드 · 유물</span></div>
+          <div id="rgBuild"></div>
+        </div>
+      </aside>
     </div>
-    <div class="row hidden" id="rgRest">
-      <button class="startbtn easy" id="rgRest0">❤ 치료</button>
-      <button class="startbtn hard" id="rgRest1">💪 단련</button>
-      <button class="startbtn normal" id="rgRest2">🔧 장비 정비</button>
-    </div>
-    <div class="row hidden" id="rgDeal">
-      <button class="startbtn hard" id="rgDeal0"></button>
-      <button class="startbtn hard" id="rgDeal1"></button>
-      <button class="startbtn ghost" id="rgDealNo">거절<span class="d-sub">아무 일도 없다</span></button>
-    </div>
-    <div id="rgHint">↑↓ 선택 · Enter 출격 · H 고위험 출격 · 선택한 구역을 한 번 더 눌러도 출격</div>
+
+    <footer class="rg-foot">
+      <div id="rgHint">↑↓ 선택 · Enter 출격 · H 고위험 출격 · 노드 클릭/호버로 미리보기</div>
+      <div class="rg-actions">
+        <div class="row" id="rgBtns">
+          <button class="startbtn normal rg-cta" id="rgGo">▶ 구역 출격</button>
+          <button class="startbtn hard rg-hot-cta" id="rgHot">⚠ 고위험 출격<span class="d-sub">적 강화 · 퍼크+1 · 보상 2배</span></button>
+        </div>
+        <div class="row hidden" id="rgRest">
+          <button class="startbtn easy" id="rgRest0">❤ 치료</button>
+          <button class="startbtn hard" id="rgRest1">💪 단련</button>
+          <button class="startbtn normal" id="rgRest2">🔧 장비 정비</button>
+        </div>
+        <div class="row hidden" id="rgDeal">
+          <button class="startbtn hard" id="rgDeal0"></button>
+          <button class="startbtn hard" id="rgDeal1"></button>
+          <button class="startbtn ghost" id="rgDealNo">거절<span class="d-sub">아무 일도 없다</span></button>
+        </div>
+      </div>
+    </footer>
   </div>
 
   <!-- ═══ 보급 상점 ═══ -->
@@ -19471,24 +19903,43 @@ function rogueRenderMap(inSub) {
   box.innerHTML = actToast + '<svg viewBox="0 0 100 100" preserveAspectRatio="none">' + svg + '</svg>' + html;
   const sel = avail[rg.sel];
   const infoEl = document.getElementById('rgInfo');
-  const setSelInfo = () => { infoEl.innerHTML = sel ? rogueNodeDesc(sel) : ''; };
+  const thumbEl = document.getElementById('rgThumb');
+  const tagEl = document.getElementById('rgNodeTag');
+  const updateIntel = (nd, previewCol) => {
+    if (!nd) { infoEl.innerHTML = ''; return; }
+    const thName = (STAGES[nd.th] && STAGES[nd.th].name) || 'SECTOR';
+    if (tagEl) {
+      tagEl.textContent = previewCol != null ? ((previewCol + 1) + '열 미리보기 · ' + thName) : (RG_NAME[nd.t] + ' · ' + thName);
+      tagEl.className = 'rg-node-tag t-' + nd.t;
+    }
+    if (thumbEl) {
+      const bg = typeof STAGE_BG_SRC !== 'undefined' && STAGE_BG_SRC[nd.th];
+      const bcfg = nd.t === 'boss' && BOSSCFG[nd.th];
+      const bsrc = bcfg && typeof BOSS_SRC !== 'undefined' && BOSS_SRC[bcfg.shape];
+      thumbEl.style.backgroundImage = bg ? 'url("' + bg + '")' : '';
+      thumbEl.innerHTML = (bsrc ? '<img class="rg-thumb-boss" src="' + bsrc + '" alt="">' : '')
+        + '<span class="rg-thumb-cap">' + RG_ICON[nd.t] + ' ' + RG_NAME[nd.t] + ' · ' + thName + '</span>';
+    }
+    infoEl.innerHTML = (previewCol != null ? '<span style="color:#7dd3fc;font-weight:700;">[' + (previewCol + 1) + '열 미리보기]</span><br>' : '') + rogueNodeDesc(nd);
+  };
+  const setSelInfo = () => updateIntel(sel, null);
   if (!inSub) {
     [].forEach.call(box.querySelectorAll('.rgnode'), b => {
       const c = +b.getAttribute('data-c'), r = +b.getAttribute('data-r'), ai = +b.getAttribute('data-ai');
       const nd = cols[c] && cols[c][r];
       if (!nd) return;
       b.addEventListener('mouseenter', () => {
-        if (ai >= 0) infoEl.innerHTML = rogueNodeDesc(nd);
-        else infoEl.innerHTML = '<span style="color:#9fe8ff;">[' + (c + 1) + '열 미리보기]</span> ' + rogueNodeDesc(nd);
+        if (ai >= 0) updateIntel(nd, null);
+        else updateIntel(nd, c);
       });
       b.addEventListener('mouseleave', setSelInfo);
       b.addEventListener('click', () => {
         if (ai >= 0) {
           if (ai === rg.sel) { rogueGo(false); return; }
-          rg.sel = ai; S.pickup(); rogueRenderMap();
+          rg.sel = ai; S.uiClick(); rogueRenderMap();
         } else {
-          S.pickup();
-          infoEl.innerHTML = '<span style="color:#9fe8ff;">[' + (c + 1) + '열 미리보기]</span> ' + rogueNodeDesc(nd);
+          S.uiClick();
+          updateIntel(nd, c);
         }
       });
     });
