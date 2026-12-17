@@ -103,7 +103,8 @@
   #bFire{right:10%;bottom:5%;width:7.2%;}
   #bNade{right:2%;bottom:5%;}
   #bSpec{right:10.5%;bottom:14%;width:6%;border-color:#ff6a3c;color:#ff8a5c;}
-  #bSwap{right:18%;bottom:9%;width:5.4%;border-color:#9fe8ff;color:#9fe8ff;}
+  #bSwap{right:18%;bottom:9%;width:5.4%;border-color:#9fe8ff;color:#9fe8ff;transition:background .15s,border-color .15s,box-shadow .15s;}
+  #bSwap.eject{border-color:#fb923c;color:#fff;background:rgba(234,88,12,.78);box-shadow:0 0 14px rgba(251,146,60,.55);font-weight:800;}
   /* 대원 교대 — 교대 대원 초상화 버튼. 쿨다운 중엔 흐리게(.cd) */
   #bTag{right:18.4%;bottom:21%;width:5%;border-color:#c8a0ff;color:#e8dcff;overflow:hidden;flex-direction:column;}
   #bTag img{position:absolute;inset:8%;width:84%;height:84%;object-fit:contain;opacity:.85;}
@@ -3417,7 +3418,7 @@
             <span class="kg-k">I/V</span><b>2인 교대</b> (TAG STRIKE)<br>
             <span class="kg-k">Q/E</span>무기 전환 · <span class="kg-k">F/R</span>무기 교체<br>
             <span class="kg-k">B</span><span id="kgShop"><b>보급 상점</b> (언제든)</span><br>
-            <span class="kg-k">↓+점프</span>탈것 하차 · <span class="kg-k">ESC</span>일시정지
+            <span class="kg-k">E·F·V</span>탈것 하차 · <span class="kg-k">ESC</span>일시정지
           </div>
         </div>
         <div class="kg-tip">
@@ -5889,7 +5890,7 @@ let evolc = [], weatherP = [], toasts = [], beams = [], btargets = [];
 let player = null, boss = null, score = 0;
 let stageIndex = 0, stage = STAGES[0];
 let stageTime = 0, spawnTimer = 0, stageBanner = 0, intermission = 0;
-let bossAnnounced = false, lastSpecial = false, lastSwap = false, lastTag = false;
+let bossAnnounced = false, lastSpecial = false, lastSwap = false, lastTag = false, lastEjectGrab = false;
 let lastRank = '', curMusic = 0, selStage = 0, pausedFrom = 'play';
 let bossIntro = 0, bossIntroMax = 130;   // 보스 등장 연출 타이머
 let combo = 0, comboT = 0;
@@ -6024,11 +6025,21 @@ function tagSwap() {
   throwNade(true);
   syncTagButton();
 }
-// 패드 TAG 버튼 — 교대 대원 초상화 · 쿨다운 흐림 · 교대 대원 없으면 숨김
-let tagBtnState = '';
+// 패드 TAG 버튼 + 탑승 중 SWAP → 하차 버튼 자동 전환
+let tagBtnState = '', swapBtnVeh = null;
 function syncTagButton() {
+  if (!player) return;
+  const inVeh = player.mode !== 'foot';
+  if (inVeh !== swapBtnVeh) {
+    swapBtnVeh = inVeh;
+    const sb = document.getElementById('bSwap');
+    if (sb) {
+      sb.classList.toggle('eject', inVeh);
+      sb.textContent = inVeh ? '하차' : 'SWAP';
+    }
+  }
   const b = document.getElementById('bTag');
-  if (!b || !player) return;
+  if (!b) return;
   const q = player.partner, solo = q == null || q < 0;
   const key = (solo ? 's' : q) + '|' + (player.tagCd > 0 ? 1 : 0);
   if (key === tagBtnState) return;
@@ -10601,18 +10612,20 @@ function update() {
   stageTime++;
   if (stageBanner > 0) stageBanner--;
 
-  // ── 탈것 수동 하차 (지상 탈것에서 ↓ + 점프) ─────────────────
-  // 크롤러(tank)는 점프력이 낮아 기둥(pylon)을 못 넘는다. 하차 수단이
-  // 없으면 탈것이 파괴될 때까지 영구히 갇히므로(사막 스테이지 진행 불가
-  // 버그의 원인) 언제든 내려서 걸어서 우회할 수 있게 한다.
+  // ── 탈것 단일 버튼 하차 (E/Q · F/R · V/I · 모바일 하차 버튼) ──
+  // 탑승 중엔 무기 교체(E/Q)·줍기(F/R)·교대(V/I)가 쓰이지 않으므로
+  // 이동/공격 손가락 바로 옆의 단일 키로 지상·비행 6종 모두 즉시 하차한다.
   {
     const pd = player;
-    if (!pd.dead && pd.mode !== 'foot' && !isAirVeh(pd.mode) &&
-        keys.down && keys.jump && !pd.jumpHeld) {
+    const wantEject = (keys.swap && !lastSwap) || (keys.grab && !lastEjectGrab) || (keys.tag && !lastTag);
+    if (!pd.dead && pd.mode !== 'foot' && pd.stunT <= 0 && wantEject) {
       exitMode(false);
       pd.vy = -5.2;                          // 뛰어내리는 홉
-      pd.invuln = Math.max(pd.invuln, 30);
-      pd.jumpHeld = true;                    // 같은 입력으로 곧바로 재점프 방지
+      pd.invuln = Math.max(pd.invuln, 36);
+      lastSwap = !!keys.swap;
+      lastEjectGrab = !!keys.grab;
+      lastTag = !!keys.tag;
+      syncTagButton();
       addFloat(pd.x, pd.y - 16, '하차!', '#9fe8ff');
       S.pickup();
     }
@@ -10882,7 +10895,7 @@ function update() {
             const rideBlocked = p.mode !== 'foot' &&
               (d.jump * ((p.vskin && p.vskin.jumpMul) || 1)) ** 2 / (2 * GRAVITY) < bar.h + 2;
             addFloat(p.x + p.w / 2, p.y - 22,
-              rideBlocked ? '↓+점프로 하차!'
+              rideBlocked ? (IS_TOUCH ? '[하차] 버튼으로 내리기!' : '[E·F] 키로 하차!')
                 : bar.kind === 'duct' ? '↓ 엎드려 통과' : bar.kind === 'wall' ? '위로 우회!' : '점프!',
               '#ffcf3f');
           }
@@ -11046,6 +11059,7 @@ function update() {
   if (p.tagMsgCd > 0) p.tagMsgCd--;
   if (keys.tag && !lastTag) tagSwap();
   lastTag = !!keys.tag;
+  lastEjectGrab = !!keys.grab;
   if (p.tagCd === 0 && p.partner >= 0 && tagBtnState.slice(-1) === '1') {
     addFloat(p.x + p.w / 2, p.y - 26, '⇄ ' + CHARS[p.partner].name + ' 교대 가능', '#c8a0ff');
   }
@@ -16593,6 +16607,16 @@ function drawHUD() {
   ctx.fillStyle = '#f8fafc';
   ctx.fillText(hpTxt, hx + 5, hy + 8.8);
 
+  if (p.mode !== 'foot') {
+    const ejTxt = IS_TOUCH ? '하차 터치' : '[E·F] 하차';
+    const ejW = 48, ejH = 11.5, ejX = hx + hw - ejW, ejY = p.modeT > 0 ? 25.5 : 21;
+    glassPanel(ejX, ejY, ejW, ejH, 3, 'rgba(251,146,60,.82)');
+    ctx.font = '700 6.8px ' + FONT_U;
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#fed7aa';
+    ctx.fillText(ejTxt, ejX + ejW / 2, ejY + 8.3);
+    ctx.textAlign = 'left';
+  }
   if (p.mode !== 'foot' && p.modeT > 0) {
     glassPanel(hx, hy + 14, hw, 4, 2, 'rgba(255,138,92,.45)');
     const tr = clamp(p.modeT / (p.modeTMax || 660), 0, 1);
