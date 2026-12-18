@@ -7686,16 +7686,40 @@ function buildLevel() {
     for (let x = 900; x < stage.len - 600; x += 680)
       hazards.push({ x: x + rnd(-60, 60), t: Math.floor(rnd(0, 280)) });
   }
-  // 언덕·경사로 구간과 겹치는 지상 상자·배럴·아이템을 경사면 위로 자동 정합
+  // 언덕·경사로 구간과 겹치는 점프 발판·상자·배럴·아이템(HELP 포로 포함) 자동 정합 + 차단물 겹침 회피
   if (ramps.length) {
+    platforms.forEach(pl => {
+      if (!pl.floor) {
+        const hy = Math.min(hillTopAt(pl.x + 4), hillTopAt(pl.x + pl.w / 2), hillTopAt(pl.x + pl.w - 4));
+        if (pl.y > hy - 22) pl.y = Math.round(hy - 28);
+      }
+    });
     crates.forEach(c => {
       if (c.y >= GROUND_Y - c.h - 4) c.y = Math.round(hillTopAt(c.x + c.w / 2) - c.h);
     });
     pickups.forEach(q => {
+      const qw = q.w || 12, qh = q.h || 16;
+      if (q.type === 'pow') {
+        const sp = safeGroundSpot(q.x, qw, qh, q.y < GROUND_Y - 26);
+        q.x = sp.x;
+        if (q.y >= GROUND_Y - 26) q.y = sp.y;
+        else {
+          const hy = hillTopAt(q.x + qw / 2);
+          if (q.y + qh > hy) q.y = Math.round(hy - qh);
+        }
+        return;
+      }
       if (q.y >= GROUND_Y - 24 && q.y <= GROUND_Y) {
         const off = GROUND_Y - q.y;
-        const hy = hillTopAt(q.x + (q.w || 12) / 2);
+        const hy = hillTopAt(q.x + qw / 2);
         if (hy < GROUND_Y - 1) q.y = Math.round(hy - off);
+      }
+    });
+  } else {
+    pickups.forEach(q => {
+      if (q.type === 'pow' && q.y >= GROUND_Y - 26) {
+        const sp = safeGroundSpot(q.x, q.w || 12, q.h || 16, false);
+        q.x = sp.x; q.y = sp.y;
       }
     });
   }
@@ -9377,10 +9401,15 @@ function startSurvEvent(k) {
     const spots = rogue
       ? [clamp(pcx + rnd(150, 220), 80, stage.len - 220), clamp(pcx + rnd(320, 420), 120, stage.len - 140)]
       : [sideX(rnd(120, 170)), clamp(pcx + (Math.random() < 0.5 ? -1 : 1) * rnd(200, 260), 40, stage.len - 40)];
-    spots.forEach(x => pickups.push({ x, y: GROUND_Y - 16, type: 'pow', w: 12, h: 16, ttl: d.dur, evt: true }));
+    spots.forEach(x => {
+      const sp = safeGroundSpot(x, 12, 16, false);
+      pickups.push({ x: sp.x, y: sp.y, type: 'pow', w: 12, h: 16, ttl: d.dur, evt: true });
+    });
   } else if (k === 'vehicle') {
     const vt = ['mech', 'tank', 'heli'][Math.floor(Math.random() * 3)];
-    ev.pk = { x: sideX(rnd(50, 80)) - 11, y: vt === 'heli' ? GROUND_Y - 76 : GROUND_Y - 20, type: vt, w: 22, h: 20, timed: 1200, ttl: d.dur, evt: true };
+    const vx0 = sideX(rnd(50, 80)) - 11;
+    const spV = vt === 'heli' ? { x: vx0, y: GROUND_Y - 76 } : safeGroundSpot(vx0, 22, 20, false);
+    ev.pk = { x: spV.x, y: spV.y, type: vt, w: 22, h: 20, timed: 1200, ttl: d.dur, evt: true };
     pickups.push(ev.pk);
   }
   toasts.push({ txt: d.icon + ' 돌발 작전: ' + d.name + ' — ' + d.desc, life: 210 });
@@ -13867,10 +13896,21 @@ function update() {
       if (p.onGround) { p.coyote = 7; p.mechJet = 18; } else if (p.coyote > 0) p.coyote--;
       // 점프 선입력: 착지 직전에 누른 점프를 기억했다가 착지 순간 발동
       if (keys.jump && !p.jumpHeld) p.jumpBuf = 7; else if (p.jumpBuf > 0) p.jumpBuf--;
+      if (p.dropPlT > 0) p.dropPlT--;
       const wantJump = (keys.jump && !p.jumpHeld) || (p.jumpBuf > 0 && p.onGround);
       if (wantJump && !p.dead && p.stunT <= 0) {
         const jm = (p.mode !== 'foot' && p.vskin) ? p.vskin.jumpMul : 1;
-        if (p.onGround || p.coyote > 0) {
+        // 발판 위에서 ↓ + 점프: 발판 아래로 부드럽게 내려가기 (하단 구조물·포로 접근 편의)
+        if (keys.down && p.standPl && p.onGround && p.mode === 'foot') {
+          p.dropPlT = 14;
+          p.y += 5;
+          p.vy = 1.6;
+          p.onGround = false;
+          p.standPl = null;
+          p.coyote = 0;
+          p.jumpBuf = 0;
+          p.crouch = false;
+        } else if (p.onGround || p.coyote > 0) {
           p.vy = d.jump * jm; p.onGround = false; p.jumps = 1; p.coyote = 0; p.jumpBuf = 0; S.jump();
           if (p.mode !== 'foot') {
             p.vehSquash = -0.07;                      // 점프 이륙 시 수직 스트레치
@@ -13972,7 +14012,7 @@ function update() {
         if (p.mode !== 'foot') p.vehTilt = (p.vehTilt || 0) + (sl.ang * p.face - (p.vehTilt || 0)) * 0.35;
       }
     }
-    if (!p.onGround && p.vy >= 0 && !isAirVeh(p.mode)) {
+    if (!p.onGround && p.vy >= 0 && !isAirVeh(p.mode) && !(p.dropPlT > 0)) {
       for (const pl of platforms) {
         const bottom = p.y + p.h;
         if (prevBottom <= pl.y + 4 && bottom >= pl.y && p.x + p.w > pl.x + 2 && p.x < pl.x + pl.w - 2) {
@@ -14404,7 +14444,8 @@ function update() {
       const dd = Math.hypot(dx, dy);
       if (dd < 90 && dd > 1) { pk.x += dx / dd * 3.2; pk.y += dy / dd * 3.2; }
     }
-    if (hitBox(pk.x, pk.y, pk.w || 16, pk.h || 16, p.x, p.y, p.w, p.h)) {
+    const pad = pk.type === 'pow' ? 6 : 0;
+    if (hitBox(pk.x - pad, pk.y - pad, (pk.w || 16) + pad * 2, (pk.h || 16) + pad * 2, p.x, p.y, p.w, p.h)) {
       // 슬롯이 가득 찬 상태의 새 무기는 밟아도 주워지지 않는다 — 교체 제안만 띄운다
       if (weaponNeedsSwap(pk)) {
         const d = Math.abs(pk.x + 8 - (p.x + p.w / 2));
@@ -15687,6 +15728,18 @@ function hillTopAt(cx) {
     if (sy < best) best = sy;
   }
   return best;
+}
+// 지상 포로(HELP)·보급품 안전 배치 헬퍼 — 차단물(벽/기둥) 내부 및 언덕 구조물 아래 매몰 방지
+function safeGroundSpot(x, w, h, skipHillSnap) {
+  let sx = clamp(Math.round(x), 36, Math.max(80, (stage ? stage.len : 2400) - w - 36));
+  for (let tries = 0; tries < 5; tries++) {
+    const hit = barriers.find(bar => sx + w > bar.x - 10 && sx < bar.x + bar.w + 10);
+    if (!hit) break;
+    const after = hit.x + hit.w + 14;
+    sx = (after + w < (stage ? stage.len : 2400) - 40) ? Math.round(after) : Math.max(36, Math.round(hit.x - w - 14));
+  }
+  const sy = skipHillSnap ? GROUND_Y - h : Math.round(hillTopAt(sx + w / 2) - h);
+  return { x: sx, y: sy };
 }
 // 경사로 높이·각도 판정 헬퍼 (메탈슬러그식 비탈길 대각선 오르내림)
 function slopeYAt(cx, footY, prevFootY) {
