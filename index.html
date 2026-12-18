@@ -1644,8 +1644,8 @@
   opacity: 0.42;
   pointer-events: none;
 }
-#startScreen .lobby-bg .lb-l1 { opacity: 0.24; }
-#startScreen .lobby-bg .lb-l2 { opacity: 0.72; }
+#startScreen .lobby-bg .lb-l1 { opacity: 0.14; }
+#startScreen .lobby-bg .lb-l2 { opacity: 0.36; }
 
 /* 로비 상단 바 */
 .lobby-top {
@@ -3392,7 +3392,9 @@
   position: relative;
   width: 100%;
   max-width: 1060px;
-  flex: 1 1 auto;
+  /* 상단 34% 영역에 컴팩트하게 배치 → 중하단에 실시간 전투 전선(지평선+보조 소대)이 가림 없이 탁 트임 */
+  flex: 0 0 auto;
+  height: clamp(172px, 34vh, 272px);
   min-height: 0;
   display: flex;
   flex-direction: column;
@@ -3405,9 +3407,9 @@
 .orbit-ring {
   position: absolute;
   left: 50%;
-  top: 50%;
-  width: min(86%, 820px);
-  height: clamp(64px, 13vh, 124px);
+  top: 46%;
+  width: min(84%, 790px);
+  height: clamp(54px, 10.5vh, 102px);
   transform: translate(-50%, -50%);
   border-radius: 50%;
   border: 1.5px solid rgba(56, 189, 248, 0.32);
@@ -3418,14 +3420,14 @@
 .orbit-ring::after {
   content: '';
   position: absolute;
-  inset: 14px 42px;
+  inset: 12px 40px;
   border-radius: 50%;
   border: 1px dashed rgba(250, 204, 21, 0.22);
 }
 
 .orbit-track {
   position: absolute;
-  inset: 0 0 44px 0;
+  inset: 0 0 38px 0;
   pointer-events: auto;
 }
 
@@ -3433,7 +3435,7 @@
   position: absolute;
   left: 50%;
   top: 50%;
-  width: clamp(112px, 13vw, 170px);
+  width: clamp(98px, 11.2vw, 148px);
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -3444,12 +3446,37 @@
 }
 .orbit-item img {
   width: 100%;
-  height: clamp(110px, 17vh, 176px);
+  height: clamp(96px, 14.5vh, 146px);
   object-fit: contain;
   pointer-events: none;
   filter: drop-shadow(0 12px 18px rgba(0, 0, 0, 0.72));
   -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 84%, transparent 100%);
   mask-image: linear-gradient(180deg, #000 0%, #000 84%, transparent 100%);
+}
+/* 보조대원 6종 타원 카드: 사각 초상화를 네온 홀로그램 메달 프레임으로 마감 */
+.orbit-item.is-comp .oi-cframe {
+  width: clamp(86px, 9.8vw, 128px);
+  height: clamp(86px, 9.8vw, 128px);
+  border-radius: 18px;
+  overflow: hidden;
+  border: 2px solid color-mix(in srgb, var(--comp-col, #38bdf8) 65%, rgba(255,255,255,0.2));
+  background: radial-gradient(circle at 50% 35%, rgba(30, 41, 59, 0.9), rgba(7, 13, 25, 0.96));
+  box-shadow: 0 12px 24px rgba(0, 0, 0, 0.76), 0 0 16px color-mix(in srgb, var(--comp-col, #38bdf8) 28%, transparent);
+}
+.orbit-item.is-comp.front .oi-cframe {
+  border-color: var(--comp-col, #38bdf8);
+  box-shadow: 0 0 26px color-mix(in srgb, var(--comp-col, #38bdf8) 55%, transparent), 0 14px 26px rgba(0, 0, 0, 0.85);
+}
+.orbit-item.is-comp img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: none;
+  -webkit-mask-image: none;
+  mask-image: none;
+}
+.orbit-item.is-comp .oi-tag {
+  margin-top: -8px;
 }
 .orbit-item .oi-tag {
   margin-top: -12px;
@@ -3472,6 +3499,9 @@
 .orbit-item.front img {
   filter: drop-shadow(0 0 22px rgba(250, 204, 21, 0.32)) drop-shadow(0 14px 22px rgba(0, 0, 0, 0.82));
 }
+.orbit-item.is-comp.front img {
+  filter: none;
+}
 .orbit-item.locked .oi-lock {
   position: absolute;
   top: 6px;
@@ -3492,11 +3522,11 @@
   flex-direction: column;
   align-items: center;
   gap: 2px;
-  padding: 5px 16px 6px;
+  padding: 5px 14px 6px;
   border-radius: 14px;
-  background: rgba(7, 13, 25, 0.86);
-  border: 1px solid rgba(56, 189, 248, 0.32);
-  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.52);
+  background: rgba(7, 13, 25, 0.88);
+  border: 1px solid rgba(56, 189, 248, 0.34);
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.54);
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
   flex-shrink: 0;
@@ -3505,6 +3535,36 @@
   display: flex;
   align-items: center;
   gap: 8px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+.os-tabs {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 2px;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.92);
+  border: 1px solid rgba(148, 163, 184, 0.28);
+}
+.os-tab {
+  border: none;
+  background: transparent;
+  color: #94a3b8;
+  font: 800 10px var(--f-ui);
+  padding: 3px 9px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background 0.16s, color 0.16s, box-shadow 0.16s;
+  white-space: nowrap;
+}
+.os-tab:hover {
+  color: #e2e8f0;
+}
+.os-tab.active {
+  background: linear-gradient(90deg, rgba(56, 189, 248, 0.26), rgba(245, 158, 11, 0.22));
+  color: #fde047;
+  box-shadow: inset 0 0 0 1px rgba(250, 204, 21, 0.55);
 }
 .os-badge {
   font: 800 9px var(--f-ui);
@@ -3529,40 +3589,44 @@
   color: #94a3b8;
 }
 
-/* 하단 3모드 선선택 + 출격 콘솔 (넓은 3등분 풀와이드 카드) */
+/* 하단 3모드 선선택 + 출격 콘솔 (슬림 풀와이드 카드 — 위쪽 라이브 전장 공간 확보) */
 .lobby-console.orbit-console {
   width: 100%;
   max-width: 1060px;
   flex-shrink: 0;
-  padding: clamp(8px, 1.2vh, 13px) clamp(12px, 1.8vw, 18px);
-  gap: 7px;
+  padding: clamp(6px, 0.9vh, 10px) clamp(12px, 1.6vw, 16px);
+  gap: 5px;
 }
 .orbit-console .orbit-launch {
   width: 100% !important;
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 6px;
+}
+.orbit-console #resumeRunBtn.resume {
+  padding: 6px 12px !important;
+  font-size: 12px !important;
 }
 .orbit-console .modes.mode-tabs {
   display: grid !important;
   grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
-  gap: 10px !important;
+  gap: 9px !important;
   width: 100% !important;
 }
 .orbit-console .modes.mode-tabs .modecard {
   width: 100% !important;
   max-width: none !important;
   min-width: 0 !important;
-  min-height: clamp(66px, 9.2vh, 86px) !important;
-  padding: 9px 12px !important;
+  min-height: clamp(58px, 7.8vh, 76px) !important;
+  padding: 7px 11px !important;
 }
 .orbit-console .launch-row {
   display: flex;
   align-items: stretch;
-  gap: 10px;
+  gap: 9px;
 }
 .orbit-console .play-cta {
-  min-height: clamp(46px, 6.2vh, 54px);
+  min-height: clamp(42px, 5.4vh, 48px);
 }
 #startScreen .lobby-bottom {
   flex-shrink: 0;
@@ -4084,7 +4148,10 @@
         <div class="orbit-track" id="orbitTrack"></div>
         <div class="orbit-spot" id="orbitSpot">
           <div class="os-top">
-            <span class="os-badge">SQUAD ROSTER · 6 OPERATIVES</span>
+            <div class="os-tabs" role="tablist" aria-label="로스터 전환">
+              <button type="button" class="os-tab active" id="orbitTabMain" role="tab" aria-selected="true">🎖 주 대원 6</button>
+              <button type="button" class="os-tab" id="orbitTabComp" role="tab" aria-selected="false">🐾 보조대원 6</button>
+            </div>
             <b class="os-name" id="orbitName">IAN</b>
             <span class="os-role" id="orbitRole">ASSAULT</span>
           </div>
@@ -23188,35 +23255,82 @@ let heroT = 0, heroShownChar = -1, heroShownPartner = -1;
     }
   })();
 })();
-// ── 첫 랜딩 6인 3D 타원 회전 쇼케이스 (Elliptical Orbit Carousel) ──
+// ── 첫 랜딩 6인 3D 타원 회전 쇼케이스 (주 대원 6 / 동물·로봇 보조대원 6 전환) ──
 let orbitAng = Math.PI / 2, orbitTarget = null, orbitPauseT = 0, orbitHover = false, orbitBuilt = false, orbitFrontIdx = -1;
+let orbitKind = 'main', orbitAutoT = 0, orbitUserPinned = false;
 const orbitEls = [];
+
+function buildOrbitTrack(kind) {
+  const track = document.getElementById('orbitTrack');
+  if (!track) return;
+  orbitKind = kind === 'comp' ? 'comp' : 'main';
+  orbitFrontIdx = -1;
+  orbitTarget = null;
+  orbitAng = Math.PI / 2 + 0.14;
+  orbitPauseT = 40;
+  orbitAutoT = 0;
+  track.innerHTML = '';
+  orbitEls.length = 0;
+
+  const tMain = document.getElementById('orbitTabMain');
+  const tComp = document.getElementById('orbitTabComp');
+  if (tMain) { tMain.classList.toggle('active', orbitKind === 'main'); tMain.setAttribute('aria-selected', String(orbitKind === 'main')); }
+  if (tComp) { tComp.classList.toggle('active', orbitKind === 'comp'); tComp.setAttribute('aria-selected', String(orbitKind === 'comp')); }
+
+  if (orbitKind === 'main') {
+    CHARS.forEach((c, i) => {
+      const owned = charOwned(i);
+      const el = document.createElement('div');
+      el.className = 'orbit-item' + (owned ? '' : ' locked');
+      el.innerHTML = '<img alt="' + c.name + '" src="' + (PORTRAIT_SRC[c.name] || '') + '">'
+        + (owned ? '' : '<span class="oi-lock">🔒 ' + c.unlock + '</span>')
+        + '<span class="oi-tag">' + c.name + ' · ' + c.role + '</span>';
+      el.addEventListener('click', () => {
+        S.init(); S.uiClick();
+        const base = Math.PI / 2 - (i / CHARS.length) * TAU;
+        let diffA = (base - orbitAng) % TAU;
+        if (diffA > Math.PI) diffA -= TAU;
+        if (diffA < -Math.PI) diffA += TAU;
+        orbitTarget = orbitAng + diffA;
+        orbitPauseT = 210;
+      });
+      track.appendChild(el);
+      orbitEls.push(el);
+    });
+  } else {
+    COMPANIONS.forEach((c, i) => {
+      const owned = typeof compOwned === 'function' ? compOwned(i) : !c.unlock;
+      const el = document.createElement('div');
+      el.className = 'orbit-item is-comp' + (owned ? '' : ' locked');
+      el.style.setProperty('--comp-col', c.accent || '#38bdf8');
+      el.innerHTML = '<div class="oi-cframe"><img alt="' + c.name + '" src="' + (COMP_PORTRAIT_SRC[c.key] || '') + '"></div>'
+        + (owned ? '' : '<span class="oi-lock">🔒 ' + c.unlock + '</span>')
+        + '<span class="oi-tag">' + c.icon + ' ' + c.name + ' · ' + (c.type === 'air' ? '공중' : '지상') + '</span>';
+      el.addEventListener('click', () => {
+        S.init(); S.uiClick();
+        const base = Math.PI / 2 - (i / COMPANIONS.length) * TAU;
+        let diffA = (base - orbitAng) % TAU;
+        if (diffA > Math.PI) diffA -= TAU;
+        if (diffA < -Math.PI) diffA += TAU;
+        orbitTarget = orbitAng + diffA;
+        orbitPauseT = 210;
+      });
+      track.appendChild(el);
+      orbitEls.push(el);
+    });
+  }
+}
+
 function initOrbitShowcase() {
   const track = document.getElementById('orbitTrack');
   const stageEl = document.getElementById('orbitStage');
   if (!track || orbitBuilt) return;
   orbitBuilt = true;
-  track.innerHTML = '';
-  orbitEls.length = 0;
-  CHARS.forEach((c, i) => {
-    const el = document.createElement('div');
-    el.className = 'orbit-item' + (charOwned(i) ? '' : ' locked');
-    el.innerHTML = '<img alt="' + c.name + '" src="' + (PORTRAIT_SRC[c.name] || '') + '">'
-      + (charOwned(i) ? '' : '<span class="oi-lock">🔒 ' + c.unlock + '</span>')
-      + '<span class="oi-tag">' + c.name + ' · ' + c.role + '</span>';
-    el.addEventListener('click', () => {
-      S.init(); S.uiClick();
-      // 클릭한 대원을 정면(sin = +1, ang = PI/2)으로 부드럽게 회전 포커스
-      const base = Math.PI / 2 - (i / CHARS.length) * TAU;
-      let diffA = (base - orbitAng) % TAU;
-      if (diffA > Math.PI) diffA -= TAU;
-      if (diffA < -Math.PI) diffA += TAU;
-      orbitTarget = orbitAng + diffA;
-      orbitPauseT = 210;
-    });
-    track.appendChild(el);
-    orbitEls.push(el);
-  });
+  buildOrbitTrack('main');
+  const tMain = document.getElementById('orbitTabMain');
+  const tComp = document.getElementById('orbitTabComp');
+  if (tMain) tMain.addEventListener('click', (e) => { e.stopPropagation(); S.init(); S.uiClick(); orbitUserPinned = true; buildOrbitTrack('main'); });
+  if (tComp) tComp.addEventListener('click', (e) => { e.stopPropagation(); S.init(); S.uiClick(); orbitUserPinned = true; buildOrbitTrack('comp'); });
   if (stageEl) {
     stageEl.addEventListener('pointerenter', () => { orbitHover = true; });
     stageEl.addEventListener('pointerleave', () => { orbitHover = false; });
@@ -23227,7 +23341,8 @@ function heroLoop() {
   requestAnimationFrame(heroLoop);
   if (elStart.classList.contains('hidden')) return;
   if (!orbitBuilt) initOrbitShowcase();
-  if (orbitEls.length === CHARS.length) {
+  const list = orbitKind === 'comp' ? COMPANIONS : CHARS;
+  if (orbitEls.length === list.length) {
     if (orbitTarget != null) {
       const da = orbitTarget - orbitAng;
       if (Math.abs(da) < 0.004) { orbitAng = orbitTarget; orbitTarget = null; }
@@ -23236,20 +23351,25 @@ function heroLoop() {
       orbitPauseT--;
     } else if (!orbitHover) {
       orbitAng += 0.0055;
+      // 수동 고정 전엔 약 1바퀴(~16초)마다 주 대원 ↔ 보조대원 로스터 자연 순환
+      if (!orbitUserPinned && ++orbitAutoT > 960) {
+        buildOrbitTrack(orbitKind === 'main' ? 'comp' : 'main');
+        return;
+      }
     }
     let bestI = 0, bestDepth = -1;
-    for (let i = 0; i < CHARS.length; i++) {
-      const ang = orbitAng + (i / CHARS.length) * TAU;
+    for (let i = 0; i < list.length; i++) {
+      const ang = orbitAng + (i / list.length) * TAU;
       const depth = (Math.sin(ang) + 1) * 0.5; // 0(뒤) ~ 1(정면)
       const xOff = Math.cos(ang) * 38;         // 좌우 넓은 타원 폭 (%)
-      const yOff = Math.sin(ang) * 24;         // 상하 원근 호 (%)
-      const sc = 0.56 + depth * 0.52;
-      const op = 0.44 + depth * 0.56;
+      const yOff = Math.sin(ang) * 25;         // 상하 원근 호 (%)
+      const sc = 0.50 + depth * 0.52;
+      const op = 0.42 + depth * 0.58;
       const br = 0.56 + depth * 0.48;
       const el = orbitEls[i];
       el.style.left = (50 + xOff) + '%';
-      el.style.top = (48 + yOff) + '%';
-      el.style.transform = 'translate(-50%, -72%) scale(' + sc.toFixed(3) + ')';
+      el.style.top = ((orbitKind === 'comp' ? 44 : 47) + yOff) + '%';
+      el.style.transform = 'translate(-50%, ' + (orbitKind === 'comp' ? '-74%' : '-68%') + ') scale(' + sc.toFixed(3) + ')';
       el.style.opacity = op.toFixed(3);
       el.style.filter = 'brightness(' + br.toFixed(2) + ')';
       el.style.zIndex = String(Math.round(depth * 100));
@@ -23259,18 +23379,25 @@ function heroLoop() {
       orbitFrontIdx = bestI;
       orbitEls.forEach((el, i) => {
         el.classList.toggle('front', i === bestI);
-        const owned = charOwned(i);
+        const owned = orbitKind === 'comp' ? (typeof compOwned === 'function' ? compOwned(i) : !COMPANIONS[i].unlock) : charOwned(i);
         el.classList.toggle('locked', !owned);
         const lk = el.querySelector('.oi-lock');
         if (owned && lk) lk.remove();
       });
-      const fc = CHARS[bestI];
       const on = document.getElementById('orbitName');
       const or = document.getElementById('orbitRole');
       const os = document.getElementById('orbitSub');
-      if (on) on.textContent = fc.name;
-      if (or) or.textContent = fc.role;
-      if (os) os.textContent = fc.traitName + (fc.gunTrait ? ' · ' + fc.gunTrait : '');
+      if (orbitKind === 'comp') {
+        const fc = COMPANIONS[bestI];
+        if (on) on.textContent = fc.icon + ' ' + fc.name;
+        if (or) or.textContent = (fc.title || fc.key) + ' · ' + (fc.type === 'air' ? '공중' : '지상');
+        if (os) os.textContent = fc.desc + ' · SYNC: ' + fc.syncName;
+      } else {
+        const fc = CHARS[bestI];
+        if (on) on.textContent = fc.name;
+        if (or) or.textContent = fc.role;
+        if (os) os.textContent = fc.traitName + (fc.gunTrait ? ' · ' + fc.gunTrait : '');
+      }
     }
   }
 }
@@ -25641,47 +25768,91 @@ function drawFirstRunTutorial() {
   ctx.restore();
 }
 
-// 로비 배경 실시간 라이브 액션 어트랙트 전투 (첫 1초 만에 장르·액션 직관 전달!)
+// 로비 배경 실시간 라이브 액션 어트랙트 전투 (주 대원 + HD 동물·로봇 보조 소대 실시간 교전!)
 const lobbyDemo = {
-  shots: [], foes: [], booms: [], sparks: [], floats: [], heliX: -80, nextFoe: 20, fireCd: 0,
+  shots: [], arcs: [], foes: [], booms: [], sparks: [], floats: [], heliX: -80, nextFoe: 18, fireCd: 0, compCd: 0,
 };
-function drawLobbyAttract() {
+function lobbyDemoCompIds() {
+  const base = (save && Array.isArray(save.compTeam) && save.compTeam.length) ? save.compTeam.slice(0, 3) : [0];
+  const fallback = [0, 1, 2, 3, 4, 5]; // K-9 REX, AEGIS-BOT, FALCON-X, VULCAN-MK2, KONG-09, SPARK-ORB
+  for (let i = 0; i < fallback.length && base.length < 3; i++) {
+    if (base.indexOf(fallback[i]) < 0) base.push(fallback[i]);
+  }
+  return base;
+}
+function drawLobbyAttract(groundYOverride) {
   const d = lobbyDemo;
-  const groundY = GROUND_Y;
-  const hx = 105, px2 = 62;
+  const groundY = groundYOverride != null ? groundYOverride : GROUND_Y;
+  const hx = 88;
+  const cIds = lobbyDemoCompIds();
   // 원경 헬기/드론 패스바이
   d.heliX += 0.9;
   if (d.heliX > W + 140) d.heliX = -120;
   ctx.save();
-  ctx.globalAlpha = 0.55;
+  ctx.globalAlpha = 0.52;
   ctx.fillStyle = '#1e293b';
-  ctx.fillRect(d.heliX - 18, 66, 36, 10);
-  ctx.fillRect(d.heliX - 28, 69, 14, 4);
+  ctx.fillRect(d.heliX - 18, 42, 36, 9);
+  ctx.fillRect(d.heliX - 28, 45, 14, 4);
   ctx.fillStyle = '#38bdf8';
-  ctx.fillRect(d.heliX + 6, 68, 8, 4);
+  ctx.fillRect(d.heliX + 6, 44, 8, 3.5);
   ctx.fillStyle = 'rgba(226,232,240,.45)';
   const rw = 26 + Math.sin(tick * 1.1) * 14;
-  ctx.fillRect(d.heliX - rw, 62, rw * 2, 2);
+  ctx.fillRect(d.heliX - rw, 38, rw * 2, 2);
   ctx.restore();
+
+  // 편성된 보조대원 3기 배치 계산 (지상형은 전위/후위 질주 · 공중형은 상공 호위 비행)
+  const demoComps = [];
+  let gIdx = 0, aIdx = 0;
+  cIds.forEach((cid, idx) => {
+    const c = COMPANIONS[cid];
+    if (!c) return;
+    const isAir = c.type === 'air';
+    const xPos = isAir
+      ? (aIdx === 0 ? hx + 32 : aIdx === 1 ? hx - 34 : hx + 70) + Math.sin(tick * 0.04 + idx * 2) * 8
+      : (gIdx === 0 ? hx + 46 : gIdx === 1 ? hx - 38 : hx + 82) + Math.sin(tick * 0.035 + idx) * 6;
+    const yPos = isAir
+      ? groundY - (aIdx === 0 ? 34 : aIdx === 1 ? 46 : 38) + Math.sin(tick * 0.06 + idx * 1.7) * 5
+      : groundY;
+    if (isAir) aIdx++; else gIdx++;
+    demoComps.push({ id: cid, c, x: xPos, y: yPos, idx });
+  });
 
   // 적 스폰 (우측에서 전진하는 보병·드론)
   if (--d.nextFoe <= 0 && d.foes.length < 4) {
-    d.nextFoe = 38 + Math.floor(Math.random() * 28);
-    const fly = Math.random() < 0.35;
+    d.nextFoe = 34 + Math.floor(Math.random() * 26);
+    const fly = Math.random() < 0.38;
     d.foes.push({
-      x: W + 24, y: fly ? groundY - 56 - Math.random() * 34 : groundY,
-      fly, hp: 3, hit: 0, vx: -(1.1 + Math.random() * 0.7),
+      x: W + 24, y: fly ? groundY - 34 - Math.random() * 24 : groundY,
+      fly, hp: 3, hit: 0, vx: -(1.15 + Math.random() * 0.65),
     });
   }
-  // 스쿼드 2인 자동 사격
+  // 주 대원 자동 사격
   if (--d.fireCd <= 0) {
     d.fireCd = 11;
     const tgt = d.foes[0];
-    const ang = tgt ? Math.atan2((tgt.y - (tgt.fly ? 0 : 16)) - (groundY - 22), tgt.x - (hx + 14)) : 0;
-    const sp = 9.5;
-    d.shots.push({ x: hx + 16, y: groundY - 22, vx: Math.cos(ang) * sp, vy: Math.sin(ang) * sp, col: '#fde047', life: 60 });
-    if (tick % 22 < 11) {
-      d.shots.push({ x: px2 + 14, y: groundY - 20, vx: Math.cos(ang) * sp, vy: Math.sin(ang) * sp, col: '#38bdf8', life: 60 });
+    const ang = tgt ? Math.atan2((tgt.y - (tgt.fly ? 0 : 15)) - (groundY - 21), tgt.x - (hx + 14)) : 0;
+    const sp = 9.6;
+    d.shots.push({ x: hx + 16, y: groundY - 21, vx: Math.cos(ang) * sp, vy: Math.sin(ang) * sp, col: '#fde047', life: 60 });
+  }
+  // 보조대원 소대 자동 협동 공격 (탄환 + 레이저/전기 아크)
+  if (--d.compCd <= 0 && demoComps.length) {
+    d.compCd = 18;
+    const dc = demoComps[Math.floor(tick / 18) % demoComps.length];
+    const tgt = d.foes[0];
+    const sy = dc.c.type === 'air' ? dc.y - 10 : dc.y - 14;
+    if (tgt && (dc.c.key === 'SPARK' || dc.c.key === 'AEGIS')) {
+      const ty = tgt.fly ? tgt.y : tgt.y - 14;
+      d.arcs.push({ x1: dc.x + 8, y1: sy, x2: tgt.x, y2: ty, col: dc.c.accent, life: 10 });
+      tgt.hp--; tgt.hit = 5;
+      for (let k = 0; k < 5; k++) d.sparks.push({ x: tgt.x, y: ty, vx: rnd(-2.2, 2.2), vy: rnd(-2.2, 0.6), life: 14, c: dc.c.accent });
+      if (tgt.hp <= 0) {
+        d.booms.push({ x: tgt.x, y: ty, t: 0 });
+        d.floats.push({ x: tgt.x, y: ty - 14, txt: String(55 + Math.floor(Math.random() * 45)), life: 26, c: dc.c.accent });
+      }
+    } else {
+      const ang = tgt ? Math.atan2((tgt.y - (tgt.fly ? 0 : 14)) - sy, tgt.x - (dc.x + 10)) : 0;
+      const sp = 9.0;
+      d.shots.push({ x: dc.x + 10, y: sy, vx: Math.cos(ang) * sp, vy: Math.sin(ang) * sp, col: dc.c.accent || '#38bdf8', life: 56 });
     }
   }
   // 탄환 업데이트 & 명중
@@ -25702,27 +25873,41 @@ function drawLobbyAttract() {
     }
   });
   d.shots = d.shots.filter(s => s.life > 0 && s.x < W + 20);
+  d.arcs.forEach(a => a.life--); d.arcs = d.arcs.filter(a => a.life > 0);
   d.foes.forEach(f => { f.x += f.vx; if (f.hit > 0) f.hit--; });
-  d.foes = d.foes.filter(f => f.hp > 0 && f.x > hx + 30);
+  d.foes = d.foes.filter(f => f.hp > 0 && f.x > hx + 75);
   d.booms.forEach(b => b.t++); d.booms = d.booms.filter(b => b.t < 16);
   d.sparks.forEach(p => { p.x += p.vx; p.y += p.vy; p.vy += 0.14; p.life--; }); d.sparks = d.sparks.filter(p => p.life > 0);
   d.floats.forEach(fl => { fl.y -= 0.55; fl.life--; }); d.floats = d.floats.filter(fl => fl.life > 0);
 
-  // 스쿼드 2인 달리기 스프라이트 렌더
+  // 주 대원 달리기 스프라이트 렌더 (HD 헤드 + 셀 잉크 리마스터)
   const drawDemoHero = (ci, xPos, phaseOff) => {
     if (!SPRITES[ci] || !SPRITES[ci].run) return;
     const set = SPRITES[ci].run;
     const fr = set[Math.floor(tick * 0.18 + phaseOff) % set.length];
     ctx.save();
-    ctx.fillStyle = 'rgba(0,0,0,0.45)';
-    ctx.beginPath(); ctx.ellipse(xPos, groundY + 1, 12, 3.5, 0, 0, TAU); ctx.fill();
+    ctx.fillStyle = 'rgba(0,0,0,0.42)';
+    ctx.beginPath(); ctx.ellipse(xPos, groundY + 1, 11, 3, 0, 0, TAU); ctx.fill();
     ctx.translate(xPos, groundY);
     blitSpr(ctx, fr.cv, -SPR_OX, -SPR_OY);
     ctx.restore();
   };
-  const pt = teamPartner();
-  if (pt >= 0) drawDemoHero(pt, px2, 2);
   drawDemoHero(selChar, hx, 0);
+
+  // HD 보조대원 3기 동시 출격 렌더 (지상 + 공중 편대!)
+  demoComps.forEach(dc => {
+    const fakeB = {
+      animT: tick * 0.11 + dc.idx * 1.9,
+      vx: 1.5, vy: dc.c.type === 'air' ? Math.cos(tick * 0.06 + dc.idx) * 0.8 : 0,
+      face: 1, flyMode: dc.c.type === 'air',
+      flash: (d.compCd > 12) ? 4 : 0,
+      lungeT: (dc.c.key === 'REX' || dc.c.key === 'KONG') && (tick % 95 < 14) ? 6 : 0,
+    };
+    ctx.save();
+    ctx.translate(Math.round(dc.x), Math.round(dc.y));
+    drawCompanionSprite(fakeB, dc.c);
+    ctx.restore();
+  });
 
   // 적 렌더 (ESPR 활용 또는 실루엣)
   d.foes.forEach(f => {
@@ -25749,19 +25934,32 @@ function drawLobbyAttract() {
     ctx.restore();
   });
 
-  // 탄환 트레이서 · 폭발 · 스파크 · 데미지 팝업
+  // 탄환 트레이서 · 전기/레이저 아크 · 폭발 · 스파크 · 데미지 팝업
   ctx.save();
   ctx.lineCap = 'round';
   d.shots.forEach(s => {
-    ctx.strokeStyle = s.col; ctx.lineWidth = 2.4; ctx.globalAlpha = 0.85;
-    ctx.beginPath(); ctx.moveTo(s.x - s.vx * 1.4, s.y - s.vy * 1.4); ctx.lineTo(s.x, s.y); ctx.stroke();
+    ctx.strokeStyle = s.col; ctx.lineWidth = 2.2; ctx.globalAlpha = 0.86;
+    ctx.beginPath(); ctx.moveTo(s.x - s.vx * 1.35, s.y - s.vy * 1.35); ctx.lineTo(s.x, s.y); ctx.stroke();
   });
+  ctx.globalCompositeOperation = 'lighter';
+  d.arcs.forEach(a => {
+    ctx.globalAlpha = a.life / 10;
+    ctx.strokeStyle = a.col; ctx.lineWidth = 2.4;
+    ctx.beginPath(); ctx.moveTo(a.x1, a.y1);
+    for (let s = 1; s < 4; s++) {
+      const f = s / 4;
+      ctx.lineTo(a.x1 + (a.x2 - a.x1) * f + rnd(-3, 3), a.y1 + (a.y2 - a.y1) * f + rnd(-3, 3));
+    }
+    ctx.lineTo(a.x2, a.y2); ctx.stroke();
+    ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 0.9; ctx.stroke();
+  });
+  ctx.globalCompositeOperation = 'source-over';
   d.booms.forEach(b => {
-    const k = b.t / 16, r = 6 + 26 * (1 - (1 - k) * (1 - k));
+    const k = b.t / 16, r = 6 + 24 * (1 - (1 - k) * (1 - k));
     ctx.globalAlpha = 1 - k * 0.85;
     ctx.fillStyle = '#f97316'; ctx.beginPath(); ctx.arc(b.x, b.y, r, 0, TAU); ctx.fill();
     ctx.fillStyle = '#fef08a'; ctx.beginPath(); ctx.arc(b.x, b.y, r * 0.55, 0, TAU); ctx.fill();
-    ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(b.x, b.y, r * 1.15, 0, TAU); ctx.stroke();
+    ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1.4; ctx.beginPath(); ctx.arc(b.x, b.y, r * 1.15, 0, TAU); ctx.stroke();
   });
   ctx.globalAlpha = 1;
   d.sparks.forEach(p => { ctx.fillStyle = p.c; ctx.fillRect(p.x - 1, p.y - 1, 2.2, 2.2); });
@@ -25820,17 +26018,43 @@ function loop() {
     tick++;
     draw();
   } else {
-    // 메뉴 배경: 실시간 런앤건 라이브 전투 어트랙트 씬!
+    // 메뉴 배경: 하단 콘솔(.orbit-console) 실제 상단 위치에 맞춰 전투 지면을 동적으로 자동 정렬! (이어하기 배너 유무·화면 비율 무관 100% 비가림)
     tick++;
+    if (tick % 12 === 1 || !lobbyDemo._gY) {
+      let gY = GROUND_Y - 62;
+      const consEl = !elStart.classList.contains('hidden') && document.querySelector('.lobby-console.orbit-console');
+      if (consEl && cv) {
+        const cvR = cv.getBoundingClientRect();
+        const coR = consEl.getBoundingClientRect();
+        if (cvR.height > 100 && coR.height > 40) {
+          const topRatio = (coR.top - cvR.top) / cvR.height;
+          gY = clamp(Math.round(H * topRatio) - 5, 142, GROUND_Y - 18);
+        }
+      }
+      lobbyDemo._gY = gY;
+    }
+    const menuGroundY = lobbyDemo._gY;
+    const menuLift = GROUND_Y - menuGroundY;
     drawSky();
     drawParallax();
     ctx.save();
-    ctx.translate(-Math.round(cam), 0);
+    ctx.translate(-Math.round(cam), -menuLift);
     drawGround();
     ctx.restore();
-    drawLobbyAttract();
+    // 상향 지면 아래쪽을 깊은 다크 정글 지하 단면으로 자연스럽게 마감 (하단 콘솔 배경과 일체화)
+    const subTop = H - menuLift;
+    const sg = ctx.createLinearGradient(0, subTop - 6, 0, H);
+    sg.addColorStop(0, 'rgba(18, 22, 16, 0.90)');
+    sg.addColorStop(0.28, 'rgba(8, 13, 22, 0.97)');
+    sg.addColorStop(1, '#04070e');
+    ctx.fillStyle = sg;
+    ctx.fillRect(0, subTop - 2, W, menuLift + 4);
+    drawLobbyAttract(menuGroundY);
     drawWeather();
+    ctx.save();
+    ctx.translate(0, -menuLift);
     drawForeground();
+    ctx.restore();
     cam += 1.25;
     if (cam > stage.len - W) cam = 0;
   }

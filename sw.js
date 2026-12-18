@@ -1,7 +1,7 @@
 // JUNGLE STRIKE DX — 서비스 워커 (앱 설치 + 오프라인 플레이)
 // 전략: 같은 오리진 요청은 네트워크 우선(온라인이면 항상 최신 배포), 실패 시 캐시.
 //       폰트·CDN(cross-origin)은 캐시 우선. 캐시 이름을 올리면 옛 캐시는 activate에서 정리된다.
-const CACHE = 'jsdx-v22';
+const CACHE = 'jsdx-v23';
 const SHELL = ['/', '/index.html', '/manifest.webmanifest', '/icon-192.png', '/icon-512.png', '/icon-512-maskable.png', '/favicon.png', '/apple-touch-icon.png'];
 
 self.addEventListener('install', e => {
