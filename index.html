@@ -11827,11 +11827,11 @@ function onEnemyKilled(e) {
     flashScreen = Math.max(flashScreen, 4);
     S.power();
   }
-  // 서바이벌: SURV_PERK_KILLS킬마다 3택 퍼크 지급 + 현상금 표적 · 정예의 필살기 캡슐
+  if (e.bounty) bountyKilled(e);          // 💰 돌발 작전의 현상금 표적(서바이벌 · 침투 — 침투에서는 불리지 않아, 잡아도 "표적을 놓쳤다"로 끝나고 상금이 없었다)
+  // 서바이벌: SURV_PERK_KILLS킬마다 3택 퍼크 지급 + 정예의 필살기 캡슐
   if (survival) {
     survKills++;
-    if (e.bounty) bountyKilled(e);
-    else if (e.elite && Math.random() < 0.05 * (1 + umod('caps'))) dropUltCapsule(e.x, GROUND_Y - 18);
+    if (!e.bounty && e.elite && Math.random() < 0.05 * (1 + umod('caps'))) dropUltCapsule(e.x, GROUND_Y - 18);
     if (survKills >= survNext) {
       survNext += SURV_PERK_KILLS;
       perkPendingT = Math.max(perkPendingT, 40);
