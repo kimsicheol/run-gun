@@ -13764,10 +13764,15 @@ function stepBullet(b) {
   b.y += b.vy;
   b.life--;
 
+  // 📖 작전 표적: 총구는 몸(차체) 앞이라, 표적에 겹쳐 서서 쏘면 탄환이 표적 너머에서 태어나 그냥 지나쳤다.
+  //   대원이 쏜 탄환의 첫 걸음만은 대원 중심부터 훑는다(보통 상자·드럼통은 예전 그대로)
+  let sx = b.x, sw = 3;
+  if (b.from !== undefined) { sx = Math.min(b.from, b.x); sw = Math.abs(b.x - b.from) + 3; b.from = undefined; }
+
   // 상자·배럴 충돌
   for (const c of crates) {
     if (c.dead) continue;
-    if (hitBox(b.x, b.y, 3, 3, c.x, c.y, c.w, c.h)) {
+    if (hitBox(c.mt ? sx : b.x, b.y, c.mt ? sw : 3, 3, c.x, c.y, c.w, c.h)) {
       damageCrate(c, b.dmg);
       if (b.explosive) { explode(b.x, b.y, 34, b.dmg, true); spawnCluster(b); b.life = 0; return; }
       if (!b.pierce) { b.life = 0; return; }
@@ -14419,6 +14424,7 @@ function update() {
   syncTagButton();
   updateFieldSwap();
   const autoFireOn = !!(save && save.opt && save.opt.autoFire);
+  const shot0 = bullets.length;
   if ((keys.fire || autoFireOn) && p.fireCd <= 0 && !p.dead && !p.climbing && p.stunT <= 0) {
     const b0 = bullets.length;
     playerFire();
@@ -14458,6 +14464,7 @@ function update() {
       p.chargeT = 0;
     }
   } else p.chargeT = 0;
+  for (let bi = shot0; bi < bullets.length; bi++) bullets[bi].from = p.x + p.w / 2;   // 이번 틱에 대원이 쏜 탄환 — stepBullet의 작전 표적 판정
 
   // ── 상점 진입 트리거 ────────────────────────────────────────
 
@@ -24587,6 +24594,34 @@ function rogueSpawnElite() {
   rg.elite = list[0];
   S.alert(); addShake(5);
 }
+// 정예를 화면 안에 붙들어 둔다 — 로켓병·중장갑병·드론은 "대원과 이만큼 가까우면 멈춘다"는 거리만 보고 화면은 보지 않아,
+//   대원이 구역 오른쪽에 서 있으면 화면 밖에 멈춘 채 쏘지도 않고 구역이 끝나지 않았다(2·3막).
+//   카메라가 구역 끝에 닿아 있을 때만 붙든다 — 대원이 왼쪽으로 되돌아가면 카메라가 따라가므로 정예도 제 발로 쫓아온다.
+const ELITE_OUT = 130;                       // 화면 밖에 설 수 있는 거리 — 줄지어 들어오는 셋(30 · 62 · 92)의 간격을 흩뜨리지 않는 만큼
+const ELITE_IN = 4;                          // 들어온 뒤 화면 끝에서 남기는 틈(px)
+const ELITE_WAIT = 60, ELITE_PUSH = 0.9;     // 밖에 이만큼(틱) 머물면, 밖에 설 수 있는 한계를 틱마다 이만큼(px)씩 좁혀 안으로 들인다
+const ELITE_GAP = 12;                        // 대원이 화면 끝에 붙어 서서 정예가 설 자리가 없으면, 겹쳐 서지 않고 대원을 지나 안쪽에 이만큼 떨어져 선다(들이받는 장갑차는 빼고)
+function holdElites(foes) {
+  const c = stage.len - W;
+  if (cam < c - 2) return;
+  foes.forEach(e => {
+    const x0 = c + ELITE_IN, x1 = c + W - e.w - ELITE_IN;
+    // 되돌아갔다 오는 사이 멀리 떨어진 정예는 화면 끝에 불쑥 세우지 않고, 처음 들어올 때처럼 밖에서부터 들인다
+    if (e.heldIn && (e.x + e.w < c - 12 || e.x > c + W + 12)) { e.heldIn = false; e.outT = 0; }
+    if (e.heldIn) {
+      const p = player;
+      if (!e.fly && e.type !== 'apc' && p.x + p.w + ELITE_GAP > x1 && e.x < p.x + p.w + ELITE_GAP && e.x + e.w > p.x - ELITE_GAP) e.x -= ELITE_PUSH;
+      e.x = clamp(e.x, x0, x1);
+      return;
+    }
+    e.x = clamp(e.x, c - ELITE_OUT, c + W + ELITE_OUT);
+    if (e.x >= x0 && e.x <= x1) { e.heldIn = true; return; }
+    if ((e.outT = (e.outT || 0) + 1) <= ELITE_WAIT) return;
+    const lim = Math.max(0, ELITE_OUT + ELITE_IN + e.w - (e.outT - ELITE_WAIT) * ELITE_PUSH);
+    e.x = clamp(e.x, x0 - lim, x1 + lim);
+    if (!lim) e.heldIn = true;
+  });
+}
 // update() 의 캠페인 분기에서 매 틱 호출 — 돌발 작전 진행, 구역 끝 도달·정예 처치 판정
 function rogueTick() {
   if (!rg || rg.phase !== 'play' || !player || player.dead) return;
@@ -24606,7 +24641,8 @@ function rogueTick() {
       rogueSpawnElite();
       return;
     }
-    if (rg.elites.some(e => !e.dead && enemies.indexOf(e) >= 0)) return;
+    const left = rg.elites.filter(e => !e.dead && enemies.indexOf(e) >= 0);
+    if (left.length) { holdElites(left); return; }
   }
   rogueSectorClear();
 }
